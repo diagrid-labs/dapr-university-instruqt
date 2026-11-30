@@ -80,7 +80,8 @@ The Page Writes The AppHost
     ...    .WithMetadata("actorStateStore", "true")
     ...    .WithHttpEndpoint(port: 5411, name: "api")
     ...    .WithDaprSidecar(sidecar => sidecar.WithReference(stateStore))
-    ...    "--port", "9090", "--bind", "0.0.0.0", "--no-open", "--mode", "aspire"
+    ...    "--port", "9090", "--bind", "0.0.0.0", "--no-open", "--mode", "aspire",
+    ...    "--no-promotion", "--resources-collapsed")
     ...    .WithHttpEndpoint(port: 9090, isProxied: false)
         Should Contain    ${apphost}    ${text}
     END
@@ -243,7 +244,8 @@ The Page 3 Checks Pass
 #       .WithDaprSidecar(sidecar => sidecar.WithReference(stateStore));
 #
 #   builder.AddExecutable("dev-dashboard", "diagrid-dev-dashboard", ".",
-#           "--port", "9090", "--bind", "0.0.0.0", "--no-open", "--mode", "aspire")
+#           "--port", "9090", "--bind", "0.0.0.0", "--no-open", "--mode", "aspire",
+#           "--no-promotion", "--resources-collapsed")
 #       .WithHttpEndpoint(port: 9090, isProxied: false);
 #
 #   builder.Build().Run();

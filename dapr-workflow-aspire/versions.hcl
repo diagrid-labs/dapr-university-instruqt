@@ -34,14 +34,15 @@ variable "aspire_cli_version" {
 # VM environment, which the startup script (and so lab-setup.sh) sees; learners can read it too, so
 # it only ever holds versions. The workflow state lives in the Redis container that `dapr init`
 # starts.
-# 3.2.0 pre-pulls Dapr runtime 1.19.2 and must be published in Instruqt before this merges.
+# 3.2.0 pre-pulls Dapr runtime 1.19.2; 3.3.0 has Dev Dashboard 0.0.32 and must be published in
+# Instruqt before this merges.
 # Publish the module version in Instruqt (Building blocks > Modules > Publish version) BEFORE
 # merging a change to `version` here. Every push syncs the lab and resolves this exact version; a
 # push that pins a not-yet-published version leaves the lab on "failed to read hcl files: ...
 # version X of diagrid/dapr-sandbox is not published: not found" until the next push.
 module "sandbox" {
   source  = "diagrid/dapr-sandbox"
-  version = "3.2.0"
+  version = "3.3.0"
 
   variables = {
     dapr_runtime_version = variable.dapr_runtime_version
