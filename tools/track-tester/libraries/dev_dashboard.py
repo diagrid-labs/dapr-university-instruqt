@@ -121,6 +121,18 @@ def actor_timer_names(actor_type, actor_id, base_url=None):
     return [t["name"] for t in _get(base_url, _actor_path(actor_type, actor_id)).get("timers") or []]
 
 
+def actor_timers(actor_type, actor_id, base_url=None):
+    """The actor page's Timers section: one {"name", "period"} per timer."""
+    timers = _get(base_url, _actor_path(actor_type, actor_id)).get("timers") or []
+    return [{"name": t.get("name"), "period": t.get("period")} for t in timers]
+
+
+def actor_reminders(actor_type, actor_id, base_url=None):
+    """The actor page's Reminders section: one {"name", "period"} per reminder."""
+    reminders = _get(base_url, _actor_path(actor_type, actor_id)).get("reminders") or []
+    return [{"name": r.get("name"), "period": r.get("period")} for r in reminders]
+
+
 def invoke_actor_via_dashboard(actor_type, actor_id, method, body="", base_url=None):
     """Call an actor method through the Dashboard's Invoke, as the dialog does (verb POST).
 

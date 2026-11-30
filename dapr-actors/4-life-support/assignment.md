@@ -244,7 +244,7 @@ Use the **Dapr CLI** window to stop the application by pressing `Ctrl+C`, and wa
 dapr run -f .
 ```
 
-Wait until `operations` is running again, and don't call deck 7 yet. Within a few seconds the reminder fires into the new process: Dapr activates the deck to receive it. Look at the actor page of `deck-7` on the **Dev Dashboard** again:
+Wait until `operations` is running again, and don't call deck 7 yet. Within about 10 seconds the reminder fires into the new process: Dapr activates the deck to receive it. Look at the actor page of `deck-7` on the **Dev Dashboard** again:
 
 - **Timers** is empty. The timer lived in the old process, and nothing brought it back.
 - **Reminders** still lists `ScrubberCycle`. It lived in the Scheduler.

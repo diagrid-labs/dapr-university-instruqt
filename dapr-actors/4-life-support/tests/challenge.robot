@@ -67,6 +67,13 @@ Scrubber Cycles Should Pass
     ${status}=    Deck Status
     Should Be True    $status['scrubberCycles'] > ${floor}
 
+Dashboard Scrubber Cycles Should Pass
+    # Reads the counter from the actor page's State section, which reads the state store and does
+    # not call (or activate) the actor.
+    [Arguments]    ${floor}
+    ${cycles}=    Actor State Value    LifeSupport    deck-7    scrubberCycles
+    Should Be True    ${cycles} > ${floor}
+
 Walk Through Life Support
     [Arguments]    ${lang}    ${timeout}=180s
     ${demo_dir}=    Set Variable    ${ACTORS_BASE}/${DEMO4}[${lang}]
@@ -93,11 +100,16 @@ Walk Through Life Support
     ${before}=    Deck Status
     Should Be True    $before['airChecks'] >= 2
 
-    # 4. The Dev Dashboard, the sidecar and the Scheduler list the timer and the reminder.
-    ${timers}=    Actor Timer Names    LifeSupport    deck-7
-    Should Be Equal    ${timers}    ${{ ['AirCheck'] }}
-    ${reminders}=    Actor Reminder Names    LifeSupport    deck-7
-    Should Be Equal    ${reminders}    ${{ ['ScrubberCycle'] }}
+    # 4. The Dev Dashboard: both counters in State, and the timer and the reminder with their
+    # periods. Then the sidecar and the Scheduler list the same.
+    ${air}=    Actor State Value    LifeSupport    deck-7    airChecks
+    Should Be True    ${air} >= 2
+    ${cycles}=    Actor State Value    LifeSupport    deck-7    scrubberCycles
+    Should Be True    ${cycles} >= 1
+    ${timers}=    Actor Timers    LifeSupport    deck-7
+    Should Be Equal    ${timers}    ${{ [{'name': 'AirCheck', 'period': '@every 5s'}] }}
+    ${reminders}=    Actor Reminders    LifeSupport    deck-7
+    Should Be Equal    ${reminders}    ${{ [{'name': 'ScrubberCycle', 'period': '@every 10s'}] }}
     Assert Pretty JSON Output
     ...    curl -s http://localhost:3540/v1.0/actors/LifeSupport/deck-7/timers | jq '.timers | map({name, period})'
     ...    ${TIMERS_JSON}
@@ -110,15 +122,22 @@ Walk Through Life Support
     Stop The Demo
     ${stopped}=    Deck Status Is Unreachable
     Start The Demo    ${demo_dir}    ${RESTART_LOG}    LifeSupport    ${timeout}
-    ${after_stop}=    Deck Status
-    Wait Until Keyword Succeeds    45s    2s    Scrubber Cycles Should Pass    ${after_stop}[scrubberCycles]
+    # The page: "don't call deck 7 yet". The Dashboard reads the counters from the state store (it
+    # can't while the app is down, and it doesn't call the actor), and the reminder alone activates
+    # the deck and counts on before the suite sends any request to the deck.
+    ${air_stopped}=    Actor State Value    LifeSupport    deck-7    airChecks
+    ${cycles_stopped}=    Actor State Value    LifeSupport    deck-7    scrubberCycles
+    Wait Until Keyword Succeeds    45s    2s    Dashboard Scrubber Cycles Should Pass    ${cycles_stopped}
     ${after}=    Deck Status
-    Should Be Equal As Integers    ${after}[airChecks]    ${after_stop}[airChecks]
+    Should Be Equal As Integers    ${after}[airChecks]    ${air_stopped}
     ...    msg=An air check ran after the restart: the timer should be gone.
+    Wait Until Keyword Succeeds    45s    2s    Scrubber Cycles Should Pass    ${after}[scrubberCycles]
+    ${air}=    Actor State Value    LifeSupport    deck-7    airChecks
+    Should Be Equal As Integers    ${air}    ${air_stopped}
     ${timers}=    Actor Timer Names    LifeSupport    deck-7
     Should Be Empty    ${timers}
-    ${reminders}=    Actor Reminder Names    LifeSupport    deck-7
-    Should Be Equal    ${reminders}    ${{ ['ScrubberCycle'] }}
+    ${reminders}=    Actor Reminders    LifeSupport    deck-7
+    Should Be Equal    ${reminders}    ${{ [{'name': 'ScrubberCycle', 'period': '@every 10s'}] }}
     Assert Pretty JSON Output
     ...    curl -s http://localhost:3540/v1.0/actors/LifeSupport/deck-7/timers | jq '.timers | map({name, period})'
     ...    []

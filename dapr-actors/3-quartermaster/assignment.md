@@ -214,7 +214,7 @@ The status of this answer is `409`. `hold-a` refused, the quartermaster passed t
 
 ## 4. Both actor types on the Dev Dashboard
 
-Open the **Dev Dashboard** tab and go to the **Actors** page. It now lists two actor types hosted by `operations`: `CargoHold` with 2 active actors, and `Quartermaster` with 1.
+Open the **Dev Dashboard** tab and go to the **Actors** page. It now lists two actor types hosted by `operations`: `CargoHold` and `Quartermaster`. Their **Active** counts drop to 0 about 15 seconds after the last call, as in the first lab; the state stays.
 
 Select `CargoHold` and then `hold-a` and `hold-b`: their `crates` are `0` and `10`. Go back to the **Actors** page, select `Quartermaster` and then `meridian`: its state, `transfers`, is `1`. Each actor keeps its own state, also when one actor changes another one's state by calling it.
 

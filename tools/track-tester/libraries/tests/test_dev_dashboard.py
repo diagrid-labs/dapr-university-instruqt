@@ -169,3 +169,11 @@ def test_state_value_finds_the_key_in_the_active_store(dashboard):
 def test_state_value_fails_when_no_active_store_has_the_key(dashboard):
     with pytest.raises(AssertionError, match=r"operations\|\|missing.*not found"):
         dd.state_value("missing", base_url=dashboard.url)
+
+
+def test_actor_timers_and_reminders_with_their_periods(dashboard):
+    # The actor page's Timers and Reminders sections show a Period per entry (page 4).
+    assert dd.actor_timers("LifeSupport", "deck-7", base_url=dashboard.url) == [
+        {"name": "AirCheck", "period": "@every 5s"}]
+    assert dd.actor_reminders("LifeSupport", "deck-7", base_url=dashboard.url) == [
+        {"name": "ScrubberCycle", "period": "@every 10s"}]

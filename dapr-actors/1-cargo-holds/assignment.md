@@ -207,9 +207,9 @@ curl -s -X POST http://localhost:5401/holds/hold-b/crates -H 'Content-Type: appl
 
 ## 5. See the holds on the Dev Dashboard
 
-Open the **Dev Dashboard** tab and go to the **Actors** page. It lists the actor type `CargoHold`, hosted by `operations`, with **2** in the **Active** column: `hold-a` and `hold-b` are in memory right now. The page refreshes by itself every few seconds.
+Open the **Dev Dashboard** tab and go to the **Actors** page. It lists the actor type `CargoHold`, hosted by `operations`, with **2** in the **Active** column: `hold-a` and `hold-b` are in memory right now. The page refreshes by itself every few seconds. Be quick: about 15 seconds after the last call, the count drops to 0. If it already shows 0, that's what section 6 is about, and you can carry on.
 
-Select `CargoHold`. The actor type page lists the two actor IDs, `hold-a` and `hold-b`, and shows the **Idle timeout** of 15 seconds.
+Select `CargoHold`. The actor type page lists the two actor IDs, `hold-a` and `hold-b`.
 
 Select `hold-a`. Its **State** section has one entry, `crates`, with the value `8`, and the **Key** column shows where that value lives in the state store:
 
