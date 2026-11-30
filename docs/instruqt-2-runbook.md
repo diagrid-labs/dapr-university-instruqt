@@ -751,10 +751,10 @@ The work is in two PRs, merged in this order, as for module 3.2.0:
 | PR | Branch | What it changes | Merge when |
 | --- | --- | --- | --- |
 | **PR 1** | `dev-968-module-3-3-0` | Dev Dashboard 0.0.32 and its start flags in the module, the re-rendered `image.sh`, this section | first; safe, because every lab still pins the published `3.2.0` |
-| **PR 2** | `dev-917-actors-track` | the `dapr-actors` lab, its suites and CI, and `version = "3.3.0"` in all six labs | only after `3.3.0` is published (step 4) |
+| **PR 2** | `dev-917-actors-track` | the `dapr-actors` lab, its suites and CI, and `version = "3.3.0"` in all seven labs (`dapr-workflow-aspire` included; its AppHost starts its own Dev Dashboard, which gets the same two flags) | only after `3.3.0` is published (step 4) |
 
 **Do not merge PR 2 or import the lab before step 4 is done**, for the reason given under module
-3.2.0: PR 2 syncs all five live labs.
+3.2.0: PR 2 syncs all six live labs.
 
 1. **Merge PR 1.** `lab-validate` and the `*-result` checks must be green.
 2. **Build the image from `main`** as for module 3.2.0, from the system `ubuntu` 24.04 base, under
@@ -768,8 +768,8 @@ The work is in two PRs, merged in this order, as for module 3.2.0:
    **Publish version** `3.3.0` (section 7). **Expected:** `3.3.0` shows as published.
 5. **Merge PR 2.** Rebase it onto `main` first. `lab-validate`, `dapr-101-result`,
    `dapr-secrets-result`, `dapr-pubsub-result`, `dapr-bindings-result`, `dapr-workflow-101-result`
-   and `dapr-actors-result` must be green. Then merge.
-6. **Check the five existing labs synced** and pin `3.3.0`. Start one and open the **Dev
+   and `dapr-actors-result` must be green, and the `dapr-workflow-aspire` workflow run on the PR too. Then merge.
+6. **Check the six existing labs synced** and pin `3.3.0`. Start one and open the **Dev
    Dashboard** tab. **Expected:** no promotion banner, the Resources sidebar collapsed, and the
    pages the lab uses (Applications, Logs, Workflows, State, Subscriptions, Components) as before.
 7. **Create the lab.** In Instruqt create a new lab `dapr-actors` with **Import lab** (section 9):
