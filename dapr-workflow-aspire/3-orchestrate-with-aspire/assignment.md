@@ -82,10 +82,10 @@ Open the **Aspire** tab. If it shows an error, select the tab's refresh button: 
 - `engineering-dapr-cli`, of type **Executable**: the process that runs the Dapr sidecar of `engineering`. Its URLs are the sidecar's ports.
 - `dev-dashboard`, of type **Executable**: the Dev Dashboard, on port 9090.
 
-The `statestore` component isn't in the list. Aspire hides some resources by default: `statestore` is one of them, and so is `engineering-dapr`, the resource that describes the sidecar. To see them, select the **View options** button (`...`) above the list and then **Show hidden resources**. The hidden resources appear with an eye-off icon, together with a few that Aspire uses for itself.
-
 > [!WARNING]
 > Don't select the URLs in the Aspire dashboard. They point at `localhost`, which opens on your own computer, outside the sandbox. Use the tabs instead: the **Aspire** tab for the Aspire dashboard and the **Dev Dashboard** tab for the Dev Dashboard.
+
+The `statestore` component isn't in the list. Aspire hides some resources by default: `statestore` is one of them, and so is `engineering-dapr`, the resource that describes the sidecar. To see them, select the **View options** button (`...`) above the list and then **Show hidden resources**. The hidden resources appear with an eye-off icon, together with a few that Aspire uses for itself.
 
 Select **Console** in the menu on the left of the Aspire dashboard to read the output of a resource. Select `engineering-dapr-cli` in the resource list at the top of the page to see the sidecar's log lines.
 
