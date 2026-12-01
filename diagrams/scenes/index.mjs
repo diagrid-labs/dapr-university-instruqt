@@ -1,3 +1,9 @@
+import actors1Lifecycle from './actors-1-lifecycle.mjs';
+import actors1Architecture from './actors-1-architecture.mjs';
+import actors2Turns from './actors-2-turns.mjs';
+import actors3Transfer from './actors-3-transfer.mjs';
+import actors4TimerReminder from './actors-4-timer-reminder.mjs';
+import actors4Restart from './actors-4-restart.mjs';
 import dapr1012DaprInit from './101-2-dapr-init.mjs';
 import dapr1013State from './101-3-state.mjs';
 import dapr1014Invocation from './101-4-invocation.mjs';
@@ -30,6 +36,12 @@ import workflowAspire3Apphost from './workflow-aspire-3-apphost.mjs';
 import workflowAspire4Resume from './workflow-aspire-4-resume.mjs';
 
 export const scenes = {
+  'actors-1-lifecycle': actors1Lifecycle,
+  'actors-1-architecture': actors1Architecture,
+  'actors-2-turns': actors2Turns,
+  'actors-3-transfer': actors3Transfer,
+  'actors-4-timer-reminder': actors4TimerReminder,
+  'actors-4-restart': actors4Restart,
   '101-2-dapr-init': dapr1012DaprInit,
   '101-3-state': dapr1013State,
   '101-4-invocation': dapr1014Invocation,
