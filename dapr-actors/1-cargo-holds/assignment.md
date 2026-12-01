@@ -156,12 +156,6 @@ If the app fails because `tsx` or a package is not found, the sandbox is still i
 >
 > Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `operations` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
 
-The **Dapr CLI** window should show this line when the sidecar has started, followed by your application's logs:
-
-```text,nocopy
-ℹ️  Started Dapr with app id "operations". HTTP Port: 3540. gRPC Port: 50340
-```
-
 ## 4. Load two holds
 
 Use the **curl** window to load 5 crates into `hold-a`:
