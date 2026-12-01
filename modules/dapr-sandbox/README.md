@@ -86,8 +86,11 @@ image). Only `cpu`, `memory`, `dapr_runtime_version`, `demo_repo_url`, `demo_rep
 2. Run `modules/dapr-sandbox/scripts/render-image-script.sh` locally. It writes
    `scripts/image.sh` (a path argument writes elsewhere, `-` prints to stdout). Commit it with any
    change to a pin or an inlined script; a harness test fails when it is stale. Run it in the
-   session terminal. It is self-contained and also installs `sandbox-setup.sh` to
-   `/usr/local/lib/dapr-sandbox/`.
+   session terminal with `bash image.sh`. The terminal's shell is `sh` (dash), which can't run
+   it: type `bash` first, and never use `sh image.sh`. It is self-contained and also installs
+   `sandbox-setup.sh` to `/usr/local/lib/dapr-sandbox/`. Before publishing, check that it ended
+   with exit code 0 and that `/usr/local/lib/dapr-sandbox/sandbox-setup.sh` exists. The runbook
+   (`docs/instruqt-2-runbook.md`, section 2) has the exact commands.
 3. Publish the image, then set `image_ref` in `versions.hcl` to `diagrid/<image-name>:<tag>`.
 
 The scripts install software and pull container images only. They never run `dapr init` or start

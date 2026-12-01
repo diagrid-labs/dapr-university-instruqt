@@ -105,7 +105,18 @@ must be built by hand: there is no CLI or API to build or publish images.
 
    - Or open `modules/dapr-sandbox/scripts/image.sh` locally, copy its contents, create a file
      named `image.sh` in the session's Editor panel and paste.
-4. In the session terminal, find the file first. Don't assume a folder: the terminal starts in `/`,
+4. **The session terminal runs `sh` (dash), not bash.** Bash-only syntax typed into it fails, for
+   example `${PIPESTATUS[0]}` with `Bad substitution`. So start a bash shell first, and run every
+   command below from it:
+
+   ```sh
+   bash
+   ```
+
+   Always run `image.sh` with `bash`, never with `sh image.sh` or `. image.sh`: dash stops at
+   `set -o pipefail` on line 2 with `Illegal option -o pipefail`.
+
+   In that bash shell, find the file first. Don't assume a folder: the terminal starts in `/`,
    the Editor may save the file in `/` or in the home folder, and the session user is not
    always `root`. This finds it in either place and keeps its path in `IMAGE_SH`:
 
@@ -124,8 +135,13 @@ must be built by hand: there is no CLI or API to build or publish images.
    Then run it, with the log in the home folder, and watch for errors:
 
    ```bash
-   bash "$IMAGE_SH" 2>&1 | tee "$HOME/image-build.log"
+   bash "$IMAGE_SH" 2>&1 | tee "$HOME/image-build.log"; echo "image.sh exit: ${PIPESTATUS[0]}"
    ```
+
+   **Expected:** the last line is `image.sh exit: 0`. Any other number means the script stopped
+   early: don't publish, and find the cause in the log. The script prints nothing after the last
+   package-cache build (the final `npm ci`), because the step that installs `sandbox-setup.sh`
+   is silent, so the exit line is the only sign that it ran to the end.
 
    Afterwards, `grep -n -i -E 'warning|error' "$HOME/image-build.log"` lists anything to check
    (for example `could not clone the demo repo`, which means cold package caches).
@@ -146,6 +162,19 @@ must be built by hand: there is no CLI or API to build or publish images.
    Docker, and code-server and the Dev Dashboard at the values of `code_server_version` and
    `dev_dashboard_version`. (`dapr --version` prints the CLI version and `Runtime version: n/a` because `dapr init`
    has not run, which is correct.)
+
+   Then check that the shared setup script is in the image and complete:
+
+   ```bash
+   ls -l /usr/local/lib/dapr-sandbox/sandbox-setup.sh
+   grep -c 'dapr init done' /usr/local/lib/dapr-sandbox/sandbox-setup.sh
+   ```
+
+   **Expected:** the file exists and is executable (`-rwxr-xr-x`), and `grep` prints `1`. That line
+   is near the end of the script, so a `1` means the file wasn't cut off.
+   Without it, every lab on the module fails at boot with `the sandbox image has no
+   /usr/local/lib/dapr-sandbox/sandbox-setup.sh`. That is what happened with
+   `diagrid/dapr-sandbox-7:v1`: the Dev Dashboard version check passed, but the file was missing.
 6. Verify that the pre-pull happened:
 
    ```bash
