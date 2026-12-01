@@ -20,15 +20,15 @@ variable "tracks_src_ref" {
 # start_postgres) followed by lab-setup.sh (starts the pre-build, then calls it); the module
 # inlines it into the VM startup script because the lab's files are not on the VM.
 # 3.1.0 added the postgres:18.7 image and the bindings package caches (only this lab needs them);
-# 3.2.0 pre-pulls Dapr runtime 1.19.2. Rolled back from 3.3.0 (Dev Dashboard 0.0.32): sandboxes on
-# 3.3.0 do not start (startup_script exits with code 1). Move back to 3.3.0 once that is fixed.
+# 3.2.0 pre-pulls Dapr runtime 1.19.2; 3.3.1 has Dev Dashboard 0.0.32 (image dapr-sandbox-8:v1).
+# 3.3.0 is published but broken: its image has no sandbox-setup.sh, so never pin it.
 # Publish the module version in Instruqt (Building blocks > Modules > Publish version) BEFORE
 # merging a change to `version` here. Every push syncs the lab and resolves this exact version; a
 # push that pins a not-yet-published version leaves the lab on "failed to read hcl files: ...
 # version X of diagrid/dapr-sandbox is not published: not found" until the next push.
 module "sandbox" {
   source  = "diagrid/dapr-sandbox"
-  version = "3.2.0"
+  version = "3.3.1"
 
   variables = {
     dapr_runtime_version = variable.dapr_runtime_version

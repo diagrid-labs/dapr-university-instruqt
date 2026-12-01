@@ -820,6 +820,16 @@ The work is in two PRs, merged in this order, as for module 3.2.0:
 10. **Publish to Dapr University.** Add the track with the text of
     `dapr-actors/website-description.md`. There is no badge yet.
 
+### Module 3.3.1: the 3.3.0 image fix
+
+The first `3.3.0` image, `diagrid/dapr-sandbox-7:v1`, was published without
+`/usr/local/lib/dapr-sandbox/sandbox-setup.sh`. Every 2.0 lab on `3.3.0` then failed at boot with
+`the sandbox image has no /usr/local/lib/dapr-sandbox/sandbox-setup.sh`, and #241 rolled them
+back to `3.2.0`. The image was rebuilt from the same `image.sh` as `diagrid/dapr-sandbox-8:v1`
+(#243) and published as module `3.3.1`, with no other change. Every 2.0 lab pins `3.3.1`. `3.3.0`
+stays published but must never be pinned. Section 2 now checks for `sandbox-setup.sh` before an
+image is published.
+
 ---
 
 ## Maintenance procedures
