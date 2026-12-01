@@ -4,4 +4,4 @@ In this 30-minute self-paced track you'll build a Dapr Workflow app with Aspire 
 
 Next you'll describe the app in a single-file AppHost: the engineering app with its Dapr sidecar, a Redis state store, and the Dapr Dev Dashboard. You'll start it all with `aspire run`, run the diagnostics, and stop the app halfway through a run to watch the workflow carry on from its last completed step.
 
-You'll finish knowing how an Aspire AppHost wires up a Dapr app, how a workflow and its activities fit together, and what makes a workflow durable. Complete the track to collect the Dapr University Workflow Aspire badge.
+You'll finish knowing how an Aspire AppHost wires up a Dapr app, how a workflow and its activities fit together, and what makes a workflow durable.
