@@ -187,13 +187,13 @@ curl -s -X POST http://localhost:5401/holds/hold-b/crates -H 'Content-Type: appl
 
 `hold-a` answers `"crates": 8` and `hold-b` answers `"crates": 2`. The code is one class, but each ID is its own actor with its own state.
 
-The **Active** count of `CargoHold` is now **2**: `hold-a` and `hold-b` are in memory. About 15 seconds after the last call, the count drops back to **0**. Section 6 is about that.
+The **Active** count of `CargoHold` is now **2**: `hold-a` and `hold-b` are in memory. Keep watching the page without calling the holds. About 15 seconds after the last call, the count drops back to **0**: Dapr deactivated both holds and dropped them from the app's memory.
 
 ## 5. Look at the hold details
 
-On the **Actors** page of the **Dev Dashboard**, select `CargoHold`. The actor type page lists the two actor IDs, `hold-a` and `hold-b`. They stay listed when the **Active** count drops to 0.
+On the **Actors** page of the **Dev Dashboard**, select `CargoHold`. The actor type page lists the two actor IDs, `hold-a` and `hold-b`. They are still listed, even though Dapr deactivated them.
 
-Select `hold-a`. Its **State** section has one entry, `crates`, with the value `8`, and the **Key** column shows where that value lives in the state store:
+Select `hold-a`. Its **State** section has one entry, `crates`, with the value `8`: deactivation doesn't touch the state. The **Key** column shows where that value lives in the state store:
 
 - Python, Java and TypeScript: `operations||CargoHold||hold-a||crates`
 - .NET: `operations||actors-next:CargoHold:hold-a:crates`
@@ -203,13 +203,9 @@ The key is the app ID, the actor type, the actor ID and the state name. Actor st
 > [!NOTE]
 > The .NET SDK, `Dapr.Actors.Next`, saves actor state through the regular State API with its own key format, and wraps each value in a small JSON envelope that records how it was serialized. The Dev Dashboard shows the value inside the envelope, `8`, as it does for the other languages.
 
-## 6. Deactivation
+## 6. Activate a hold again
 
-Don't call the holds for a while, and go back to the **Actors** page of the **Dev Dashboard**. About 15 seconds after their last call, the **Active** count of `CargoHold` drops to **0**: Dapr deactivated both holds and dropped them from the app's memory. If you spent more than 15 seconds on section 5, it already shows 0.
-
-Select `CargoHold` and then `hold-a` again. Both holds are still listed, and `crates` is still `8`: deactivation doesn't touch the state.
-
-Use the **curl** window to read `hold-a`:
+Go back to the **Actors** page of the **Dev Dashboard**. The **Active** count of `CargoHold` is **0**. Keep this page open, and use the **curl** window to read `hold-a`:
 
 ```bash,run
 curl -s http://localhost:5401/holds/hold-a | jq

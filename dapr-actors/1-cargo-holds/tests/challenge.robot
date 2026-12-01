@@ -2,11 +2,11 @@
 Name              Ch1 Cargo Holds
 Documentation     Drift test for dapr-actors page 1: demo 1 runs `operations`, whose `CargoHold`
 ...               actors keep a crate count per hold ID. The suite clears earlier runs' state (the
-...               page has no clean start, it is the first lab), loads `hold-a` and `hold-b` with the page's curl
-...               commands, and checks on the Dev Dashboard what the page tells the learner to look at:
-...               the active `CargoHold` count going 0, 1, 2 while the holds load, both IDs, `crates` = 8 with its stored key, the active
-...               count dropping to 0 after the 15 s idle timeout while the state stays, and the count
-...               going back to 1 when the page's read activates `hold-a` again.
+...               page has no clean start, it is the first lab), loads `hold-a` and `hold-b` with the
+...               page's curl commands, and checks on the Dev Dashboard what the page tells the learner
+...               to look at: the active `CargoHold` count going 0, 1, 2 while the holds load and back
+...               to 0 after the 15 s idle timeout, both IDs and `crates` = 8 with its stored key after
+...               deactivation, and the count going back to 1 when the page's read activates `hold-a`.
 Resource          ../../../tools/track-tester/resources/actors.resource
 Suite Teardown    Terminate All Processes    kill=True
 
@@ -78,9 +78,12 @@ Walk Through Cargo Holds
     ...    curl -s -X POST http://localhost:5401/holds/hold-b/crates -H 'Content-Type: application/json' -d '{"count": 2}' | jq
     ...    ${HOLD_B_2}
 
-    # 4. 2 active holds after the last load.
+    # 4. 2 active holds after the last load, then 0 after the 15 s idle timeout.
     Wait Until Actor Type Count    CargoHold    2    timeout=15s
-    # 5. The hold details: both IDs, crates = 8 under the stored key.
+    Wait Until Actor Type Count    CargoHold    0    timeout=45s
+
+    # 5. The hold details after deactivation: both IDs still listed, crates = 8 under the
+    # stored key.
     ${ids}=    Actor Ids    CargoHold
     Should Be Equal    ${ids}    ${{ ['hold-a', 'hold-b'] }}
     ${crates}=    Actor State Value    CargoHold    hold-a    crates
@@ -88,13 +91,7 @@ Walk Through Cargo Holds
     ${key}=    Actor State Key    CargoHold    hold-a    crates
     Should Be Equal    ${key}    ${CRATES_KEY}[${lang}]
 
-    # 6. Deactivation: with no calls, the active count drops to 0 after the 15 s idle timeout,
-    # and the IDs and the state stay. The page's read activates hold-a again.
-    Wait Until Actor Type Count    CargoHold    0    timeout=45s
-    ${ids}=    Actor Ids    CargoHold
-    Should Be Equal    ${ids}    ${{ ['hold-a', 'hold-b'] }}
-    ${crates}=    Actor State Value    CargoHold    hold-a    crates
-    Should Be Equal As Integers    ${crates}    8
+    # 6. Activate a hold again: the page's read activates hold-a, the count goes back to 1.
     Assert Pretty JSON Output    curl -s http://localhost:5401/holds/hold-a | jq    ${HOLD_A_8}
     Wait Until Actor Type Count    CargoHold    1    timeout=15s
 
