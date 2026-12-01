@@ -377,8 +377,7 @@ builder.AddDotnetProject("engineering", "./Engineering/Engineering.csproj")
     .WithDaprSidecar(sidecar => sidecar.WithReference(stateStore));
 
 builder.AddExecutable("dev-dashboard", "diagrid-dev-dashboard", ".",
-        "--port", "9090", "--bind", "0.0.0.0", "--no-open", "--mode", "aspire",
-        "--no-promotion", "--resources-collapsed")
+        "--port", "9090", "--bind", "0.0.0.0", "--no-open", "--mode", "aspire")
     .WithHttpEndpoint(port: 9090, isProxied: false);
 
 builder.Build().Run();
