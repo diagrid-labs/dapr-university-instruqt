@@ -725,9 +725,8 @@ def test_page4_task_checks_the_app_and_a_completed_run():
         assert (LAB / script).is_file(), script
         assert re.search(r"section [1-6]", message), message
     api_message, completed_message = conds[0][2], conds[1][2]
-    # Review Focus 5: how to start engineering again, in the dashboard and with the CLI.
-    for text in ("Aspire tab", "Start", "aspire resource engineering start --apphost MeridianDiagnostics/apphost.cs",
-                 "curl window", "aspire run", "Aspire CLI"):
+    # Review Focus 5: how to start engineering again, with the actions of the Aspire dashboard.
+    for text in ("Aspire tab", "Resources page", "Start", "Actions column", "aspire run", "Aspire CLI"):
         assert text in api_message, text
     # Review Focus 4: a run that has not finished yet.
     assert "wait until it completes" in completed_message and "check again" in completed_message
@@ -748,11 +747,12 @@ def test_page4_lists_its_task():
     assert "## " not in md[md.index(tag):close]
 
 
-def test_page4_stop_and_start_commands_match_the_task_message():
-    # The CLI fallback on the page is the command the api failure_message names.
+def test_page4_stops_and_starts_engineering_in_the_dashboard():
+    # The page stops and starts engineering with the actions of the Aspire dashboard, not the CLI.
     md = P4_PAGE.read_text()
-    for verb in ("stop", "start"):
-        assert f"aspire resource engineering {verb} --apphost MeridianDiagnostics/apphost.cs" in md, verb
+    assert "aspire resource" not in md
+    for verb in ("Stop", "Start"):
+        assert f"select **{verb}** in the **Actions** column of the `engineering` row" in md, verb
 
 
 BADGE_COLLECT = "https://holopin.io/collect/TODO-workflow-aspire"

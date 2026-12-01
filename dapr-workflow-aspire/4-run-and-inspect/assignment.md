@@ -7,26 +7,20 @@ In this final lab, you'll start diagnostics runs with curl, follow them in the D
 > [!IMPORTANT]
 > This lab continues from the previous lab: it uses the app that `aspire run` runs in the **Aspire CLI** window.
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
+Open the **Aspire** tab and check that `engineering`, `engineering-dapr-cli` and `dev-dashboard` are `Running`. If they are, `aspire run` is still running in the **Aspire CLI** window and you can go straight on to the **curl** window below. Don't run anything in the **Aspire CLI** window, because it would type into the running `aspire run`.
 
-Open the **Aspire** tab and check that `engineering`, `engineering-dapr-cli` and `dev-dashboard` are `Running`. If they are, `aspire run` is still running in the **Aspire CLI** window. Skip the command below and go on to the **curl** window. Don't run anything in the **Aspire CLI** window, because it would type into the running `aspire run`.
+<details>
+   <summary><b>Run these steps when Aspire is <i>not</i> running</b></summary>
 
-**Only if `aspire run` is no longer running**, and the **Aspire CLI** window shows a prompt, start the app again.
-
-Then, still only if it wasn't running, use the **Aspire CLI** window to start the AppHost, and leave it running:
+If the **Aspire CLI** window shows a prompt instead, use it to start the AppHost again, and leave it running:
 
 ```bash,run
 aspire run --apphost MeridianDiagnostics/apphost.cs
 ```
 
-The pre-jump diagnostics for the next warp jump can now start. Use the **curl** window to go to the `workflow-aspire` folder:
+</details>
 
-```bash,run
-cd /root/university-labs/workflow-aspire
-```
-
-Use the **curl** window to start a diagnostics run with the ID `jump-001`:
+The pre-jump diagnostics for the next warp jump can now start. Use the **curl** window to start a diagnostics run with the ID `jump-001`:
 
 ```bash,run
 curl -s -X POST http://localhost:5411/start -H 'Content-Type: application/json' -d '{"id":"jump-001","starDate":"47634.4"}' | jq
@@ -82,7 +76,7 @@ Open the **Dev Dashboard** tab and go to the **Workflows** page. It lists the `j
 
 The Dev Dashboard reads all of this from the Redis state store, where the sidecar saved it.
 
-You can also read the app's own log lines. In the **Aspire** tab, select **Console** in the menu on the left and select `engineering` in the resource list at the top of the page. You'll see `Starting diagnostics for stardate 47634.4`, a line with the reading of each subsystem, `Notifying the bridge` with the name of the officer when the run was urgent, and the `done` line with the priority.
+You can also read the app's own log lines. On the **Logs** page of the **Dev Dashboard** tab, select `engineering` in the application drop-down and type `47634.4` in the search bar. You'll see `Starting diagnostics for stardate 47634.4` and the `done` line with the priority. Search for `reads` instead to get the reading of each subsystem, or for `Notifying the bridge` to get the name of the officer, which the app only logs when the run was urgent.
 
 ## 3. Stop the app in the middle of a run
 
@@ -96,35 +90,17 @@ curl -s -X POST http://localhost:5411/start -H 'Content-Type: application/json' 
 
 Right away, within 15 seconds, stop the `engineering` app: in the **Aspire** tab, go to the **Resources** page and select **Stop** in the **Actions** column of the `engineering` row. Its state changes to `Finished`. The `engineering-dapr-cli` row stays `Running`: only the app stops, and its Dapr sidecar keeps running.
 
-If you prefer the command line, use the **curl** window to stop the `engineering` resource of the running AppHost instead:
-
-```bash,run
-aspire resource engineering stop --apphost MeridianDiagnostics/apphost.cs
-```
-
 Go to the **Workflows** page of the **Dev Dashboard** tab and select `jump-002`. It's still `Running`. Its **Event history** has the three `TaskCompleted` events of `DiagnoseSubsystemActivity` and a `TimerCreated` event, but no `TimerFired` and no `ExecutionCompleted`: the workflow stopped while it waited.
 
 If `jump-002` already shows `Completed`, you stopped the app after the timer had fired. Start the app again as in section 4, then repeat this section with a new ID, such as `jump-003`: change the ID in the curl command before you run it, and use that ID in the rest of this lab.
 
 ## 4. Start the app again
 
-In the **Aspire** tab, select **Start** in the **Actions** column of the `engineering` row. After a few seconds its state is `Running` again.
+In the **Aspire** tab, go to the **Resources** page and select **Start** in the **Actions** column of the `engineering` row. After a few seconds its state is `Running` again.
 
-If you prefer the command line, use the **curl** window to start the `engineering` resource instead:
+Don't start a new run. Go back to the **Workflows** page of the **Dev Dashboard** tab: `jump-002` now shows `Completed`. If it still shows `Running`, wait a few seconds and refresh the page. The workflow carried on by itself as soon as the app was back. If the app was stopped for longer than the timer's 15 seconds, the timer was already due, so the run completes right after the restart.
 
-```bash,run
-aspire resource engineering start --apphost MeridianDiagnostics/apphost.cs
-```
-
-Don't start a new run. Use the **curl** window to ask for the status of `jump-002`:
-
-```bash,run
-curl -s http://localhost:5411/status/jump-002 | jq
-```
-
-The status is `Completed`, with the output of the run. If it's still `Running`, wait a few seconds and run the command again. The workflow carried on by itself as soon as the app was back. If the app was stopped for longer than the timer's 15 seconds, the timer was already due, so the run completes right after the restart.
-
-Go back to `jump-002` on the **Workflows** page of the **Dev Dashboard** tab and look at its **Event history** again. There is still exactly one `TaskScheduled` event for each subsystem, all from before the stop. The new events come after them: `TimerFired`, `PrioritizeDiagnosticsActivity`, `NotifyBridgeActivity` when the priority was `Urgent`, and `ExecutionCompleted`.
+Select `jump-002` and look at its **Event history** again. There is still exactly one `TaskScheduled` event for each subsystem, all from before the stop. The new events come after them: `TimerFired`, `PrioritizeDiagnosticsActivity`, `NotifyBridgeActivity` when the priority was `Urgent`, and `ExecutionCompleted`.
 
 ## 5. What happened
 

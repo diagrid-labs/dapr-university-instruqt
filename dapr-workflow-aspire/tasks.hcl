@@ -153,7 +153,7 @@ resource "task" "run_inspect" {
 
     check {
       script          = "3-orchestrate-with-aspire/scripts/check-api.sh"
-      failure_message = "The engineering app does not answer on http://localhost:5411. If you stopped it in section 3, start it again as in section 4: in the Aspire tab, select Start in the Actions column of the engineering row, or run aspire resource engineering start --apphost MeridianDiagnostics/apphost.cs in the curl window. If aspire run is not running in the Aspire CLI window, start it again as in section 1."
+      failure_message = "The engineering app does not answer on http://localhost:5411. If you stopped it in section 3, start it again as in section 4: in the Aspire tab, go to the Resources page and select Start in the Actions column of the engineering row. If aspire run is not running in the Aspire CLI window, start it again as in section 1."
     }
   }
 

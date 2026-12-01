@@ -6,9 +6,11 @@ Documentation     Drift test for dapr-workflow-aspire page 4: the learner starts
 ...
 ...               The suite starts from page 3's end state (rebuilt from pages 1 to 3 when SOLUTION_DIR
 ...               does not hold it) and starts its own `aspire run` with the page's command (the page 3
-...               suite stops its own). It runs the page's curl and `aspire resource` commands as they
-...               are, from the folder the page's `cd` names. The readings and the officer are random,
-...               so it asserts the shape of each result, never a fixed priority.
+...               suite stops its own). It runs the page's curl commands as they are, from the lab
+...               folder, and stops and starts the engineering resource with `aspire resource`, which
+...               the page has the learner do with the Stop and Start actions in the Aspire dashboard.
+...               The readings and the officer are random, so it asserts the shape of each result,
+...               never a fixed priority.
 ...
 ...               Review Focus 4: the check runs right after the start, during the 15 second timer,
 ...               and must ask to wait; after the run completes it must pass. Review Focus 5: with
@@ -112,13 +114,13 @@ The Dev Dashboard Lists jump-001 With Its History
 
 Stopping Engineering Mid-Run Keeps The Sidecar And The History
     [Documentation]    Risk 2 and Review Focus 5: the learner starts jump-002 and stops engineering
-    ...    during its timer with the page's command. The sidecar keeps running, the run stays Running
+    ...    during its timer. The sidecar keeps running, the run stays Running
     ...    with its three diagnoses in the history, the api condition fails, and the completed
     ...    check leaves the hint to it.
     ${out}=    Run Page Command    "id":"jump-002"
     Should Be Equal    ${{ json.loads($out) }}    ${{ {"instanceId": "jump-002"} }}
     Sleep    2s    reason=the three diagnoses finish within a second; stop during the timer
-    Run Page Command    aspire resource engineering stop
+    Aspire Resource    stop
     ${stopped_at}=    Evaluate    datetime.datetime.now(datetime.timezone.utc)    modules=datetime
     Set Suite Variable    ${STOPPED_AT}    ${stopped_at}
     ${states}=    Resource States
@@ -131,31 +133,30 @@ Stopping Engineering Mid-Run Keeps The Sidecar And The History
     List Should Contain Value    ${history}[types]    TimerCreated
     List Should Not Contain Value    ${history}[types]    TimerFired
     Set Suite Variable    ${READINGS_BEFORE}    ${history}[results]
-    # Review Focus 5: the api condition fails, and its message names the page's start command.
+    # Review Focus 5: the api condition fails, and its message names the page's Start action.
     ${check}=    Run Process    bash    ${CHECK_API}    stderr=STDOUT    timeout=60s
     Should Not Be Equal As Integers    ${check.rc}    0    msg=check-api.sh passed with engineering stopped
     Should Contain    ${check.stdout}    does not answer
-    ${start}=    Get Command Containing    ${ASSIGNMENT}    aspire resource engineering start
+    Assignment Should Contain    select **Start** in the **Actions** column of the `engineering` row
     ${tasks}=    Get File    ${TASKS}
-    Should Contain    ${tasks}    ${start} in the curl window
+    Should Contain    ${tasks}    select Start in the Actions column of the engineering row
     ${check}=    Run Completed Check
     Should Be Equal As Integers    ${check.rc}    0    msg=check-completed.sh failed instead of leaving the hint to the api check:\n${check.stdout}
     Should Contain    ${check.stdout}    does not answer
 
 Starting Engineering Again Resumes The Run
-    [Documentation]    Risk 2: the page's start command brings engineering back, jump-002 completes
+    [Documentation]    Risk 2: the page's Start action brings engineering back, jump-002 completes
     ...    without a new start, and the three diagnoses did not run again: one TaskScheduled each,
     ...    all from before the stop, with the same results.
     # Stay stopped past the timer's due time, as a learner who reads the Dev Dashboard first does.
     Sleep    16s
-    # The time before the start command: the run carries on while the command still waits for the
-    # resource to report Running.
+    # The time before the start: the run carries on while the resource still reports Running.
     ${started_at}=    Evaluate    datetime.datetime.now(datetime.timezone.utc)    modules=datetime
-    Run Page Command    aspire resource engineering start
+    Aspire Resource    start
     Wait Until App Responds    ${APP_URL}    timeout=60s
     Wait Until Run Is    jump-002    Completed    timeout=60s
-    ${status}=    Run Page Command    /status/jump-002
-    ${status}=    Evaluate    json.loads($status)    modules=json
+    Assignment Should Contain    `jump-002` now shows `Completed`
+    ${status}=    Run Status    jump-002
     Output Should Have The Page Shape    ${status}[output]    47634.5
     ${history}=    History Of    jump-002
     Should Be Equal As Integers    ${{ $history["scheduled"].count("DiagnoseSubsystemActivity") }}    3
@@ -281,6 +282,15 @@ History Of
     Log    ${history}
     RETURN    ${history}
 
+Aspire Resource
+    # The page has the learner stop and start engineering with the Actions of the Aspire dashboard.
+    # The suite drives the same resource from the command line.
+    [Arguments]    ${action}
+    ${r}=    Run Process    aspire    resource    engineering    ${action}    --apphost    ${APPHOST}
+    ...    stderr=STDOUT    timeout=120s
+    Should Be Equal As Integers    ${r.rc}    0
+    ...    msg=aspire resource engineering ${action} failed: ${r.stdout}
+
 Resource States
     # The state of each resource of the running AppHost, as `aspire describe` reports it.
     ${r}=    Run Process    aspire    describe    --apphost    ${APPHOST}    --format    Json
@@ -302,13 +312,9 @@ Assignment Should Contain
     ${page}=    Get File    ${ASSIGNMENT}
     Should Contain    ${page}    ${text}    msg=page 4 does not show: ${text}
 
-# doc-sync coverage: the suite runs each of these page commands from ${WORKSPACE} (the folder the
-# page's `cd` names) with Run Page Command, and starts the page's `aspire run` in Suite Setup:
-#   cd /root/university-labs/workflow-aspire
+# doc-sync coverage: the suite runs each of these page commands from ${WORKSPACE} (the lab folder)
+# with Run Page Command, and starts the page's `aspire run` in Suite Setup:
 #   aspire run --apphost MeridianDiagnostics/apphost.cs
 #   curl -s -X POST http://localhost:5411/start -H 'Content-Type: application/json' -d '{"id":"jump-001","starDate":"47634.4"}' | jq
 #   curl -s http://localhost:5411/status/jump-001 | jq
 #   curl -s -X POST http://localhost:5411/start -H 'Content-Type: application/json' -d '{"id":"jump-002","starDate":"47634.5"}' | jq
-#   aspire resource engineering stop --apphost MeridianDiagnostics/apphost.cs
-#   aspire resource engineering start --apphost MeridianDiagnostics/apphost.cs
-#   curl -s http://localhost:5411/status/jump-002 | jq

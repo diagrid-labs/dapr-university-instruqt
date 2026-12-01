@@ -9,9 +9,6 @@ In this lab, you'll describe the app in the AppHost, with its state store, its D
 
 The AppHost that `aspire new` created has no resources yet. The `Engineering` project needs three: the project itself, a Dapr sidecar that runs its workflow, and a state store where the sidecar saves the workflow history. You'll also add the Dev Dashboard, so you can look at the workflows in the next lab.
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Aspire CLI** window to replace `apphost.cs` with an AppHost that adds the resources:
 
 ```bash,run
