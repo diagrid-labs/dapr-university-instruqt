@@ -2,25 +2,6 @@
 
 In this lab, you'll load crates into the cargo holds of a starship, where every hold is its own Dapr actor, and watch on the Dev Dashboard how Dapr activates the holds and puts them away again. This hands-on lab takes about 6 minutes to complete.
 
-## Before you start
-
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
-
-Every lab in this track runs the same app, `operations`, and Dapr keeps an actor's state and reminders per app. Crates loaded in an earlier lab, or in an earlier attempt at this one, would still be there and change the numbers you see. Use the **Dapr CLI** window to clear them, with no app running:
-
-```bash,run
-docker exec dapr_redis sh -c "redis-cli --scan --pattern 'operations||*' | xargs -r redis-cli DEL"
-```
-
-```bash,run
-dapr scheduler delete-all actor/LifeSupport
-```
-
-The first command deletes the keys of the `operations` app from the Redis container that `dapr init` started, and only those. The second deletes the reminders of the last lab from the Dapr Scheduler. Each lab starts with these two commands.
-
 ## 1. What is an actor?
 
 Some state belongs to one thing: a cargo hold, a shopping cart, a sensor. A Dapr *actor* is a small object for one such thing. It has an ID, it has its own state, and Dapr runs its calls one at a time.
@@ -74,6 +55,9 @@ Open `app.ts`. The endpoint gets a proxy with `holds.build(new ActorId(id))` fro
 There is no `new CargoHold` anywhere in the code. The proxy only names the actor type and the ID. Dapr decides where the actor runs, not your code.
 
 ## 3. Run the demo
+
+> [!IMPORTANT]
+> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
 Use the **Dapr CLI** window to go to the `actors` folder first. The terminal stays in whatever folder it was in when you move between labs, so this makes sure the commands below start from the right place:
 

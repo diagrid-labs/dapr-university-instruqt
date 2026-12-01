@@ -1,8 +1,8 @@
 *** Settings ***
 Name              Ch1 Cargo Holds
 Documentation     Drift test for dapr-actors page 1: demo 1 runs `operations`, whose `CargoHold`
-...               actors keep a crate count per hold ID. The suite runs the page's clean start (after
-...               seeding a stray key it must remove), loads `hold-a` and `hold-b` with the page's curl
+...               actors keep a crate count per hold ID. The suite clears earlier runs' state (the
+...               page has no clean start, it is the first lab), loads `hold-a` and `hold-b` with the page's curl
 ...               commands, and checks on the Dev Dashboard what the page tells the learner to look at:
 ...               2 active `CargoHold` actors, both IDs, `crates` = 8 with its stored key, the active
 ...               count dropping to 0 after the 15 s idle timeout while the state stays, and the count
@@ -58,8 +58,8 @@ Walk Through Cargo Holds
     ${demo_dir}=    Set Variable    ${ACTORS_BASE}/${DEMO1}[${lang}]
     Build Step For    ${lang}    ${demo_dir}
 
-    # Before you start: leftover crates from an earlier lab, then the page's clean start.
-    Seed A Stray Key    ${CRATES_KEY}[${lang}]
+    # Not a page step: the page is the track's first lab and has no clean start, but the
+    # suite clears what an earlier language or suite left behind.
     Run The Clean Start
 
     # 3. Run the demo.
@@ -97,8 +97,6 @@ Walk Through Cargo Holds
 
 # doc-sync coverage (the commands are run above through keywords that build them from the
 # language and the folder, or from dapr_actors.py):
-#   docker exec dapr_redis sh -c "redis-cli --scan --pattern 'operations||*' | xargs -r redis-cli DEL"
-#   dapr scheduler delete-all actor/LifeSupport
 #   cd /root/university-labs/actors
 #   cd dotnet/Demo1-CargoHolds
 #   cd python/demo1-cargo-holds
