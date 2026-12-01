@@ -538,20 +538,20 @@ Details worth knowing when editing CI:
   `scripts/start-postgres.sh`, the function the sandbox runs at boot, because challenges 2 to 4
   need it. The challenge 2 suite reads the page's restart Run block from the assignment and runs it,
   also while the demo runs. Pins come from `modules/dapr-sandbox/versions.hcl` and
-  `dapr-bindings/versions.hcl`; every lab pins module `3.2.0` (pre-pulls runtime 1.19.2, Dev Dashboard 0.0.27), rolled back from `3.3.0` because its sandboxes do not start.
+  `dapr-bindings/versions.hcl`; every lab pins module `3.3.1` (pre-pulls runtime 1.19.2, Dev Dashboard 0.0.32).
 - The dapr-workflow-101 workflow has the same shape (`changes` gate, `shared` leg, aggregate
   `dapr-workflow-101-result`) plus a `typescript` leg with a Set up Node step (`node_major` from
   `modules/dapr-sandbox/versions.hcl`) that runs `npm ci` in every TypeScript demo before the timed
   run. The Java leg pre-warms every pom under `workflow/java`. No service is started: the workflow
   history lives in the Redis container that `dapr init` starts. Pins come from
   `modules/dapr-sandbox/versions.hcl` and `dapr-workflow-101/versions.hcl`; `dapr-workflow-101`
-  pins module `3.2.0` (rolled back from `3.3.0`).
+  pins module `3.3.1`.
 - The dapr-actors workflow has the same shape as dapr-workflow-101 (`changes` gate, `shared` leg,
   aggregate `dapr-actors-result`, a `typescript` leg with `npm ci` per demo, a Java pre-warm of every
   pom under `actors/java`). `ci/setup-dapr-actors.sh` also installs the Dev Dashboard at
   `dev_dashboard_version` from `modules/dapr-sandbox/versions.hcl` and starts it with the sandbox's
   arguments, because every page's suite checks the Dashboard's Actor data. Pins come from
-  `modules/dapr-sandbox/versions.hcl` and `dapr-actors/versions.hcl`; `dapr-actors` pins module `3.2.0` (rolled back from `3.3.0`).
+  `modules/dapr-sandbox/versions.hcl` and `dapr-actors/versions.hcl`; `dapr-actors` pins module `3.3.1`.
 - The dapr-101 workflow has the same shape (`changes` gate, `shared` leg, aggregate `dapr-101-result`) plus a
   `javascript` leg with a Set up Node step (`node_major` from `modules/dapr-sandbox/versions.hcl`). The Java
   leg reads `java_version` from the same file (the demos need JDK 21 or older) and pre-warms every pom under

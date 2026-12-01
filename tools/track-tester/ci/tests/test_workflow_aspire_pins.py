@@ -33,8 +33,8 @@ def test_tracks_src_ref_is_a_full_commit_sha():
     assert re.fullmatch(r"[0-9a-f]{40}", read_pin(str(VERSIONS), "tracks_src_ref"))
 
 
-def test_module_version_is_3_2_0():
-    assert 'source = "diagrid/dapr-sandbox" version = "3.2.0"' in _hcl()
+def test_module_version_is_3_3_1():
+    assert 'source = "diagrid/dapr-sandbox" version = "3.3.1"' in _hcl()
 
 
 def test_module_inputs():
