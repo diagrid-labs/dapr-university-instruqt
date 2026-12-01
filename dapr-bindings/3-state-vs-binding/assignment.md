@@ -56,17 +56,11 @@ The State API call holds no SQL at all, only a store name, a key and a value. Th
 
 ## 2. Run the demo
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Dapr CLI** window to go to the `bindings` folder first. The terminal stays in whatever folder it was in when you move between labs, so this makes sure the commands below start from the right place:
 
 ```bash,run
 cd /root/university-labs/bindings
 ```
-
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder of your language: `Demo3-StateVsBinding` for .NET, `demo3-state-vs-binding` for Python and Java. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
 
 <details>
    <summary><b>.NET</b></summary>
@@ -127,10 +121,7 @@ dapr run -f .
 
 ###
 
-> [!IMPORTANT]
-> Wait until the application is running before continuing. The Java application can take a little longer to start.
->
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `engineering` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
 
 On the **Logs** page of the **Dev Dashboard** tab, select `engineering` and search for `wc-0001`. Each tick writes the reading twice. Your values will differ:
 

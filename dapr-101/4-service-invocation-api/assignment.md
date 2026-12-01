@@ -55,9 +55,6 @@ Here, you will see a definition of the `/orders` endpoint that accepts POST requ
 
 ## 5. Run the applications
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Dapr CLI** window to go to the `dapr-101` folder first. The terminal stays in whatever folder it was in when you move between labs, so this makes sure the commands below start from the right place:
 
 ```bash,run
