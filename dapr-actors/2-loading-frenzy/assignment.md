@@ -4,9 +4,6 @@ In this lab, you'll send 100 loads to one cargo hold at the same time, once thro
 
 ## Before you start
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, for example `operations` from the previous lab, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
 Then clear the state of earlier labs, as in the first lab. Use the **Dapr CLI** window, with no app running:
@@ -24,6 +21,8 @@ dapr scheduler delete-all actor/LifeSupport
 Loading a crate is three steps: read the count, add one, write the count back. When two loads run at the same time, both can read the same count before either writes, and one load is lost. The more loads run at once, and the longer the gap between the read and the write, the more get lost.
 
 An actor doesn't have this problem. Dapr runs one call at a time per actor ID: a call is a *turn*, and no other call to the same actor starts until the turn is over. This is *turn-based concurrency*. The calls to `hold-a` wait in line, so each one reads the count the previous one wrote.
+
+![Without an actor, two loads both read 0 and both write 1, so the count ends at 1. With an actor, the calls to hold-a wait in line and take one turn at a time, so the count ends at 2.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-actors/2-loading-frenzy/images/turns.png?raw=true)
 
 ## 2. The loading frenzy
 

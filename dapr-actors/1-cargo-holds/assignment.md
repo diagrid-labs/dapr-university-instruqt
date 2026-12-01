@@ -2,30 +2,13 @@
 
 In this lab, you'll load crates into the cargo holds of a starship, where every hold is its own Dapr actor, and watch on the Dev Dashboard how Dapr activates the holds and puts them away again. This hands-on lab takes about 6 minutes to complete.
 
-## Before you start
-
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
-
-Every lab in this track runs the same app, `operations`, and Dapr keeps an actor's state and reminders per app. Crates loaded in an earlier lab, or in an earlier attempt at this one, would still be there and change the numbers you see. Use the **Dapr CLI** window to clear them, with no app running:
-
-```bash,run
-docker exec dapr_redis sh -c "redis-cli --scan --pattern 'operations||*' | xargs -r redis-cli DEL"
-```
-
-```bash,run
-dapr scheduler delete-all actor/LifeSupport
-```
-
-The first command deletes the keys of the `operations` app from the Redis container that `dapr init` started, and only those. The second deletes the reminders of the last lab from the Dapr Scheduler. Each lab starts with these two commands.
-
 ## 1. What is an actor?
 
 Some state belongs to one thing: a cargo hold, a shopping cart, a sensor. A Dapr *actor* is a small object for one such thing. It has an ID, it has its own state, and Dapr runs its calls one at a time.
 
 You never create an actor yourself. Your app asks the Dapr SDK for a *proxy* with an actor type and an ID, such as `CargoHold` and `hold-a`, and calls a method on it. The call goes to the Dapr sidecar, and Dapr finds the actor. If the actor isn't in memory, Dapr *activates* it first: it creates the object in your app, and the actor reads its state from the state store. When the actor has had no calls for a while, Dapr *deactivates* it and drops it from memory. Its state stays in the store. Because an actor always exists in this sense, and is only in memory while it's used, Dapr actors are called *virtual actors*.
+
+![A call activates hold-a and puts it in memory; after 15 seconds without a call, Dapr deactivates it. Its crates stay in statestore the whole time.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-actors/1-cargo-holds/images/lifecycle.png?raw=true)
 
 The demos in this track tell one story. The **operations** console of the starship *ISV Meridian* runs the ship's cargo holds, a quartermaster who moves crates between them, and life support on the decks. Each of them is an actor. In this lab you'll start with the cargo holds.
 
@@ -73,7 +56,12 @@ Open `app.ts`. The endpoint gets a proxy with `holds.build(new ActorId(id))` fro
 
 There is no `new CargoHold` anywhere in the code. The proxy only names the actor type and the ID. Dapr decides where the actor runs, not your code.
 
+![In the operations app, the proxy sends the call to the Dapr sidecar, and the sidecar delivers it to the actor CargoHold hold-a. The sidecar keeps the actor state in statestore.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-actors/1-cargo-holds/images/architecture.png?raw=true)
+
 ## 3. Run the demo
+
+> [!IMPORTANT]
+> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
 Use the **Dapr CLI** window to go to the `actors` folder first. The terminal stays in whatever folder it was in when you move between labs, so this makes sure the commands below start from the right place:
 
@@ -172,13 +160,9 @@ If the app fails because `tsx` or a package is not found, the sandbox is still i
 >
 > Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `operations` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
 
-The **Dapr CLI** window should show this line when the sidecar has started, followed by your application's logs:
-
-```text,nocopy
-ℹ️  Started Dapr with app id "operations". HTTP Port: 3540. gRPC Port: 50340
-```
-
 ## 4. Load two holds
+
+Open the **Dev Dashboard** tab and go to the **Actors** page, before you call the holds. It lists the actor type `CargoHold`, hosted by `operations`, with **0** in the **Active** column: no hold has had a call yet. Keep this page open while you run the commands below. It refreshes by itself every few seconds.
 
 Use the **curl** window to load 5 crates into `hold-a`:
 
@@ -193,6 +177,8 @@ curl -s -X POST http://localhost:5401/holds/hold-a/crates -H 'Content-Type: appl
 }
 ```
 
+The **Active** count of `CargoHold` goes to **1**: Dapr activated `hold-a` for this call.
+
 Load 3 more into `hold-a`, and 2 into `hold-b`:
 
 ```bash,run
@@ -205,13 +191,13 @@ curl -s -X POST http://localhost:5401/holds/hold-b/crates -H 'Content-Type: appl
 
 `hold-a` answers `"crates": 8` and `hold-b` answers `"crates": 2`. The code is one class, but each ID is its own actor with its own state.
 
-## 5. See the holds on the Dev Dashboard
+The **Active** count of `CargoHold` is now **2**: `hold-a` and `hold-b` are in memory. Keep watching the page without calling the holds. About 15 seconds after the last call, the count drops back to **0**: Dapr deactivated both holds and dropped them from the app's memory.
 
-Open the **Dev Dashboard** tab and go to the **Actors** page. It lists the actor type `CargoHold`, hosted by `operations`, with **2** in the **Active** column: `hold-a` and `hold-b` are in memory right now. The page refreshes by itself every few seconds. Be quick: about 15 seconds after the last call, the count drops to 0. If it already shows 0, that's what section 6 is about, and you can carry on.
+## 5. Look at the hold details
 
-Select `CargoHold`. The actor type page lists the two actor IDs, `hold-a` and `hold-b`.
+On the **Actors** page of the **Dev Dashboard**, select `CargoHold`. The actor type page lists the two actor IDs, `hold-a` and `hold-b`. They are still listed, even though Dapr deactivated them.
 
-Select `hold-a`. Its **State** section has one entry, `crates`, with the value `8`, and the **Key** column shows where that value lives in the state store:
+Select `hold-a`. Its **State** section has one entry, `crates`, with the value `8`: deactivation doesn't touch the state. The **Key** column shows where that value lives in the state store:
 
 - Python, Java and TypeScript: `operations||CargoHold||hold-a||crates`
 - .NET: `operations||actors-next:CargoHold:hold-a:crates`
@@ -221,13 +207,9 @@ The key is the app ID, the actor type, the actor ID and the state name. Actor st
 > [!NOTE]
 > The .NET SDK, `Dapr.Actors.Next`, saves actor state through the regular State API with its own key format, and wraps each value in a small JSON envelope that records how it was serialized. The Dev Dashboard shows the value inside the envelope, `8`, as it does for the other languages.
 
-## 6. Deactivation
+## 6. Activate a hold again
 
-Now wait, and don't call the holds. Keep the **Actors** page of the **Dev Dashboard** open. About 15 seconds after their last call, the **Active** count of `CargoHold` drops to **0**: Dapr deactivated both holds and dropped them from the app's memory.
-
-Select `CargoHold` and then `hold-a` again. Both holds are still listed, and `crates` is still `8`: deactivation doesn't touch the state.
-
-Use the **curl** window to read `hold-a`:
+Go back to the **Actors** page of the **Dev Dashboard**. The **Active** count of `CargoHold` is **0**. Keep this page open, and use the **curl** window to read `hold-a`:
 
 ```bash,run
 curl -s http://localhost:5401/holds/hold-a | jq

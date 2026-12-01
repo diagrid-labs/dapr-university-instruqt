@@ -4,9 +4,6 @@ In this lab, a quartermaster actor moves crates between cargo holds by calling t
 
 ## Before you start
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, for example `operations` from the previous lab, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
 Then clear the state of earlier labs, as in the first lab. `hold-a` still has the 100 crates of the previous lab. Use the **Dapr CLI** window, with no app running:
@@ -22,6 +19,8 @@ dapr scheduler delete-all actor/LifeSupport
 ## 1. The quartermaster
 
 The *ISV Meridian* has one quartermaster: the actor type `Quartermaster` with the ID `meridian`. It moves crates from one hold to another. To do that, it calls two `CargoHold` actors through proxies, the same way the app's endpoints call actors: first `RemoveCrates` on the hold it takes from, then `AddCrates` on the hold it adds to. Each of those calls is a turn on the hold it calls, and the transfer itself is a turn on the quartermaster.
+
+![POST /transfers calls the Quartermaster actor meridian, which counts the transfer, calls RemoveCrates on CargoHold hold-a first and then AddCrates on CargoHold hold-b.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-actors/3-quartermaster/images/transfer.png?raw=true)
 
 The app keeps the endpoints of the first lab, so you can load holds, and adds two:
 
