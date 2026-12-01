@@ -1,6 +1,6 @@
 # Run and inspect
 
-In this final lab, you'll start diagnostics runs with curl, follow them in the Dev Dashboard, and stop the `engineering` app in the middle of a run to see the workflow carry on where it left off. This hands-on lab takes about 8 minutes to complete.
+In this final lab, you'll start diagnostics runs with curl, follow them in the Dev Dashboard, and stop the `engineering` app in the middle of a run to see the workflow carry on where it left off. This hands-on lab takes about 8 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
 
 ## 1. Start a diagnostics run
 
@@ -127,7 +127,7 @@ Here is what you did in this track:
 3. **Orchestrate with Aspire:** you described the app, its Dapr sidecar, the Redis state store and the Dev Dashboard in `apphost.cs`, and started them all with `aspire run`.
 4. **Run and inspect:** you started diagnostics runs, read their history in the Dev Dashboard, and stopped the app in the middle of a run to see the workflow resume.
 
-## Provide feedback
+## Collect your badge & provide feedback
 
 Congratulations! 🎉 You've completed the Dapr University Dapr Workflow with .NET Aspire learning track!
 
@@ -151,9 +151,15 @@ We have more opportunities for you to learn and share knowledge:
 
 Press `Ctrl+C` in the **Aspire CLI** window to stop `aspire run`. It stops the `engineering` app, its Dapr sidecar and the Dev Dashboard.
 
+### Collect the badge
+
+Collect the Dapr University badge for this track by following [this link to the Holopin platform](https://holopin.io/collect/cmx5awt0o0001kz08xr6d0nsu). You'll need a GitHub account to claim the badge. Then come back to this page, rate the track below, and click **Finish & Exit** to finish the lab.
+
+<a href="https://holopin.io/collect/cmx5awt0o0001kz08xr6d0nsu"><img src="https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow-aspire/4-run-and-inspect/images/Diagrid-Dapr-Uni-badge-wf-aspire_x300.png?raw=true" alt="Dapr University Workflow Aspire badge" width="384" height="384"></a>
+
 ### Rate this track
 
-Please rate this track so we can keep improving it 🚀. Then select **Finish & Exit** to finish the lab.
+Please rate this track so we can keep improving it 🚀.
 
 <instruqt-feedback id="dapr-workflow-aspire-feedback"></instruqt-feedback>
 
