@@ -127,15 +127,6 @@ The activities use `Random`, which the workflow must not. That's fine in an acti
 
 ## 4. Register the workflow
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
-Use the **Aspire CLI** window to go to the `workflow-aspire` folder first:
-
-```bash,run
-cd /root/university-labs/workflow-aspire
-```
-
 Use the **Aspire CLI** window to replace the `Program.cs` that `dotnet new web` created with one that registers the workflow and adds two endpoints:
 
 ```bash,run
