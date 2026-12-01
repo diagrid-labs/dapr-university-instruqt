@@ -20,7 +20,13 @@ While the workflow runs, the Dapr sidecar saves every step in the workflow's his
 
 ## 2. Add the workflow
 
-In the **Editor** tab, right-click the `MeridianDiagnostics/Engineering` folder, select **New File...** and name the file `DiagnosticsWorkflow.cs`. Paste the code below into it and save the file (`Ctrl+S`, or `Cmd+S` on a Mac):
+In the **Editor** tab, right-click the `MeridianDiagnostics/Engineering` folder and select **New File...**. Copy this file name, so it has no typo and keeps its `.cs` extension:
+
+```text,copy
+DiagnosticsWorkflow.cs
+```
+
+Paste the code below into the new file and save it (`Ctrl+S`, or `Cmd+S` on a Mac):
 
 ```csharp,copy
 using Dapr.Workflow;
@@ -70,7 +76,13 @@ public class DiagnosticsWorkflow : Workflow<DiagnosticsInput, DiagnosticsOutput>
 
 ## 3. Add the activities
 
-In the **Editor** tab, create a second file in the `MeridianDiagnostics/Engineering` folder, named `Activities.cs`. Paste the code below into it and save the file:
+In the **Editor** tab, create a second file in the `MeridianDiagnostics/Engineering` folder. Copy its name too:
+
+```text,copy
+Activities.cs
+```
+
+Paste the code below into the new file and save it:
 
 ```csharp,copy
 using Dapr.Workflow;
@@ -181,7 +193,7 @@ In the **Aspire CLI** window, build the `Engineering` project:
 dotnet build MeridianDiagnostics/Engineering
 ```
 
-The build ends with `Build succeeded`. If it reports errors instead, each error line starts with the file and the line, for example `Activities.cs(12,5)`. Compare that file with its code block above, save it, and build again. The most common cause is a file that was only partly pasted or not saved.
+The build ends with `Build succeeded`. If it reports errors instead, each error line starts with the file and the line, for example `Activities.cs(12,5)`. Compare that file with its code block above, save it, and build again. The most common cause is a file that was only partly pasted or not saved. An error about a type you did paste, such as `CS0246` for `SubsystemReport`, points at the other file instead: it is not part of the build, usually because its name is misspelled or lost its `.cs` extension. `ls MeridianDiagnostics/Engineering` in the **Aspire CLI** window shows both file names.
 
 ## 6. Check your work
 

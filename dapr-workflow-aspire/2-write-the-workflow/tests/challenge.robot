@@ -5,7 +5,8 @@ Documentation     Drift test for dapr-workflow-aspire page 2: the learner pastes
 ...               the project.
 ...
 ...               The suite starts from page 1's end state (rebuilt from page 1's assignment when
-...               SOLUTION_DIR is missing), writes the page's two ,copy blocks with MANIFEST_PAGE2 and
+...               SOLUTION_DIR is missing), writes the page's two csharp ,copy blocks with
+...               MANIFEST_PAGE2 and
 ...               runs its Run blocks as they are (Apply Challenge), with the VM's checkout path
 ...               `/root/university-labs` swapped for TRACKS_SRC_DIR. Then the page's check scripts
 ...               must pass, without touching Engineering/bin. The checks must fail on an empty
@@ -151,7 +152,8 @@ Start From Page 1
     END
 
 Apply Page 2
-    # The two ,copy blocks into their files (MANIFEST_PAGE2) and every Run block, in page order.
+    # The two csharp ,copy blocks into their files (MANIFEST_PAGE2) and every Run block, in page
+    # order. The text ,copy blocks are the file names the learner types, so nothing writes them.
     Apply Challenge    ${ASSIGNMENT}    ${WORKSPACE}    ${SOLUTION_DIR}    ${MANIFEST_PAGE2}
     ...    rewrite_from=${VM_CHECKOUT}    rewrite_to=${TRACKS_SRC_DIR}
 
