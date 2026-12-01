@@ -12,12 +12,6 @@ The AppHost that `aspire new` created has no resources yet. The `Engineering` pr
 > [!IMPORTANT]
 > When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
-Use the **Aspire CLI** window to go to the `workflow-aspire` folder first:
-
-```bash,run
-cd /root/university-labs/workflow-aspire
-```
-
 Use the **Aspire CLI** window to replace `apphost.cs` with an AppHost that adds the resources:
 
 ```bash,run

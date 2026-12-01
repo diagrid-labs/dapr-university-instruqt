@@ -10,13 +10,9 @@ In this final lab, you'll start diagnostics runs with curl, follow them in the D
 > [!IMPORTANT]
 > When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
-Open the **Aspire** tab and check that `engineering`, `engineering-dapr-cli` and `dev-dashboard` are `Running`. If they are, `aspire run` is still running in the **Aspire CLI** window. Skip the two commands below and go on to the **curl** window. Don't run anything in the **Aspire CLI** window, because it would type into the running `aspire run`.
+Open the **Aspire** tab and check that `engineering`, `engineering-dapr-cli` and `dev-dashboard` are `Running`. If they are, `aspire run` is still running in the **Aspire CLI** window. Skip the command below and go on to the **curl** window. Don't run anything in the **Aspire CLI** window, because it would type into the running `aspire run`.
 
-**Only if `aspire run` is no longer running**, and the **Aspire CLI** window shows a prompt, start the app again. Use the **Aspire CLI** window to go to the `workflow-aspire` folder:
-
-```bash,run
-cd /root/university-labs/workflow-aspire
-```
+**Only if `aspire run` is no longer running**, and the **Aspire CLI** window shows a prompt, start the app again.
 
 Then, still only if it wasn't running, use the **Aspire CLI** window to start the AppHost, and leave it running:
 
