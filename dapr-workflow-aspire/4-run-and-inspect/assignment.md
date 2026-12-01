@@ -98,7 +98,7 @@ If `jump-002` already shows `Completed`, you stopped the app after the timer had
 
 In the **Aspire** tab, go to the **Resources** page and select **Start** in the **Actions** column of the `engineering` row. After a few seconds its state is `Running` again.
 
-Don't start a new run. Go back to the **Workflows** page of the **Dev Dashboard** tab: `jump-002` now shows `Completed`. If it still shows `Running`, wait a few seconds and refresh the page. The workflow carried on by itself as soon as the app was back. If the app was stopped for longer than the timer's 15 seconds, the timer was already due, so the run completes right after the restart.
+Don't start a new run. Go back to the **Workflows** page of the **Dev Dashboard** tab: `jump-002` now shows `Completed`. If it still shows `Running`, wait a few seconds: the page updates by itself. The workflow carried on by itself as soon as the app was back. If the app was stopped for longer than the timer's 15 seconds, the timer was already due, so the run completes right after the restart.
 
 Select `jump-002` and look at its **Event history** again. There is still exactly one `TaskScheduled` event for each subsystem, all from before the stop. The new events come after them: `TimerFired`, `PrioritizeDiagnosticsActivity`, `NotifyBridgeActivity` when the priority was `Urgent`, and `ExecutionCompleted`.
 
