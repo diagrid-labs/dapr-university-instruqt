@@ -4,7 +4,7 @@ Documentation     Drift test for dapr-actors page 1: demo 1 runs `operations`, w
 ...               actors keep a crate count per hold ID. The suite clears earlier runs' state (the
 ...               page has no clean start, it is the first lab), loads `hold-a` and `hold-b` with the page's curl
 ...               commands, and checks on the Dev Dashboard what the page tells the learner to look at:
-...               2 active `CargoHold` actors, both IDs, `crates` = 8 with its stored key, the active
+...               the active `CargoHold` count going 0, 1, 2 while the holds load, both IDs, `crates` = 8 with its stored key, the active
 ...               count dropping to 0 after the 15 s idle timeout while the state stays, and the count
 ...               going back to 1 when the page's read activates `hold-a` again.
 Resource          ../../../tools/track-tester/resources/actors.resource
@@ -65,10 +65,12 @@ Walk Through Cargo Holds
     # 3. Run the demo.
     Start The Demo    ${demo_dir}    ${LOG}    CargoHold    ${timeout}
 
-    # 4. Load two holds.
+    # 4. Load two holds, with the Actors page open: 0 active before the first call, 1 after it.
+    Wait Until Actor Type Count    CargoHold    0    timeout=15s
     Assert Pretty JSON Output
     ...    curl -s -X POST http://localhost:5401/holds/hold-a/crates -H 'Content-Type: application/json' -d '{"count": 5}' | jq
     ...    ${HOLD_A_5}
+    Wait Until Actor Type Count    CargoHold    1    timeout=15s
     Assert Pretty JSON Output
     ...    curl -s -X POST http://localhost:5401/holds/hold-a/crates -H 'Content-Type: application/json' -d '{"count": 3}' | jq
     ...    ${HOLD_A_8}
@@ -76,8 +78,9 @@ Walk Through Cargo Holds
     ...    curl -s -X POST http://localhost:5401/holds/hold-b/crates -H 'Content-Type: application/json' -d '{"count": 2}' | jq
     ...    ${HOLD_B_2}
 
-    # 5. The Dev Dashboard: 2 active holds, both IDs, crates = 8 under the stored key.
+    # 4. 2 active holds after the last load.
     Wait Until Actor Type Count    CargoHold    2    timeout=15s
+    # 5. The hold details: both IDs, crates = 8 under the stored key.
     ${ids}=    Actor Ids    CargoHold
     Should Be Equal    ${ids}    ${{ ['hold-a', 'hold-b'] }}
     ${crates}=    Actor State Value    CargoHold    hold-a    crates
