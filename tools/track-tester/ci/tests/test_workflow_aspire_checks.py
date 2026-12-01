@@ -755,21 +755,11 @@ def test_page4_stops_and_starts_engineering_in_the_dashboard():
         assert f"select **{verb}** in the **Actions** column of the `engineering` row" in md, verb
 
 
-BADGE_COLLECT = "https://holopin.io/collect/TODO-workflow-aspire"
-BADGE_IMAGE = ("https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow-aspire/"
-               "4-run-and-inspect/images/Diagrid-Dapr-Uni-badge-wf-aspire_x300.png?raw=true")
-
-
-def test_page4_closes_the_track_with_the_badge():
+def test_page4_closes_the_track():
     md = P4_PAGE.read_text()
-    intro = md.split("\n## ", 1)[0]
-    assert "Holopin badge" in intro
     close = md[md.index("\n---\n"):]
-    assert "## Collect your badge & provide feedback" in close
-    # The image at 384 x 384, linked to the collect URL (a placeholder until the badge is live).
-    assert f'<a href="{BADGE_COLLECT}"><img src="{BADGE_IMAGE}"' in close
-    assert 'width="384" height="384"' in close
-    assert f"]({BADGE_COLLECT})" in close
+    assert "## Provide feedback" in close
+    assert "Then select **Finish & Exit** to finish the lab." in close
     # The recap has one line per page, named by the page titles.
     for title in ("Create the solution", "Write the workflow", "Orchestrate with Aspire", "Run and inspect"):
         assert f"**{title}:**" in close, title
@@ -777,6 +767,15 @@ def test_page4_closes_the_track_with_the_badge():
     for url in ("https://www.diagrid.io/university/dapr-workflow)", "https://www.diagrid.io/university/ai-agents-maf)"):
         assert url in close, url
     assert close.rstrip().endswith('<instruqt-completion text="You\'ve completed Dapr Workflow with .NET Aspire!"></instruqt-completion>')
+
+
+def test_the_track_does_not_mention_the_badge():
+    # The Holopin badge is not approved yet. Restore its section on page 4, the sentence and the
+    # image in main.hcl and the sentence in website-description.md once it is, and drop this test.
+    for path in (P4_PAGE, LAB / "main.hcl", LAB / "website-description.md"):
+        text = path.read_text(encoding="utf-8").lower()
+        assert "holopin" not in text, path.name
+        assert "badge" not in text, path.name
 
 
 def test_page4_stops_aspire_at_the_end():
