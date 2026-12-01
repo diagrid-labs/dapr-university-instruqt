@@ -4,9 +4,6 @@ In this lab, you'll send 100 loads to one cargo hold at the same time, once thro
 
 ## Before you start
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, for example `operations` from the previous lab, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
 Then clear the state of earlier labs, as in the first lab. Use the **Dapr CLI** window, with no app running:
