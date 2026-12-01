@@ -6,7 +6,7 @@ export JAVA_VERSION=17
 export NODE_MAJOR=24
 export DAPR_CLI_VERSION=1.19.1
 export CODE_SERVER_VERSION=4.145.2
-export DEV_DASHBOARD_VERSION=0.0.27
+export DEV_DASHBOARD_VERSION=0.0.32
 export JQ_VERSION=1.8.1
 export PREWARM_DAPR_RUNTIME_VERSION=1.19.2
 
@@ -522,10 +522,13 @@ log "code-server listening on port ${CODE_SERVER_PORT} (${SECONDS}s since start)
 # installs it (pinned in modules/dapr-sandbox/versions.hcl); run it as a transient systemd unit.
 # It binds 0.0.0.0 so Instruqt's service proxy can reach it; in this (host) mode it only accepts a
 # loopback Host header, which the service tab sends (see tabs.hcl).
+# --no-promotion hides the promotion banner and --resources-collapsed starts with the Resources
+# sidebar (docs links and news) collapsed, so the labs open on the page the learner needs.
 DEV_DASHBOARD_PORT=9090
 command -v diagrid-dev-dashboard >/dev/null 2>&1 ||
     die "the Dapr Dev Dashboard is not installed; the sandbox image (modules/dapr-sandbox) should provide it."
-dev_dashboard_args=(--port "$DEV_DASHBOARD_PORT" --bind 0.0.0.0 --no-open --mode dapr-run)
+dev_dashboard_args=(--port "$DEV_DASHBOARD_PORT" --bind 0.0.0.0 --no-open --mode dapr-run
+    --no-promotion --resources-collapsed)
 if command -v systemd-run >/dev/null 2>&1 && [ "$(id -u)" -eq 0 ]; then
     systemctl stop dev-dashboard-lab >/dev/null 2>&1 || true
     systemd-run --unit=dev-dashboard-lab --property=Restart=always \

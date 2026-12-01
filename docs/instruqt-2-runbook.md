@@ -28,7 +28,8 @@ in `docs/instruqt-2-spike-checklist.md`, Part 1.
 
 Sections 1 to 12 set up `dapr-secrets`. "Module 2.0.0 / dapr-pubsub" and "Checkpoint B" add the
 second lab, "Module 3.1.0 / dapr-bindings" adds the bindings lab, and "Module 3.2.0 /
-dapr-workflow-101" moves every lab to runtime 1.19.2 and adds the workflow lab; the maintenance
+dapr-workflow-101" moves every lab to runtime 1.19.2 and adds the workflow lab, and "Module 3.3.0 /
+dapr-actors" moves every lab to Dev Dashboard 0.0.32 and adds the actors lab; the maintenance
 procedures at the end cover the labs.
 
 ---
@@ -736,6 +737,59 @@ on the next push to `main` that changes a file under its own folder.
 10. **Publish to Dapr University.** Add the track with the text of
     `dapr-workflow-101/website-description.md`. There is no badge yet: when one exists, add the
     badge lines to `main.hcl` and the final page the way `dapr-pubsub` has them.
+
+## Module 3.3.0 / dapr-actors
+
+Module `3.3.0` is a new image with no change to the module's inputs. The image has Dev Dashboard
+0.0.32 (`dev_dashboard_version`), the first version with Actor pages for every SDK the actors demos
+use, including .NET `Dapr.Actors.Next`. The shared setup starts it with `--no-promotion` (no
+promotion banner) and `--resources-collapsed` (the Resources sidebar starts collapsed). Every 2.0
+lab pins `3.3.0`, including the new `dapr-actors` lab.
+
+The work is in two PRs, merged in this order, as for module 3.2.0:
+
+| PR | Branch | What it changes | Merge when |
+| --- | --- | --- | --- |
+| **PR 1** | `dev-968-module-3-3-0` | Dev Dashboard 0.0.32 and its start flags in the module, the re-rendered `image.sh`, this section | first; safe, because every lab still pins the published `3.2.0` |
+| **PR 2** | `dev-917-actors-track` | the `dapr-actors` lab, its suites and CI, and `version = "3.3.0"` in all seven labs (`dapr-workflow-aspire` included; its AppHost starts its own Dev Dashboard, which gets the same two flags) | only after `3.3.0` is published (step 4) |
+
+**Do not merge PR 2 or import the lab before step 4 is done**, for the reason given under module
+3.2.0: PR 2 syncs all six live labs.
+
+1. **Merge PR 1.** `lab-validate` and the `*-result` checks must be green.
+2. **Build the image from `main`** as for module 3.2.0, from the system `ubuntu` 24.04 base, under
+   the next free image name with tag `v1` (after `diagrid/dapr-sandbox-6:v1` that is
+   `dapr-sandbox-7`). **Expected:** in the build session, `diagrid-dev-dashboard --version` prints
+   `0.0.32`.
+3. **Merge the `image_ref` PR.** On a new branch from `main`, set `image_ref` in
+   `modules/dapr-sandbox/versions.hcl` to the new reference, commit only that file, open a PR and
+   merge it once `lab-validate` is green.
+4. **Publish module `3.3.0`.** Building blocks > Modules > `diagrid/dapr-sandbox` > refresh, then
+   **Publish version** `3.3.0` (section 7). **Expected:** `3.3.0` shows as published.
+5. **Merge PR 2.** Rebase it onto `main` first. `lab-validate`, `dapr-101-result`,
+   `dapr-secrets-result`, `dapr-pubsub-result`, `dapr-bindings-result`, `dapr-workflow-101-result`
+   and `dapr-actors-result` must be green, and the `dapr-workflow-aspire` workflow run on the PR too. Then merge.
+6. **Check the six existing labs synced** and pin `3.3.0`. Start one and open the **Dev
+   Dashboard** tab. **Expected:** no promotion banner, the Resources sidebar collapsed, and the
+   pages the lab uses (Applications, Logs, Workflows, State, Subscriptions, Components) as before.
+7. **Create the lab.** In Instruqt create a new lab `dapr-actors` with **Import lab** (section 9):
+   the repo, branch `main`, **Root directory** `dapr-actors`.
+8. **Required checks.** In the `main` branch protection add `dapr-actors-result` (workflow "Test
+   dapr-actors track").
+9. **Timed live run.** Start the lab, record `grep 'done after' /var/log/lab-setup.log`, and play
+   all four pages in one language with a timer. On page 2, run each frenzy mode five times in every
+   language. **Expected:**
+   - total time under 30 minutes (the pages say around 25);
+   - the first `dapr run -f .` in every language starts without a long build or package download;
+   - page 2's `actor` mode always answers 100 and `direct` mode clearly less (1 or 2 locally); Python
+     answers every frenzy without an error;
+   - the Actors pages of the **Dev Dashboard** show what each page describes, in every language.
+
+   - Setup time: ______ s
+   - Time: ______ min (language: ______, date: ______)
+   - Page 2 `direct` results: .NET ______, Python ______, Java ______, TypeScript ______
+10. **Publish to Dapr University.** Add the track with the text of
+    `dapr-actors/website-description.md`. There is no badge yet.
 
 ---
 

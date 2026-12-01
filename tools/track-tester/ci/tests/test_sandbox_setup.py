@@ -132,3 +132,20 @@ def test_startup_script_fails_clearly_without_sandbox_setup_in_image():
     guard = text.index("[ -r /usr/local/lib/dapr-sandbox/sandbox-setup.sh ] || {")
     assert "image_ref predates module 2.0.0" in text
     assert guard < text.index("source /usr/local/lib/dapr-sandbox/sandbox-setup.sh")
+
+
+def test_dev_dashboard_starts_with_sandbox_display_flags(tmp_path):
+    # The labs share one sandbox look: no promotion banner, Resources sidebar collapsed.
+    r, _ = run_script(tmp_path)
+    assert r.returncode == 0, r.stderr
+    calls_file = tmp_path / "calls"
+    deadline = time.monotonic() + 5  # the dashboard is started in the background
+    starts = []
+    while time.monotonic() < deadline:
+        starts = [c for c in calls_file.read_text().splitlines()
+                  if "diagrid-dev-dashboard" in c and "--port" in c]
+        if starts:
+            break
+        time.sleep(0.1)
+    assert starts, "the Dev Dashboard was never started"
+    assert all("--no-promotion" in c and "--resources-collapsed" in c for c in starts), starts
