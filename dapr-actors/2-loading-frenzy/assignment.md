@@ -71,9 +71,6 @@ Use the **Dapr CLI** window to go to the `actors` folder first:
 cd /root/university-labs/actors
 ```
 
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder of your language: `Demo2-LoadingFrenzy` for .NET, `demo2-loading-frenzy` for Python, Java and TypeScript. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
-
 <details>
    <summary><b>.NET</b></summary>
 
@@ -152,10 +149,7 @@ dapr run -f .
 
 ###
 
-> [!IMPORTANT]
-> Wait until the application is running before continuing. The Java application can take a little longer to start.
->
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `operations` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+Wait until `operations` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
 
 ## 4. Start the frenzy
 

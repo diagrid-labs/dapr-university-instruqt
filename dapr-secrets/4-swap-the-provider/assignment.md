@@ -44,12 +44,6 @@ The sandbox already stored your secrets in Vault, under the names Dapr expects (
 
 ## 3. Run the same application against Vault
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the swap demo folder (`Demo3-SwapProvider` for .NET, `demo3-swap-provider` for Python and Java).
-
 Use the **Dapr CLI** window to go to the `secrets` folder first. The terminal stays in whatever folder it was in when you move between pages, so this makes sure the commands below start from the right place:
 
 ```bash,run
@@ -117,10 +111,7 @@ dapr run -f .
 
 ###
 
-> [!IMPORTANT]
-> Wait until the application is running before continuing. The Java application can take a little longer to start.
->
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `order-api` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+Wait until `order-api` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
 
 The **Dapr CLI** window should show a line like this when the sidecar is started. The port number can differ, and your application's logs follow:
 

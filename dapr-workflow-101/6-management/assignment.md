@@ -29,17 +29,11 @@ Use the **Editor** tab to open the demo folder of your language: `dotnet/Demo6-M
 
 ## 2. Run the demo
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Dapr CLI** window to go to the `workflow` folder first:
 
 ```bash,run
 cd /root/university-labs/workflow
 ```
-
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder of your language: `Demo6-Management` for .NET, `demo6-management` for Python, Java and TypeScript. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
 
 <details>
    <summary><b>.NET</b></summary>
@@ -119,10 +113,7 @@ dapr run -f .
 
 ###
 
-> [!IMPORTANT]
-> Wait until the application is running before continuing. The Java application can take a little longer to start.
->
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `engineering` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
 
 ## 3. Pause a jump
 
@@ -379,20 +370,17 @@ async def pause_jump(jump_id: str, client: WorkflowClientDep):
     await client.pause_workflow(jump_id)
     return Response(status_code=202)
 
-
 @app.post("/jumps/{jump_id}/resume")
 async def resume_jump(jump_id: str, client: WorkflowClientDep):
     await ensure_active(client, jump_id)
     await client.resume_workflow(jump_id)
     return Response(status_code=202)
 
-
 @app.post("/jumps/{jump_id}/terminate")
 async def terminate_jump(jump_id: str, client: WorkflowClientDep):
     await ensure_active(client, jump_id)
     await client.terminate_workflow(jump_id)
     return Response(status_code=202)
-
 
 # Purge removes the history of a finished jump. A running jump can't be purged: the call fails
 # and the error handler answers 500.
@@ -616,9 +604,6 @@ Then purge the history of the finished jumps:
 ```bash,run
 dapr workflow purge --all -a engineering
 ```
-
-> [!TIP]
-> You can also purge workflows from the Dapr Dev Dashboard instead of the CLI. On the **Workflows** page of the **Dev Dashboard** tab, select the checkbox of each run you want to remove and click **Purge via Dapr API**. A run that is still running or suspended is terminated first and then purged, so you don't need a separate terminate. Like the CLI, the dashboard does this through the app's sidecar, so do it before you stop the app.
 
 ## 11. Stop the applications
 

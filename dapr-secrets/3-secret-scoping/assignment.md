@@ -18,12 +18,6 @@ Nothing in the code of either app says which secrets it may read. Remember that,
 
 ## 2. Run both apps
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the scoping demo folder (`Demo2-Scoping` for .NET, `demo2-scoping` for Python and Java). The `secretsFile` path in the component is relative to the app folders inside it.
-
 Use the **Dapr CLI** window to go to the `secrets` folder first. The terminal stays in whatever folder it was in when you move between pages, so this makes sure the commands below start from the right place:
 
 ```bash,run
@@ -89,10 +83,7 @@ dapr run -f .
 
 ###
 
-> [!IMPORTANT]
-> Wait until both applications are running before continuing. The Java applications can take a little longer to start.
->
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `app-a` and `app-b` are ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+Wait until `app-a` and `app-b` show a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
 
 The **Dapr CLI** window should show these lines when the sidecars have started. The port numbers can differ, and your applications' logs follow:
 

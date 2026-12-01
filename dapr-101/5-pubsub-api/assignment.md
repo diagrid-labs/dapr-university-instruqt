@@ -104,17 +104,11 @@ For JavaScript, a `DaprServer` type is instantiated. This type contains a `pubsu
 
 ## 6. Run the applications
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Dapr CLI** window to go to the `dapr-101` folder first. The terminal stays in whatever folder it was in when you move between labs, so this makes sure the commands below start from the right place:
 
 ```bash,run
 cd /root/university-labs/dapr-101
 ```
-
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder of your language: `PubSub` for .NET, `pub-sub` for Python, Java and JavaScript. The `appDirPath` entries in `dapr.yaml` are relative to that folder.
 
 Then use the **Dapr CLI** window to run both the `checkout` and `order-processor` applications using the Dapr CLI and the Multi-App Run file:
 
@@ -216,13 +210,7 @@ dapr run -f .
 
 ###
 
-> [!NOTE]
-> When the apps start, the Editor shows a popup saying *Your application running on port `<number>` is available*. Close the popup, or click the settings gear to dismiss it. There is no UI to open, so don't click *Open in Browser*.
-
-> [!IMPORTANT]
-> Wait until both applications have started before continuing. The Java applications can take a little longer to start.
->
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `order-processor-sdk` is ready when the **Health** column shows a green dot. `checkout-sdk` is a console application that stops after it has published its messages, so its **Health** column shows `app down`. That is expected. You can also inspect the output of the **Dapr CLI** window.
+Wait until `order-processor-sdk` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue. `checkout-sdk` stops after it has published its messages, so it shows `app down`.
 
 The **Dapr CLI** window should show these lines when the sidecars have started. The port numbers can differ, and your applications' logs follow:
 

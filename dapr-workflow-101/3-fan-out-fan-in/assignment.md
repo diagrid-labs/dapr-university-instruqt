@@ -31,17 +31,11 @@ Use the **Editor** tab to open the demo folder of your language: `dotnet/Demo3-F
 
 ## 2. Run the demo
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Dapr CLI** window to go to the `workflow` folder first:
 
 ```bash,run
 cd /root/university-labs/workflow
 ```
-
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder of your language: `Demo3-FanOutFanIn` for .NET, `demo3-fan-out-fan-in` for Python, Java and TypeScript. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
 
 <details>
    <summary><b>.NET</b></summary>
@@ -121,10 +115,7 @@ dapr run -f .
 
 ###
 
-> [!IMPORTANT]
-> Wait until the application is running before continuing. The Java application can take a little longer to start.
->
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `engineering` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
 
 ## 3. Start a jump
 
@@ -279,9 +270,6 @@ The workflow history stays in Redis after the app stops, and every demo in this 
 ```bash,run
 dapr workflow purge --all -a engineering
 ```
-
-> [!TIP]
-> You can also purge workflows from the Dapr Dev Dashboard instead of the CLI. On the **Workflows** page of the **Dev Dashboard** tab, select the checkbox of each run you want to remove and click **Purge via Dapr API**. Like the CLI, the dashboard purges through the app's sidecar, so do this before you stop the app.
 
 ## 7. Stop the applications
 

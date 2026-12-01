@@ -8,9 +8,6 @@ The terminals, and the applications running in them, stay as they are when you m
 
 ## 1. Where the database comes from
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 The sandbox started a PostgreSQL container for you when it booted, with this command:
 
 ```text,nocopy
@@ -129,9 +126,6 @@ Use the **Dapr CLI** window to go to the `bindings` folder first. The terminal s
 cd /root/university-labs/bindings
 ```
 
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder of your language: `Demo2-PostgresOutput` for .NET, `demo2-postgres-output` for Python and Java. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
-
 <details>
    <summary><b>.NET</b></summary>
 
@@ -191,10 +185,7 @@ dapr run -f .
 
 ###
 
-> [!IMPORTANT]
-> Wait until the application is running before continuing. The Java application can take a little longer to start.
->
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `engineering` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
 
 The **Dapr CLI** window should show this line when the sidecar has started. The gRPC port can differ, and your application's logs follow:
 

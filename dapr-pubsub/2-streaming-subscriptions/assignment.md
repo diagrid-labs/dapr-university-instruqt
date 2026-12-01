@@ -49,17 +49,11 @@ Each handler answers `Success` for every message, which tells Dapr the message i
 
 ## 2. Run the demo
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Dapr CLI** window to go to the `pubsub` folder first. The terminal stays in whatever folder it was in when you move between labs, so this makes sure the commands below start from the right place:
 
 ```bash,run
 cd /root/university-labs/pubsub
 ```
-
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder of your language: `Demo2-Streaming` for .NET, `demo2-streaming` for Python and Java. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
 
 <details>
    <summary><b>.NET</b></summary>
@@ -120,10 +114,7 @@ dapr run -f .
 
 ###
 
-> [!IMPORTANT]
-> Wait until both applications are running before continuing. The Java applications can take a little longer to start.
->
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `order-api` and `warehouse` are ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+Wait until `order-api` and `warehouse` show a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
 
 The **Dapr CLI** window should show these lines when the sidecars have started. The port numbers can differ, and your applications' logs follow:
 

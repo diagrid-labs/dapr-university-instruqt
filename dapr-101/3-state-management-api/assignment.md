@@ -6,9 +6,6 @@ The goal of this lab is to run the Dapr sidecar in self-hosted mode and use the 
 
 ## 1. Run a Dapr sidecar
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 First a Dapr sidecar process needs to be started. Use the **Editor** tab and open `state-management/dapr.yaml`:
 
 ```yaml,nocopy

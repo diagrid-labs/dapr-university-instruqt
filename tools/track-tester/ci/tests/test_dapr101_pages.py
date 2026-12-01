@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[4]
 LAB = ROOT / "dapr-101"
 
 PAGES_WITH_RUN = ["2-dapr-cli", "3-state-management-api", "4-service-invocation-api", "5-pubsub-api"]
+# The run-button note is shown once per track, on the first page with a Run button.
+FIRST_RUN_PAGE = PAGES_WITH_RUN[0]
 STARTS_APPS = ["3-state-management-api", "4-service-invocation-api", "5-pubsub-api"]
 # Page 3 is the first page that starts anything, so only the pages after it need to stop
 # leftover processes first.
@@ -77,12 +79,13 @@ def check_run_note(page, text):
 
 
 def test_run_button_note():
-    for page in PAGES_WITH_RUN:
-        check_run_note(page, page_text(page))
+    check_run_note(FIRST_RUN_PAGE, page_text(FIRST_RUN_PAGE))
+    for page in PAGES_WITH_RUN[1:]:
+        assert RUN_NOTE not in page_text(page), f"{page}: the run-button note is shown once, on {FIRST_RUN_PAGE}"
 
 
 def test_run_button_note_check_rejects_bad_pages():
-    good = page_text("4-service-invocation-api")
+    good = page_text(FIRST_RUN_PAGE)
     check_run_note("good", good)
     callout = "> [!IMPORTANT]\n> " + RUN_NOTE
     assert callout in good
