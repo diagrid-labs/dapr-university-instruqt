@@ -59,7 +59,7 @@ spec:
 The value of the `metadata.name` attribute is `orderpubsub`. This component name will be present in the application code as well. You'll see this in the next section. The component type is `pubsub.redis`, this means that Redis Streams is used as the message broker.
 The `spec.metadata` contains connection details, in this case, Dapr connects to the default Redis instance that is installed during the initialization of Dapr in self-hosted mode.
 
-![checkout-sdk publishes orders through its sidecar to the orders topic in Redis, and order-processor-sdk's sidecar delivers them to its /orders endpoint.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-101/5-pubsub-api/images/pubsub.png?raw=true)
+![checkout-sdk publishes orders through its sidecar to the orders topic in Redis, and order-processor-sdk's sidecar delivers them to its /orders endpoint.](https://www.diagrid.io/university-images/dapr-101/5-pubsub-api/pubsub-v1.png)
 
 ## 4. Inspect the `checkout` application
 
@@ -309,7 +309,7 @@ We have more opportunities for you to learn and share knowledge:
 
 Collect the Dapr University badge for this track by following [this link to the Holopin platform](https://holopin.io/collect/cmcnbdz1r295807jsdm16r929). You'll need a GitHub account to claim the badge. Then come back to this page, rate the track below, and click **Finish & Exit** to finish the lab.
 
-<a href="https://holopin.io/collect/cmcnbdz1r295807jsdm16r929"><img src="https://raw.githubusercontent.com/diagrid-labs/dapr-university-instruqt/refs/heads/main/dapr-101/5-pubsub-api/Diagrid-Dapr-Uni-101_x500.png" alt="Dapr University Dapr 101 badge" width="384" height="384"></a>
+<a href="https://holopin.io/collect/cmcnbdz1r295807jsdm16r929"><img src="https://www.diagrid.io/university-images/dapr-101/5-pubsub-api/Diagrid-Dapr-Uni-101_x500-v1.png" alt="Dapr University Dapr 101 badge" width="384" height="384"></a>
 
 ### Rate this track
 

@@ -757,8 +757,8 @@ def test_page4_stops_and_starts_engineering_in_the_dashboard():
 
 
 BADGE_COLLECT = "https://holopin.io/collect/cmx5awt0o0001kz08xr6d0nsu"
-BADGE_IMAGE = ("https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow-aspire/"
-               "4-run-and-inspect/images/Diagrid-Dapr-Uni-badge-wf-aspire_x300.png?raw=true")
+BADGE_IMAGE = ("https://www.diagrid.io/university-images/dapr-workflow-aspire/"
+               "4-run-and-inspect/Diagrid-Dapr-Uni-badge-wf-aspire_x300-v1.png")
 
 
 def test_page4_closes_the_track_with_the_badge():

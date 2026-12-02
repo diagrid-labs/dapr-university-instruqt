@@ -7,7 +7,7 @@ In this challenge, you'll explore a workflow application that demonstrates the f
 
 The fan-out/fan-in pattern is used when there is no dependency between the activities in the workflow. The activities can be executed in parallel, the workflow will wait until all activities are completed and the results from the activities can be aggregated into a single result.
 
-![Fan-out/Fan-in](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/4-fan-out-fan-in/images/dapr-uni-wf-pattern-fan-out-fan-in-v1.png?raw=true)
+![Fan-out/Fan-in](https://www.diagrid.io/university-images/dapr-workflow/4-fan-out-fan-in/dapr-uni-wf-pattern-fan-out-fan-in-v1.png)
 
 The workflow in this challenge consists of three activities that are called in parallel.
 
@@ -16,7 +16,7 @@ The workflow in this challenge consists of three activities that are called in p
 - Once all the tasks are created, they are scheduled in parallel and the workflow waits until they are all completed.
 - The workflow then aggregates the results and returns the shortest word: `"is"`.
 
-![Fan-out/Fan-in Demo](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/4-fan-out-fan-in/images/dapr-uni-wf-fan-out-fan-in-demo-v1.png?raw=true)
+![Fan-out/Fan-in Demo](https://www.diagrid.io/university-images/dapr-workflow/4-fan-out-fan-in/dapr-uni-wf-fan-out-fan-in-demo-v1.png)
 
 ### 1.1. Choose a language tab
 

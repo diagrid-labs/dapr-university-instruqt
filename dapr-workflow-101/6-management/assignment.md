@@ -21,7 +21,7 @@ The `engineering` app has the same two endpoints as before, and four more. Each 
 | `POST /jumps/{jumpId}/terminate` | Terminates the workflow. Answers `202`. |
 | `DELETE /jumps/{jumpId}` | Purges the workflow's history from the state store. Answers `204`. |
 
-![A running jump can be paused and resumed, and a running or suspended jump can be terminated; only a completed or terminated jump can be purged.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow-101/6-management/images/lifecycle.png?raw=true)
+![A running jump can be paused and resumed, and a running or suspended jump can be terminated; only a completed or terminated jump can be purged.](https://www.diagrid.io/university-images/dapr-workflow-101/6-management/lifecycle-v1.png)
 
 An unknown jump answers `404` with `JUMP_NOT_FOUND` on all four. Pause, resume and terminate on a jump that has finished answer `409` with `JUMP_FINISHED`.
 
@@ -646,7 +646,7 @@ We have more opportunities for you to learn and share knowledge:
 
 Collect the Dapr University badge for this track by following [this link to the Holopin platform](https://holopin.io/collect/cmcnbo8lt1386107js9fyxc2zu). You'll need a GitHub account to claim the badge. Then come back to this page, rate the track below, and click **Finish & Exit** to finish the lab.
 
-<a href="https://holopin.io/collect/cmcnbo8lt1386107js9fyxc2zu"><img src="https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow-101/6-management/images/Diagrid-Dapr-Uni-badge-workflow_x300.png?raw=true" alt="Dapr University Dapr Workflow badge" width="384" height="384"></a>
+<a href="https://holopin.io/collect/cmcnbo8lt1386107js9fyxc2zu"><img src="https://www.diagrid.io/university-images/dapr-workflow-101/6-management/Diagrid-Dapr-Uni-badge-workflow_x300-v1.png" alt="Dapr University Dapr Workflow badge" width="384" height="384"></a>
 
 ### Rate this track
 

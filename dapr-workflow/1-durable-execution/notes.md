@@ -5,7 +5,7 @@ Click the *Start* button to setup the sandbox environment for this training, thi
 - Tracks can be started up to 5 times and you can skip challenges via the *Progress* button to continue with the challenges you didn't finish previously.
 
 - If you complete all 11 challenges in this track you can claim the Dapr Workflow badge.
-![Dapr University Dapr Workflow badge](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/11-challenges-and-tips/Diagrid-Dapr-Uni-Workflow_x500.png?raw=true)
+![Dapr University Dapr Workflow badge](https://www.diagrid.io/university-images/dapr-workflow/11-challenges-and-tips/Diagrid-Dapr-Uni-Workflow_x500-v1.png)
 
 ---
 In this first challenge, you'll learn:

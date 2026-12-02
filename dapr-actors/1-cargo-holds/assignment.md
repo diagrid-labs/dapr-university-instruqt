@@ -8,7 +8,7 @@ Some state belongs to one thing: a cargo hold, a shopping cart, a sensor. A Dapr
 
 You never create an actor yourself. Your app asks the Dapr SDK for a *proxy* with an actor type and an ID, such as `CargoHold` and `hold-a`, and calls a method on it. The call goes to the Dapr sidecar, and Dapr finds the actor. If the actor isn't in memory, Dapr *activates* it first: it creates the object in your app, and the actor reads its state from the state store. When the actor has had no calls for a while, Dapr *deactivates* it and drops it from memory. Its state stays in the store. Because an actor always exists in this sense, and is only in memory while it's used, Dapr actors are called *virtual actors*.
 
-![A call activates hold-a and puts it in memory; after 15 seconds without a call, Dapr deactivates it. Its crates stay in statestore the whole time.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-actors/1-cargo-holds/images/lifecycle.png?raw=true)
+![A call activates hold-a and puts it in memory; after 15 seconds without a call, Dapr deactivates it. Its crates stay in statestore the whole time.](https://www.diagrid.io/university-images/dapr-actors/1-cargo-holds/lifecycle-v1.png)
 
 The demos in this track tell one story. The **operations** console of the starship *ISV Meridian* runs the ship's cargo holds, a quartermaster who moves crates between them, and life support on the decks. Each of them is an actor. In this lab you'll start with the cargo holds.
 
@@ -56,7 +56,7 @@ Open `app.ts`. The endpoint gets a proxy with `holds.build(new ActorId(id))` fro
 
 There is no `new CargoHold` anywhere in the code. The proxy only names the actor type and the ID. Dapr decides where the actor runs, not your code.
 
-![In the operations app, the proxy sends the call to the Dapr sidecar, and the sidecar delivers it to the actor CargoHold hold-a. The sidecar keeps the actor state in statestore.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-actors/1-cargo-holds/images/architecture.png?raw=true)
+![In the operations app, the proxy sends the call to the Dapr sidecar, and the sidecar delivers it to the actor CargoHold hold-a. The sidecar keeps the actor state in statestore.](https://www.diagrid.io/university-images/dapr-actors/1-cargo-holds/architecture-v1.png)
 
 ## 3. Run the demo
 

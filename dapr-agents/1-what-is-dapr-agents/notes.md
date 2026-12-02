@@ -7,7 +7,7 @@ Click the *Start* button to setup the sandbox environment for this training, thi
 - Tracks can be started up to 5 times, and you can select which challenge you want to run via the *Progress* button in the top right, if you don't want to run them all in order.
 
 - If you complete all 6 challenges in this track you can claim the Dapr Agents badge.
-![Dapr University Dapr Agents badge](https://raw.githubusercontent.com/diagrid-labs/dapr-university-instruqt/refs/heads/main/dapr-agents/6-workflow-agents/Diagrid-Dapr-Uni-Agents_x500.png)
+![Dapr University Dapr Agents badge](https://www.diagrid.io/university-images/dapr-agents/6-workflow-agents/Diagrid-Dapr-Uni-Agents_x500-v1.png)
 
 ---
 

@@ -34,7 +34,7 @@ Authoring workflows in code allows developers to use the same tools and processe
 
 Your application that contains the workflow code communicates with the Dapr workflow engine via the Dapr API. The Dapr workflow engine is responsible for scheduling the workflow and its activities, managing the state of the workflow, and handling errors and retries.
 
-![Dapr Workflow Engine](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/1-durable-execution/images/dapr-uni-wf-intro-v1.png?raw=true)
+![Dapr Workflow Engine](https://www.diagrid.io/university-images/dapr-workflow/1-durable-execution/dapr-uni-wf-intro-v1.png)
 
 ---
 

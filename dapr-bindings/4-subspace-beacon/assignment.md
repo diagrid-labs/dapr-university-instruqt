@@ -59,7 +59,7 @@ Open `PingController.java` in the `java/demo4-subspace-beacon/engineering/src/ma
 
 Each tick runs three steps, numbered the same in the diagram below: (1) an **input binding** triggers the handler, (2) **service invocation** reaches the beacon by its app ID, and (3) an **output binding** stores the answer. The code holds no host or port for the beacon and no connection to the database. Both sidecars find what they need from the app ID and the component names.
 
-![On each tick the beacon-ping cron binding triggers engineering, which calls subspace-beacon through service invocation and stores the answer in comms_log through the ship-db binding.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-bindings/4-subspace-beacon/images/subspace-beacon.png?raw=true)
+![On each tick the beacon-ping cron binding triggers engineering, which calls subspace-beacon through service invocation and stores the answer in comms_log through the ship-db binding.](https://www.diagrid.io/university-images/dapr-bindings/4-subspace-beacon/subspace-beacon-v1.png)
 
 ## 2. Run the demo
 
@@ -288,7 +288,7 @@ We have more opportunities for you to learn and share knowledge:
 
 Collect the Dapr University badge for this track by following [this link to the Holopin platform](https://holopin.io/collect/cmwutg2j20005jv08tlklphpf). You'll need a GitHub account to claim the badge. Then come back to this page, rate the track below, and click **Finish & Exit** to finish the lab.
 
-<a href="https://holopin.io/collect/cmwutg2j20005jv08tlklphpf"><img src="https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-bindings/4-subspace-beacon/images/Diagrid-Dapr-Uni-badge-bindings_x300.png?raw=true" alt="Dapr University Dapr Bindings badge" width="384" height="384"></a>
+<a href="https://holopin.io/collect/cmwutg2j20005jv08tlklphpf"><img src="https://www.diagrid.io/university-images/dapr-bindings/4-subspace-beacon/Diagrid-Dapr-Uni-badge-bindings_x300-v1.png" alt="Dapr University Dapr Bindings badge" width="384" height="384"></a>
 
 ### Rate this track
 

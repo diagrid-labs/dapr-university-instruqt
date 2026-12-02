@@ -49,10 +49,34 @@ background with `node diagrams/preview.mjs <name>`, and test with `node --test "
 On a fresh clone, run `npm ci` in `diagrams/`, then `npx playwright install chromium` (from `diagrams/`), before exporting or previewing.
 Column constraints: canvas width 440 to 500 units, width / height at least 1.33, labels 13 units
 (`TEXT = 13`) or larger, at most three shapes in a row, short labels. The assignment uses
-`<name>-dark.png` only (transparent, 2x), shown on `#16181d` in a 424 px column. Image URLs use the
-`blob/main/<lab>/<page>/images/<file>.png?raw=true` form; while a PR is open you can point them at the
-branch with `node diagrams/set-image-ref.mjs <branch>`, and back with `... main` before merging (the test
-`refs point at main` fails otherwise, unless `ALLOW_BRANCH_REFS=1`).
+`<name>-dark.png` only (transparent, 2x), shown on `#16181d` in a 424 px column. Image URLs are on the Diagrid
+website, not GitHub; see [Lab images](#lab-images).
+
+### Lab images
+
+Every image a lab shows (page diagrams, start-screen and closing badges) loads from
+`https://www.diagrid.io/university-images/<lab>/<page>/<name>-v<N>.png`, served from
+`public/university-images/` in `diagridio/v0-website`. Images loaded from github.com broke for learners
+(rate limits, blocked networks, links that followed `main`), and Instruqt 2.0 shows neither relative
+paths nor `data:` URIs. The images stay in this repo, in the page's `images/` folder, as the source.
+
+- The hosted path is the repo path without `images/`, with `-v<N>` before the extension. A name that
+  already ends in `-v<N>` keeps it (no `-v1-v1`). `diagrams/hosted-images.json` records each image's
+  current version and sha256.
+- A hosted file never changes. A changed image gets the next version next to the old one, so published
+  labs keep working.
+- To add or change an image: put it in the page's `images/` folder, link it with any URL form the sync
+  knows (the hosted URL of its current version, or the old GitHub `blob/main/...?raw=true` form for a
+  new image), then run
+  `node diagrams/sync-hosted-images.mjs --website <v0-website worktree>` (`--dry-run` to preview). It
+  copies new versions into the website worktree, rewrites the links and updates the manifest; it
+  refuses to overwrite a different hosted file.
+- Two PRs, in order: the v0-website PR with the new files merges first; the lab PR merges once the
+  images are live. The `image-links` workflow checks every hosted URL on lab PRs and daily, so it
+  stays red until the website PR is deployed. A lab imported from a branch shows a new image only after
+  that, too.
+- `node --test "diagrams/*.test.mjs"` fails when a lab still links to github.com, links to an old
+  version, or when an image changed without a sync.
 
 ### Tracks
 
@@ -122,6 +146,9 @@ that follow (README.md config, `_setup/`, `tabs.md`) describe the other, still-1
 - **`lab-validate` job** (`.github/workflows/lab-validate.yml`, every PR, no path filter): HCL
   format check, referenced-files check (`check_lab_paths.py`), module and lab validate, shellcheck,
   and the harness pytest suite. The Instruqt CLI version is pinned in that workflow.
+- **`image-links` job** (`.github/workflows/image-links.yml`, every PR, no path filter, plus daily):
+  the `diagrams` hosted-image tests and a live check that every `www.diagrid.io/university-images`
+  URL the labs link to answers 200 `image/png`. See [Lab images](#lab-images).
 - **`tools/track-tester/ci/validate-lab.sh <lab-dir> <module-dir>`** exists because `instruqt lab
   validate` cannot resolve registry modules. It copies the lab to a temp dir, copies the module
   into `<tmp>/modules/dapr-sandbox`, rewrites the module block to a local source without a version,
@@ -492,8 +519,8 @@ Homebrew-vs-`/usr/local/bin` Dapr shadowing, per-language runtime notes), and li
 
 ## CI workflows
 
-Nine workflows in `.github/workflows/` run the suites automatically (the eight track workflows
-below, plus `lab-validate.yml`, which runs on every PR; see "Instruqt 2.0 labs"). Each triggers on a
+Ten workflows in `.github/workflows/`: the eight track workflows below run the suites, plus
+`lab-validate.yml` and `image-links.yml`, which run on every PR (see "Instruqt 2.0 labs"). Each triggers on a
 **daily schedule**, on **`workflow_dispatch`**, and on **pull requests** touching the track,
 the harness (`tools/track-tester/**`), or the workflow file. On a failed schedule or manual run
 (never a PR run), a `report` job opens or updates a single **`drift-report`** GitHub issue that

@@ -23,7 +23,7 @@ The workflow used in this challenge is called `NeverEndingWorkflow` and it runs 
 - Increments the `counter` by `1`
 - Continues as a new workflow instance.
 
-![Never Ending Workflow](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/10-workflow-management/images/dapr-uni-wf-management-v1.png?raw=true)
+![Never Ending Workflow](https://www.diagrid.io/university-images/dapr-workflow/10-workflow-management/dapr-uni-wf-management-v1.png)
 
 ### 1.1 Choose a language tab
 

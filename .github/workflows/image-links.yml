@@ -1,0 +1,31 @@
+name: Lab image links
+
+# The labs load their images from www.diagrid.io/university-images (served by diagridio/v0-website);
+# see AGENTS.md → Lab images. This checks that the links, diagrams/hosted-images.json and the image
+# files agree, and that every hosted URL answers 200 image/png.
+#
+# Runs on EVERY pull request (no `paths` filter) so `image-links` can be a required check. On a lab
+# PR with a new image it stays red until the v0-website PR that adds the image is deployed: that is
+# the merge order. The daily run catches an image that disappears from the website.
+on:
+  pull_request:
+  schedule:
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Links, manifest and image files agree
+        run: node --test diagrams/hosted-images.test.mjs diagrams/sync-hosted-images.test.mjs diagrams/check-hosted-urls.test.mjs
+      - name: Every hosted image is live
+        run: node diagrams/check-hosted-urls.mjs
