@@ -226,9 +226,6 @@ The job name is the actor type, the actor ID and the reminder name. The timer is
 
 ## 5. Restart the app
 
-> [!IMPORTANT]
-> Don't run the clean start of *Before you start* in this step. This step is about what survives a restart.
-
 Use the **Dapr CLI** window to stop the application by pressing `Ctrl+C`, and wait until the prompt is back. Then start it again, from the same folder:
 
 ```bash,run
