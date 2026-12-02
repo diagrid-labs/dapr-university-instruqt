@@ -281,9 +281,12 @@ spelling; two languages means two blocks. The suite tags and CI matrix legs shri
 
 ## Images and badges
 
-- Put images in the page's `images/` folder and reference them as
-  `https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/<lab>/<n>-<slug>/images/<file>.png?raw=true`,
-  with alt text that describes the diagram. They render only after the merge to `main`.
+- Put images in the page's `images/` folder, with alt text that describes the diagram. The page links
+  to the hosted copy on the Diagrid website,
+  `https://www.diagrid.io/university-images/<lab>/<n>-<slug>/<file>-v<N>.png`, which
+  `node diagrams/sync-hosted-images.mjs --website <v0-website worktree>` publishes and links. The
+  v0-website PR merges before the lab PR; the images render only once it is live. See AGENTS.md →
+  Lab images.
 - Diagrams with a transparent background get flattened onto white, so dark lines stay visible on a
   dark theme (any image tool works, for example Pillow: `alpha_composite` onto a white `RGBA` image,
   saved as `RGB`).
