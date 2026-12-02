@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   HOST, hostedPath, hostedUrl, initialVersion, findImageRefs, githubUrl,
-  loadManifest, saveManifest, scanLabFiles,
+  loadManifest, saveManifest, scanLabFiles, sha256, REPO_ROOT,
 } from './hosted-images.mjs';
 
 test('hostedPath drops the images folder and adds the version', () => {
@@ -30,10 +30,10 @@ test('a name that already ends in -vN is not versioned twice', () => {
   assert.equal(initialVersion('a/images/xv1.png'), 1);
 });
 
-test('hostedUrl is on www.diagrid.io/university', () => {
-  assert.equal(HOST, 'https://www.diagrid.io/university/');
+test('hostedUrl is on www.diagrid.io/university-images', () => {
+  assert.equal(HOST, 'https://www.diagrid.io/university-images/');
   assert.equal(hostedUrl('dapr-actors/2-loading-frenzy/images/turns.png', 1),
-    'https://www.diagrid.io/university/dapr-actors/2-loading-frenzy/turns-v1.png');
+    'https://www.diagrid.io/university-images/dapr-actors/2-loading-frenzy/turns-v1.png');
 });
 
 test('findImageRefs finds both forms in Markdown, HTML and HCL', () => {
@@ -72,4 +72,28 @@ test('scanLabFiles lists assignment.md, main.hcl and notes.md in labs only', () 
     writeFileSync(join(root, f), '');
   }
   assert.deepEqual(scanLabFiles(root), ['lab-a/1-x/assignment.md', 'lab-a/1-x/notes.md', 'lab-a/main.hcl']);
+});
+
+// Repo checks: the labs, the manifest and the image files stay in step.
+const labRefs = () => scanLabFiles().flatMap((rel) =>
+  findImageRefs(readFileSync(join(REPO_ROOT, rel), 'utf8')).map((ref) => ({ rel, ...ref })));
+
+test('no image loads from github.com', () => {
+  const github = labRefs().filter((r) => r.kind === 'github').map((r) => `${r.rel}: ${r.url}`);
+  assert.deepEqual(github, [], 'run node diagrams/sync-hosted-images.mjs --website <v0-website checkout>');
+});
+
+test('every hosted link is the current version of a manifest entry', () => {
+  const current = new Set(loadManifest().map((e) => hostedPath(e.repoPath, e.version)));
+  const stale = labRefs().filter((r) => r.kind === 'hosted' && !current.has(r.path)).map((r) => `${r.rel}: ${r.url}`);
+  assert.deepEqual(stale, [], 'run node diagrams/sync-hosted-images.mjs --website <v0-website checkout>');
+});
+
+test('manifest matches the image files', () => {
+  for (const e of loadManifest()) {
+    const file = join(REPO_ROOT, e.repoPath);
+    assert.ok(existsSync(file), `${e.repoPath} is in hosted-images.json but missing from the repo`);
+    assert.equal(sha256(file), e.sha256,
+      `${e.repoPath} changed since it was published; run node diagrams/sync-hosted-images.mjs --website <v0-website checkout>`);
+  }
 });

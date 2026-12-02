@@ -4,9 +4,9 @@
 // a lab file links to (assignment.md, main.hcl, notes.md), it:
 //   - gives a new image its first version, and a changed image (sha256 differs from
 //     hosted-images.json) the next version;
-//   - copies that version to <website>/public/university/<hosted path> (a file is never
+//   - copies that version to <website>/public/university-images/<hosted path> (a file is never
 //     overwritten: a different file at the target stops the run before anything is written);
-//   - rewrites the links to https://www.diagrid.io/university/<hosted path> and updates
+//   - rewrites the links to https://www.diagrid.io/university-images/<hosted path> and updates
 //     hosted-images.json.
 // Then open the v0-website PR, merge it, and merge the lab PR once the images are live.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -53,7 +53,7 @@ export function sync({ root = REPO_ROOT, website, manifestFile = MANIFEST, dryRu
     if (!entry) entry = { repoPath, version: initialVersion(repoPath), sha256: sha };
     else if (entry.sha256 !== sha) entry = { repoPath, version: entry.version + 1, sha256: sha };
     byRepoPath.set(repoPath, entry);
-    const target = join(website, 'public', 'university', hostedPath(repoPath, entry.version));
+    const target = join(website, 'public', 'university-images', hostedPath(repoPath, entry.version));
     if (existsSync(target)) {
       if (sha256(target) !== sha) {
         throw new Error(`${hostedPath(repoPath, entry.version)} is already on the website with different content; a hosted file is never overwritten`);
@@ -76,7 +76,7 @@ export function sync({ root = REPO_ROOT, website, manifestFile = MANIFEST, dryRu
   const manifestChanged = JSON.stringify(entries.sort((a, b) => a.repoPath.localeCompare(b.repoPath)))
     !== JSON.stringify([...manifest].sort((a, b) => a.repoPath.localeCompare(b.repoPath)));
 
-  for (const c of copies) log(`${dryRun ? 'would publish' : 'publish'} university/${c.hosted}`);
+  for (const c of copies) log(`${dryRun ? 'would publish' : 'publish'} university-images/${c.hosted}`);
   for (const r of rewritten) log(`${dryRun ? 'would rewrite' : 'rewrite'} ${r.rel}`);
   if (!dryRun) {
     for (const c of copies) {

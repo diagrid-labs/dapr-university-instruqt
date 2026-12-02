@@ -33,8 +33,8 @@ test('the first run publishes every image once and rewrites every link', () => {
   const result = sync(o);
   assert.deepEqual(result.published.sort(), [
     'lab-a/1-x/badge_x300-v1.png', 'lab-a/1-x/c-v1.png', 'lab-b/1-y/demo-v1.png']);
-  assert.equal(read(o.website, 'public/university/lab-a/1-x/c-v1.png'), 'C1');
-  assert.equal(read(o.website, 'public/university/lab-b/1-y/demo-v1.png'), 'D1');
+  assert.equal(read(o.website, 'public/university-images/lab-a/1-x/c-v1.png'), 'C1');
+  assert.equal(read(o.website, 'public/university-images/lab-b/1-y/demo-v1.png'), 'D1');
   const badge = hostedUrl('lab-a/1-x/images/badge_x300.png', 1);
   assert.equal(read(o.root, 'lab-a/main.hcl'), `    <img src="${badge}" alt="b" />\n`);
   assert.ok(read(o.root, 'lab-a/1-x/assignment.md').includes(`<img src="${badge}" width="300">`));
@@ -59,18 +59,18 @@ test('a changed image gets the next version and the old one stays', () => {
   put(o.root, 'lab-b/1-y/images/demo-v1.png', 'D2');
   const result = sync(o);
   assert.deepEqual(result.published, ['lab-b/1-y/demo-v2.png']);
-  assert.equal(read(o.website, 'public/university/lab-b/1-y/demo-v1.png'), 'D1');
-  assert.equal(read(o.website, 'public/university/lab-b/1-y/demo-v2.png'), 'D2');
+  assert.equal(read(o.website, 'public/university-images/lab-b/1-y/demo-v1.png'), 'D1');
+  assert.equal(read(o.website, 'public/university-images/lab-b/1-y/demo-v2.png'), 'D2');
   assert.equal(read(o.root, 'lab-b/1-y/assignment.md'), `![d](${hostedUrl('lab-b/1-y/images/demo-v1.png', 2)})\n`);
 });
 
 test('a different file already at the target stops the run before any write', () => {
   const o = fixture();
-  put(o.website, 'public/university/lab-a/1-x/c-v1.png', 'SOMETHING ELSE');
+  put(o.website, 'public/university-images/lab-a/1-x/c-v1.png', 'SOMETHING ELSE');
   const before = read(o.root, 'lab-a/1-x/assignment.md');
   assert.throws(() => sync(o), /lab-a\/1-x\/c-v1\.png.*different/);
   assert.equal(read(o.root, 'lab-a/1-x/assignment.md'), before);
-  assert.ok(!existsSync(join(o.website, 'public/university/lab-b/1-y/demo-v1.png')));
+  assert.ok(!existsSync(join(o.website, 'public/university-images/lab-b/1-y/demo-v1.png')));
   assert.ok(!existsSync(o.manifestFile));
 });
 
@@ -92,6 +92,6 @@ test('--dry-run reports but writes nothing', () => {
   const result = sync({ ...o, dryRun: true });
   assert.equal(result.published.length, 3);
   assert.equal(read(o.root, 'lab-a/1-x/assignment.md'), before);
-  assert.ok(!existsSync(join(o.website, 'public/university')));
+  assert.ok(!existsSync(join(o.website, 'public/university-images')));
   assert.ok(!existsSync(o.manifestFile));
 });

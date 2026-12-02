@@ -1,4 +1,4 @@
-// Lab images are served from the Diagrid website (diagridio/v0-website, public/university/),
+// Lab images are served from the Diagrid website (diagridio/v0-website, public/university-images/),
 // because images loaded from github.com broke for learners. This repo stays the source: the
 // images live in the page folders, and sync-hosted-images.mjs publishes them. See AGENTS.md.
 //
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const MANIFEST = join(REPO_ROOT, 'diagrams', 'hosted-images.json');
-export const HOST = 'https://www.diagrid.io/university/';
+export const HOST = 'https://www.diagrid.io/university-images/';
 const GITHUB = 'https://github.com/diagrid-labs/dapr-university-instruqt/blob/';
 
 const VERSIONED = /^(.*)-v(\d+)(\.[^./]+)$/;
@@ -24,7 +24,7 @@ export function initialVersion(repoPath) {
   return m ? Number(m[2]) : 1;
 }
 
-/** Path under university/ for one version of a repo image. */
+/** Path under university-images/ for one version of a repo image. */
 export function hostedPath(repoPath, version) {
   const dirs = repoPath.split('/').filter((s) => s !== 'images');
   const name = dirs.pop();
@@ -44,7 +44,7 @@ const URL_PATTERN = new RegExp(
 
 /**
  * Every lab image URL in a text, in order: `kind` 'github' with the repo path, or 'hosted' with
- * the path under university/. Other images (docs.dapr.io) are ignored.
+ * the path under university-images/. Other images (docs.dapr.io) are ignored.
  * @returns {{ url: string, kind: 'github' | 'hosted', path: string }[]}
  */
 export function findImageRefs(text) {

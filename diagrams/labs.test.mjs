@@ -9,8 +9,8 @@ import { findImageRefs } from './hosted-images.mjs';
 test('imageUrl gives the current hosted version from the manifest', () => {
   const manifest = [{ repoPath: 'dapr-pubsub/1-subscription-types/images/pubsub-pattern.png', version: 2, sha256: 'x' }];
   assert.equal(imageUrl('dapr-pubsub/1-subscription-types', 'pubsub-pattern.png', manifest),
-    'https://www.diagrid.io/university/dapr-pubsub/1-subscription-types/pubsub-pattern-v2.png');
-  assert.equal(imageUrl('a/b', 'c.png', []), 'https://www.diagrid.io/university/a/b/c-v1.png');
+    'https://www.diagrid.io/university-images/dapr-pubsub/1-subscription-types/pubsub-pattern-v2.png');
+  assert.equal(imageUrl('a/b', 'c.png', []), 'https://www.diagrid.io/university-images/a/b/c-v1.png');
 });
 
 // Repo checks, over every PAGES entry and every registered scene.
@@ -40,14 +40,8 @@ test('page images match out', () => {
 
 test('each image is placed once', () => {
   for (const [name, { page, file }] of entries) {
-    assert.equal(findImageRefs(assignment(page), page, file).length, 1, `${name}: expected one image line in ${page}/assignment.md`);
-  }
-});
-
-test('refs point at main', { skip: process.env.ALLOW_BRANCH_REFS === '1' }, () => {
-  for (const [name, { page, file }] of entries) {
-    for (const ref of findImageRefs(assignment(page), page, file)) {
-      assert.equal(ref, 'main', `${name}: ${page}/assignment.md points at ref '${ref}'`);
-    }
+    const url = imageUrl(page, file);
+    const count = findImageRefs(assignment(page)).filter((r) => r.url === url).length;
+    assert.equal(count, 1, `${name}: expected one link to ${url} in ${page}/assignment.md`);
   }
 });
