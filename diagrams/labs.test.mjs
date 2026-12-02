@@ -3,31 +3,14 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { scenes } from './scenes/index.mjs';
-import { REPO_ROOT, PAGES, imageUrl, findImageRefs, rewriteRefs } from './labs.mjs';
+import { REPO_ROOT, PAGES, imageUrl } from './labs.mjs';
+import { findImageRefs } from './hosted-images.mjs';
 
-test('imageUrl builds the blob URL', () => {
-  assert.equal(imageUrl('dapr-pubsub/1-subscription-types', 'pubsub-pattern.png'),
-    'https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-pubsub/1-subscription-types/images/pubsub-pattern.png?raw=true');
-  assert.match(imageUrl('a/b', 'c.png', 'dev-1-x'), /\/blob\/dev-1-x\/a\/b\/images\/c\.png\?raw=true$/);
-});
-
-test('findImageRefs finds main and branch refs, ignores other images', () => {
-  const md = `![x](${imageUrl('a/b', 'c.png')})\n![y](${imageUrl('a/b', 'c.png', 'dev-1-x')})\n![z](${imageUrl('a/b', 'd.png')})`;
-  assert.deepEqual(findImageRefs(md, 'a/b', 'c.png'), ['main', 'dev-1-x']);
-});
-
-test('rewriteRefs changes only the mapped image', () => {
-  const md = `![x](${imageUrl('a/b', 'c.png')}) ![z](${imageUrl('a/b', 'd.png')})`;
-  const out = rewriteRefs(md, 'a/b', 'c.png', 'dev-1-x');
-  assert.deepEqual(findImageRefs(out, 'a/b', 'c.png'), ['dev-1-x']);
-  assert.deepEqual(findImageRefs(out, 'a/b', 'd.png'), ['main']);
-});
-
-test('findImageRefs and rewriteRefs handle regex characters in names', () => {
-  const md = `![x](${imageUrl('a/b', 'c.png', 'feat/x+y')})`;
-  assert.deepEqual(findImageRefs(md, 'a/b', 'c.png'), ['feat/x+y']);
-  assert.deepEqual(findImageRefs(rewriteRefs(md, 'a/b', 'c.png', 'main'), 'a/b', 'c.png'), ['main']);
-  assert.equal(rewriteRefs(md, 'a/b', 'cxpng', 'main'), md);
+test('imageUrl gives the current hosted version from the manifest', () => {
+  const manifest = [{ repoPath: 'dapr-pubsub/1-subscription-types/images/pubsub-pattern.png', version: 2, sha256: 'x' }];
+  assert.equal(imageUrl('dapr-pubsub/1-subscription-types', 'pubsub-pattern.png', manifest),
+    'https://www.diagrid.io/university/dapr-pubsub/1-subscription-types/pubsub-pattern-v2.png');
+  assert.equal(imageUrl('a/b', 'c.png', []), 'https://www.diagrid.io/university/a/b/c-v1.png');
 });
 
 // Repo checks, over every PAGES entry and every registered scene.

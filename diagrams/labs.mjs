@@ -2,6 +2,7 @@
 // Tasks that add a scene add its entry here and register the scene in scenes/index.mjs.
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hostedUrl, initialVersion, loadManifest } from './hosted-images.mjs';
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -45,22 +46,10 @@ export const PAGES = {
   'workflow-aspire-4-resume': { page: 'dapr-workflow-aspire/4-run-and-inspect', file: 'resume.png' },
 };
 
-const BASE = 'https://github.com/diagrid-labs/dapr-university-instruqt/blob';
-
-export function imageUrl(page, file, ref = 'main') {
-  return `${BASE}/${ref}/${page}/images/${file}?raw=true`;
-}
-
-const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-function pattern(page, file) {
-  return new RegExp(`${escape(BASE)}/([^/\\s)]+(?:/[^/\\s)]+)*?)/${escape(page)}/images/${escape(file)}\\?raw=true`, 'g');
-}
-
-export function findImageRefs(markdown, page, file) {
-  return [...markdown.matchAll(pattern(page, file))].map((m) => m[1]);
-}
-
-export function rewriteRefs(markdown, page, file, ref) {
-  return markdown.replace(pattern(page, file), () => imageUrl(page, file, ref));
+// The URL a page uses for its image: the current hosted version on www.diagrid.io
+// (see hosted-images.mjs; sync-hosted-images.mjs publishes new versions).
+export function imageUrl(page, file, manifest = loadManifest()) {
+  const repoPath = `${page}/images/${file}`;
+  const entry = manifest.find((e) => e.repoPath === repoPath);
+  return hostedUrl(repoPath, entry ? entry.version : initialVersion(repoPath));
 }
