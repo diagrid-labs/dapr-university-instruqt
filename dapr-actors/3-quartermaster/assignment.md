@@ -20,7 +20,7 @@ dapr scheduler delete-all actor/LifeSupport
 
 The *ISV Meridian* has one quartermaster: the actor type `Quartermaster` with the ID `meridian`. It moves crates from one hold to another. To do that, it calls two `CargoHold` actors through proxies, the same way the app's endpoints call actors: first `RemoveCrates` on the hold it takes from, then `AddCrates` on the hold it adds to. Each of those calls is a turn on the hold it calls, and the transfer itself is a turn on the quartermaster.
 
-![POST /transfers calls the Quartermaster actor meridian, which counts the transfer, calls RemoveCrates on CargoHold hold-a first and then AddCrates on CargoHold hold-b.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-actors/3-quartermaster/images/transfer.png?raw=true)
+![POST /transfers calls the Quartermaster actor meridian, which counts the transfer, calls RemoveCrates on CargoHold hold-a first and then AddCrates on CargoHold hold-b.](/3-quartermaster/images/transfer.png)
 
 The app keeps the endpoints of the first lab, so you can load holds, and adds two:
 
