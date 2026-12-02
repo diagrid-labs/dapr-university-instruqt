@@ -95,3 +95,12 @@ test('--dry-run reports but writes nothing', () => {
   assert.ok(!existsSync(join(o.website, 'public/university-images')));
   assert.ok(!existsSync(o.manifestFile));
 });
+
+test('two repo images that map to the same hosted path stop the run before any write', () => {
+  const o = fixture();
+  put(o.root, 'lab-b/1-y/c.png', 'OTHER');
+  put(o.root, 'lab-b/1-y/images/c.png', 'MINE');
+  put(o.root, 'lab-b/1-y/notes.md', `![a](${githubUrl('lab-b/1-y/c.png')})\n![b](${githubUrl('lab-b/1-y/images/c.png')})\n`);
+  assert.throws(() => sync(o), /lab-b\/1-y\/c-v1\.png.*lab-b\/1-y\/c\.png.*lab-b\/1-y\/images\/c\.png|lab-b\/1-y\/c-v1\.png.*lab-b\/1-y\/images\/c\.png.*lab-b\/1-y\/c\.png/);
+  assert.ok(!existsSync(join(o.website, 'public/university-images')));
+});

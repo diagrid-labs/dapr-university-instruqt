@@ -52,6 +52,15 @@ test('findImageRefs finds both forms in Markdown, HTML and HCL', () => {
   ]);
 });
 
+test('findImageRefs also finds raw.githubusercontent.com links', () => {
+  const a = 'https://raw.githubusercontent.com/diagrid-labs/dapr-university-instruqt/refs/heads/main/dapr-101/5-pubsub-api/Diagrid-Dapr-Uni-101_x500.png';
+  const b = 'https://raw.githubusercontent.com/diagrid-labs/dapr-university-instruqt/main/lab-a/images/c.png';
+  assert.deepEqual(findImageRefs(`<img src="${a}" width="300">\n![x](${b})`), [
+    { url: a, kind: 'github', path: 'dapr-101/5-pubsub-api/Diagrid-Dapr-Uni-101_x500.png' },
+    { url: b, kind: 'github', path: 'lab-a/images/c.png' },
+  ]);
+});
+
 test('the manifest round-trips sorted by repo path', () => {
   const dir = mkdtempSync(join(tmpdir(), 'manifest-'));
   const file = join(dir, 'hosted-images.json');
@@ -81,6 +90,14 @@ const labRefs = () => scanLabFiles().flatMap((rel) =>
 test('no image loads from github.com', () => {
   const github = labRefs().filter((r) => r.kind === 'github').map((r) => `${r.rel}: ${r.url}`);
   assert.deepEqual(github, [], 'run node diagrams/sync-hosted-images.mjs --website <v0-website checkout>');
+});
+
+test('no image tag in a lab points at any GitHub host', () => {
+  const tag = /!\[[^\]]*\]\(\s*([^)\s]+)|<img[^>]*\ssrc="([^"]+)"/g;
+  const found = scanLabFiles().flatMap((rel) => [...readFileSync(join(REPO_ROOT, rel), 'utf8').matchAll(tag)]
+    .map((m) => m[1] ?? m[2]).filter((u) => /(^|\.|\/\/)(github\.com|githubusercontent\.com)\//.test(u))
+    .map((u) => `${rel}: ${u}`));
+  assert.deepEqual(found, [], 'run node diagrams/sync-hosted-images.mjs --website <v0-website checkout>');
 });
 
 test('every hosted link is the current version of a manifest entry', () => {

@@ -47,12 +47,20 @@ export function sync({ root = REPO_ROOT, website, manifestFile = MANIFEST, dryRu
 
   // 2. Decide the current version of each linked image.
   const copies = [];
+  // Every hosted path belongs to one repo image: the versions it published before, and the one
+  // this run claims. Two images claiming one path would overwrite each other.
+  const owner = new Map(knownHosted);
   for (const repoPath of [...new Set(links.map((l) => l.repoPath))].sort()) {
     const sha = sha256(join(root, repoPath));
     let entry = byRepoPath.get(repoPath);
     if (!entry) entry = { repoPath, version: initialVersion(repoPath), sha256: sha };
     else if (entry.sha256 !== sha) entry = { repoPath, version: entry.version + 1, sha256: sha };
     byRepoPath.set(repoPath, entry);
+    const claimed = hostedPath(repoPath, entry.version);
+    if (owner.has(claimed) && owner.get(claimed) !== repoPath) {
+      throw new Error(`${claimed} would hold both ${owner.get(claimed)} and ${repoPath}; rename one of them`);
+    }
+    owner.set(claimed, repoPath);
     const target = join(website, 'public', 'university-images', hostedPath(repoPath, entry.version));
     if (existsSync(target)) {
       if (sha256(target) !== sha) {

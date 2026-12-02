@@ -39,8 +39,13 @@ export const hostedUrl = (repoPath, version) => HOST + hostedPath(repoPath, vers
 export const githubUrl = (repoPath, ref = 'main') => `${GITHUB}${ref}/${repoPath}?raw=true`;
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const RAW = 'https://raw.githubusercontent.com/diagrid-labs/dapr-university-instruqt/';
+// github.com/.../blob/<ref>/<path>?raw=true, raw.githubusercontent.com/.../[refs/heads/]<ref>/<path>,
+// or the hosted form.
 const URL_PATTERN = new RegExp(
-  `${escape(GITHUB)}[^/\\s"')]+/([^?\\s"')]+)\\?raw=true|${escape(HOST)}([^\\s"')]+)`, 'g');
+  `${escape(GITHUB)}[^/\\s"')]+/([^?\\s"')]+)\\?raw=true`
+  + `|${escape(RAW)}(?:refs/heads/)?[^/\\s"')]+/([^?\\s"')]+)`
+  + `|${escape(HOST)}([^\\s"')]+)`, 'g');
 
 /**
  * Every lab image URL in a text, in order: `kind` 'github' with the repo path, or 'hosted' with
@@ -48,9 +53,9 @@ const URL_PATTERN = new RegExp(
  * @returns {{ url: string, kind: 'github' | 'hosted', path: string }[]}
  */
 export function findImageRefs(text) {
-  return [...text.matchAll(URL_PATTERN)].map((m) => (m[1] !== undefined
-    ? { url: m[0], kind: 'github', path: m[1] }
-    : { url: m[0], kind: 'hosted', path: m[2] }));
+  return [...text.matchAll(URL_PATTERN)].map((m) => (m[3] === undefined
+    ? { url: m[0], kind: 'github', path: m[1] ?? m[2] }
+    : { url: m[0], kind: 'hosted', path: m[3] }));
 }
 
 /** @returns {{ repoPath: string, version: number, sha256: string }[]} */
