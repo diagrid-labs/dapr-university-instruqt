@@ -2,13 +2,13 @@
 
 Diagrid is the enterprise platform for workflow orchestration, service discovery, and pub/sub, powered by Dapr. It provides a centralized control plane to manage Dapr applications and workflows across multiple environments, including Kubernetes, VMs, serverless, bare metal, and hybrid environments. This theoretic challenge takes about 2 minutes to complete.
 
-![Diagrid](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/catalyst-101/1-what-is-catalyst/images/catalyst-diagram-horizontal.png?raw=true)
+![Diagrid](https://www.diagrid.io/university-images/catalyst-101/1-what-is-catalyst/catalyst-diagram-horizontal-v1.png)
 
 ## 2. Why Use Diagrid?
 
 Since Diagrid is compatible with Dapr you can use Diagrid to quickly build and run Dapr applications, including durable workflows and agentic systems. Many enterprise organizations already use Dapr to speed up their development of cloud-native applications. What Diagrid offers on top of that is the ability to centrally manage and govern Dapr applications across multiple teams and environments. It also offers essential workflow visualization and debugging capabilities that are not available in Dapr.
 
-![Diagrid Workflow](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/catalyst-101/1-what-is-catalyst/images/catalyst-workflow.png?raw=true)
+![Diagrid Workflow](https://www.diagrid.io/university-images/catalyst-101/1-what-is-catalyst/catalyst-workflow-v1.png)
 
 ## 3. Diagrid features
 

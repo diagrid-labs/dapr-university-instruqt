@@ -9,7 +9,7 @@ In this lab, you'll write the diagnostics workflow and its three activities, and
 
 A Dapr workflow has two kinds of code. The **workflow** decides which steps run and in what order. The **activities** do the actual work, such as reading a sensor. This is the workflow you'll write:
 
-![DiagnosticsWorkflow fans out to three DiagnoseSubsystemActivity calls, for WarpCore, LifeSupport and Shields, and fans in when all three have reported. It then waits 15 seconds on a durable timer, runs PrioritizeDiagnosticsActivity, and calls NotifyBridgeActivity only when the priority is Urgent.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow-aspire/2-write-the-workflow/images/workflow.png?raw=true)
+![DiagnosticsWorkflow fans out to three DiagnoseSubsystemActivity calls, for WarpCore, LifeSupport and Shields, and fans in when all three have reported. It then waits 15 seconds on a durable timer, runs PrioritizeDiagnosticsActivity, and calls NotifyBridgeActivity only when the priority is Urgent.](https://www.diagrid.io/university-images/dapr-workflow-aspire/2-write-the-workflow/workflow-v1.png)
 
 1. **Fan-out/fan-in.** `DiagnosticsWorkflow` calls `DiagnoseSubsystemActivity` three times at once, for `WarpCore`, `LifeSupport` and `Shields`, and waits until all three have reported.
 2. **Let the sensors settle.** It waits 15 seconds on a durable timer.

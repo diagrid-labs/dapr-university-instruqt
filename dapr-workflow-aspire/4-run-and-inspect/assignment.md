@@ -104,7 +104,7 @@ Select `jump-002` and look at its **Event history** again. There is still exactl
 
 ## 5. What happened
 
-![The engineering app stops while the workflow waits on its timer. The three diagnoses were already saved in the history in dapr_redis. After the restart the workflow replays from that history, the three diagnoses return their saved results, and prioritize runs for the first time.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow-aspire/4-run-and-inspect/images/resume.png?raw=true)
+![The engineering app stops while the workflow waits on its timer. The three diagnoses were already saved in the history in dapr_redis. After the restart the workflow replays from that history, the three diagnoses return their saved results, and prioritize runs for the first time.](https://www.diagrid.io/university-images/dapr-workflow-aspire/4-run-and-inspect/resume-v1.png)
 
 - **The history survived the stop.** The sidecar saved each step of `jump-002` in the `statestore` component, the `dapr_redis` container, as it happened. Stopping `engineering` stopped only the app's process. The history, and the sidecar, stayed.
 - **The timer is durable.** `context.CreateTimer` doesn't sleep inside the app. The sidecar saved the timer and the time it's due as the `TimerCreated` event. The timer became due in the sidecar, whether the app was running or not. The workflow processed `TimerFired` once the app had reconnected to its sidecar.
@@ -155,7 +155,7 @@ Press `Ctrl+C` in the **Aspire CLI** window to stop `aspire run`. It stops the `
 
 Collect the Dapr University badge for this track by following [this link to the Holopin platform](https://holopin.io/collect/cmx5awt0o0001kz08xr6d0nsu). You'll need a GitHub account to claim the badge. Then come back to this page, rate the track below, and click **Finish & Exit** to finish the lab.
 
-<a href="https://holopin.io/collect/cmx5awt0o0001kz08xr6d0nsu"><img src="https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow-aspire/4-run-and-inspect/images/Diagrid-Dapr-Uni-badge-wf-aspire_x300.png?raw=true" alt="Dapr University Workflow Aspire badge" width="384" height="384"></a>
+<a href="https://holopin.io/collect/cmx5awt0o0001kz08xr6d0nsu"><img src="https://www.diagrid.io/university-images/dapr-workflow-aspire/4-run-and-inspect/Diagrid-Dapr-Uni-badge-wf-aspire_x300-v1.png" alt="Dapr University Workflow Aspire badge" width="384" height="384"></a>
 
 ### Rate this track
 

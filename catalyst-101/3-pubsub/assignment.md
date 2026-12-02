@@ -3,7 +3,7 @@ Diagrid comes with a built-in pub/sub service that you can use in your Dapr appl
 > [!IMPORTANT]
 > When you use the *Run* button on a command, select the matching tab (*Terminal* or *curl*) from the dropdown that appears.
 
-![Pub/Sub demo](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/catalyst-101/3-pubsub/images/catalyst-101-pubsub.png?raw=true)
+![Pub/Sub demo](https://www.diagrid.io/university-images/catalyst-101/3-pubsub/catalyst-101-pubsub-v1.png)
 
 ## 1. Explore the Pub/Sub applications
 

@@ -3,7 +3,7 @@ Diagrid comes with a built-in key value (KV) store that you can use in your Dapr
 > [!IMPORTANT]
 > When you use the *Run* button on a command, select the matching tab (*Terminal* or *curl*) from the dropdown that appears.
 
-![State demo](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/catalyst-101/4-state/images/catalyst-101-state.png?raw=true)
+![State demo](https://www.diagrid.io/university-images/catalyst-101/4-state/catalyst-101-state-v1.png)
 
 ## 1. Explore the State Management application
 

@@ -7,7 +7,7 @@ In this challenge, you'll explore a workflow application that demonstrates the e
 
 The external system interaction pattern is used pause the workflow until it receives an external event.
 
-![External System Interaction](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/6-external-events/images/dapr-uni-wf-pattern-external-event-v1.png?raw=true)
+![External System Interaction](https://www.diagrid.io/university-images/dapr-workflow/6-external-events/dapr-uni-wf-pattern-external-event-v1.png)
 
 The workflow in this challenge is an order workflow:
 
@@ -17,7 +17,7 @@ The workflow in this challenge is an order workflow:
 - If the approval event is received and marked as *approved*, the `ProcessOrder` activity will be called.
 - Finally another `SendNotification` activity is called which notifies the user about the approval.
 
-![External System Interaction Demo](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/6-external-events/images/dapr-uni-wf-external-event-demo-v1.png?raw=true)
+![External System Interaction Demo](https://www.diagrid.io/university-images/dapr-workflow/6-external-events/dapr-uni-wf-external-event-demo-v1.png)
 
 ### 1.1. Choose a language tab
 

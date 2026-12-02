@@ -17,7 +17,7 @@ resource "lab" "main" {
 
     Complete the track to collect the Dapr University Dapr Workflow badge.
 
-    <img src="https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow-101/6-management/images/Diagrid-Dapr-Uni-badge-workflow_x300.png?raw=true" alt="Dapr University Dapr Workflow badge" width="192" height="192">
+    <img src="https://www.diagrid.io/university-images/dapr-workflow-101/6-management/Diagrid-Dapr-Uni-badge-workflow_x300-v1.png" alt="Dapr University Dapr Workflow badge" width="192" height="192">
 
     Enjoy some cellular automata art while the sandbox is being prepared.
 

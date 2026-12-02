@@ -9,7 +9,7 @@ It's common for a workflow to combine different workflow patterns such as task c
 
 In this challenge, you'll explore a Workflow App that interacts with a state store, and communicates with another Dapr application, Shipping App, via service invocation and pub/sub.
 
-![Combined patterns](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/9-combined-patterns/images/dapr-uni-wf-combined-patterns-demo-v1.png?raw=true)
+![Combined patterns](https://www.diagrid.io/university-images/dapr-workflow/9-combined-patterns/dapr-uni-wf-combined-patterns-demo-v1.png)
 
 The workflow simulates an order processing flow:
 

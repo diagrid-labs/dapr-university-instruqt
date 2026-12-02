@@ -131,7 +131,7 @@ All code samples shown in this Dapr University track are available in the [Dapr 
 
 Collect the Dapr University badge for this track by following [this link to the Holopin platform](https://holopin.io/collect/cmcnbo8lt1386107js9fyxc2zu). You'll need a GitHub account to claim the badge.
 
-[![Dapr University Dapr Workflow badge](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/11-challenges-and-tips/Diagrid-Dapr-Uni-Workflow_x500.png?raw=true)](https://holopin.io/collect/cmcnbo8lt1386107js9fyxc2zu)
+[![Dapr University Dapr Workflow badge](https://www.diagrid.io/university-images/dapr-workflow/11-challenges-and-tips/Diagrid-Dapr-Uni-Workflow_x500-v1.png)](https://holopin.io/collect/cmcnbo8lt1386107js9fyxc2zu)
 
 ## Next steps
 

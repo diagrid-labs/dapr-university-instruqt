@@ -20,7 +20,7 @@ This hands-on challenge takes about 10 minutes to complete.
 
 Workflows are authored in code using the Dapr Workflow SDK. Workflows are composed of activities, which are the building blocks of a workflow. Activities typically contain code that performs one specific task, such as synchronously calling another service, storing data in a state store, performing a calculation, or publishing a message to a topic.
 
-![Workflow with activities](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/2-dapr-workflow-fundamentals/images/dapr-uni-wf-fundamental-v1.png?raw=true)
+![Workflow with activities](https://www.diagrid.io/university-images/dapr-workflow/2-dapr-workflow-fundamentals/dapr-uni-wf-fundamental-v1.png)
 
 Workflows orchestrate the activities in a specific order. Workflow code typically contains calls to activities, business logic (if/else statements) and other control logic (try/catch block) based on the outputs of activities to determine which activity should be executed next. Workflow code should be deterministic, meaning that the same input for either workflows or activities, should always result in the same output. Any non-deterministic code should be placed in an activity. More information about (non)deterministic code is covered in the last challenge of this Dapr University track.
 
@@ -33,7 +33,7 @@ The workflow in this challenge consists of two activities that are called in seq
 - The second activity adds `" Three"` to the output of the first activity.
 - The final output of the workflow is `"One Two Three"`.
 
-![Basic Workflow](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/2-dapr-workflow-fundamentals/images/dapr-uni-wf-fundamental-basic-v1.png?raw=true)
+![Basic Workflow](https://www.diagrid.io/university-images/dapr-workflow/2-dapr-workflow-fundamentals/dapr-uni-wf-fundamental-basic-v1.png)
 
 ### 2.1 Choose a language tab
 

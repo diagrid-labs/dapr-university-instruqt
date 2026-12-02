@@ -5,7 +5,7 @@ Diagrid has a managed Dapr workflow engine that is used to reliably run durable 
 
 ## 1. Explore the workflow application
 
-![Workflow demo](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/catalyst-101/5-workflow/images/catalyst-101-workflow.png?raw=true)
+![Workflow demo](https://www.diagrid.io/university-images/catalyst-101/5-workflow/catalyst-101-workflow-v1.png)
 
 The workflow in this challenge simulates a simplified order process. The workflow chains multiple activities together that sends notifications (log statements), checks the inventory and processes the payment. The activities in this application are not implemented to call real services, but they simulate the many steps that occur when ordering a product online.
 
@@ -212,7 +212,7 @@ All code samples shown in this Dapr University track are available in the [Diagr
 
 Collect the Dapr University badge for this track by following [this link to the Holopin platform](https://holopin.io/collect/cmggddbde003vlg04ubjknxvm). You'll need a GitHub account to claim the badge.
 
-[![Dapr University Diagrid 101 badge](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/catalyst-101/Diagrid-Dapr-Uni-Catalyst-101_x500.png?raw=true)](https://holopin.io/collect/cmggddbde003vlg04ubjknxvm)
+[![Dapr University Diagrid 101 badge](https://www.diagrid.io/university-images/catalyst-101/Diagrid-Dapr-Uni-Catalyst-101_x500-v1.png)](https://holopin.io/collect/cmggddbde003vlg04ubjknxvm)
 
 ## Next steps
 

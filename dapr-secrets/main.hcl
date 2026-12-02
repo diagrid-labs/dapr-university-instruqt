@@ -15,7 +15,7 @@ resource "lab" "main" {
 
     Complete the track to collect the Dapr University Dapr Secrets badge.
 
-    <img src="https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-secrets/4-swap-the-provider/images/Diagrid-Dapr-Uni-badge-secrets_x300.png?raw=true" alt="Dapr University Dapr Secrets badge" width="192" height="192">
+    <img src="https://www.diagrid.io/university-images/dapr-secrets/4-swap-the-provider/Diagrid-Dapr-Uni-badge-secrets_x300-v1.png" alt="Dapr University Dapr Secrets badge" width="192" height="192">
 
     Enjoy some cellular automata art while the sandbox is being prepared.
 

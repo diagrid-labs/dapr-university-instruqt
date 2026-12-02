@@ -1,0 +1,332 @@
+[
+  {
+    "repoPath": "catalyst-101/1-what-is-catalyst/images/catalyst-diagram-horizontal.png",
+    "version": 1,
+    "sha256": "cff3e3e812241998deb2a93561204b4ae39e77f19d49e038783f26a0013a3b55"
+  },
+  {
+    "repoPath": "catalyst-101/1-what-is-catalyst/images/catalyst-workflow.png",
+    "version": 1,
+    "sha256": "6ec4809f8966b263984c47106a917a4b761c23ff7cea7b6cda028bb9ee1017c8"
+  },
+  {
+    "repoPath": "catalyst-101/3-pubsub/images/catalyst-101-pubsub.png",
+    "version": 1,
+    "sha256": "fc1d8d7831651ef0c0ff922c61673e3fc07008950cf236f30831a6d179ace536"
+  },
+  {
+    "repoPath": "catalyst-101/4-state/images/catalyst-101-state.png",
+    "version": 1,
+    "sha256": "2f4aed326322d72801ece5db0d6ecd7b19226be9bf64dc6f1e2800f05c085dea"
+  },
+  {
+    "repoPath": "catalyst-101/5-workflow/images/catalyst-101-workflow.png",
+    "version": 1,
+    "sha256": "511fc10f4060cdb019c43093eeef1a089f90631054ad6ed663fac9512eaa5b5c"
+  },
+  {
+    "repoPath": "catalyst-101/Diagrid-Dapr-Uni-Catalyst-101_x500.png",
+    "version": 1,
+    "sha256": "0575e8ff8d607c42c7f59f39a5d522c4eac381c5be6ee80ae492dd83f75e9beb"
+  },
+  {
+    "repoPath": "dapr-101/2-dapr-cli/images/dapr-init.png",
+    "version": 1,
+    "sha256": "da06960c2ed718690e471d0fbd9d33bb19c415b09864bd3d61dc5c0b528c534a"
+  },
+  {
+    "repoPath": "dapr-101/3-state-management-api/images/state.png",
+    "version": 1,
+    "sha256": "95063ceda9da3f5d218f5bb9f7b814ba90081ac090ba003a381a25e52a80599b"
+  },
+  {
+    "repoPath": "dapr-101/4-service-invocation-api/images/invocation.png",
+    "version": 1,
+    "sha256": "3934cc3f5f03711d82808bf23afc8e74c4509200e2d38bca30962337b300fa00"
+  },
+  {
+    "repoPath": "dapr-101/5-pubsub-api/Diagrid-Dapr-Uni-101_x500.png",
+    "version": 1,
+    "sha256": "db507fa16086824bbc0ab40d768835b0fa074bf1a08a036f435edcbded41a036"
+  },
+  {
+    "repoPath": "dapr-101/5-pubsub-api/images/pubsub.png",
+    "version": 1,
+    "sha256": "18c0f9f8bf6bee2b06ed2e49ad5e61a45d5501a25a8b815dc325b4826cd1f6c2"
+  },
+  {
+    "repoPath": "dapr-actors/1-cargo-holds/images/architecture.png",
+    "version": 1,
+    "sha256": "99e1487204238035db9e57c6b40a5ff70b94c5e29c48bbe590f2e68b7bbf11d5"
+  },
+  {
+    "repoPath": "dapr-actors/1-cargo-holds/images/lifecycle.png",
+    "version": 1,
+    "sha256": "23343b6744d04091db88631ed2b94625fb6d338e622e362f44cf5eb9b21f133e"
+  },
+  {
+    "repoPath": "dapr-actors/2-loading-frenzy/images/turns.png",
+    "version": 1,
+    "sha256": "400be07f57e4701d5b556dab20461d65ac3d31779e079e9c23868a9e480c06ee"
+  },
+  {
+    "repoPath": "dapr-actors/3-quartermaster/images/transfer.png",
+    "version": 1,
+    "sha256": "86a87cdda97685fd6387700fcd29d037f44de586eb387a1d12a847318987c674"
+  },
+  {
+    "repoPath": "dapr-actors/4-life-support/images/restart.png",
+    "version": 1,
+    "sha256": "0db1d4a6ba6268178512d9c923dc54f788a82e936a90196b0ae40933c8d4e6c0"
+  },
+  {
+    "repoPath": "dapr-actors/4-life-support/images/timer-reminder.png",
+    "version": 1,
+    "sha256": "c53518103d049c24ebbb94f15f96b3a892bf9a5ffb17e4ca0dffbfa2348c48df"
+  },
+  {
+    "repoPath": "dapr-agents/6-workflow-agents/Diagrid-Dapr-Uni-Agents_x500.png",
+    "version": 1,
+    "sha256": "2fb9f713ca66eb087f03db402f2cd5b295f7e17f1f55d9cae2cc119995e93717"
+  },
+  {
+    "repoPath": "dapr-bindings/1-cron-input-binding/images/cron.png",
+    "version": 1,
+    "sha256": "0ce495f6b38819a890b092dec2b1dd2270d5e22369b46f7063ad8622748803e5"
+  },
+  {
+    "repoPath": "dapr-bindings/1-cron-input-binding/images/directions.png",
+    "version": 1,
+    "sha256": "b195bd0c22313c7850ab0ac146e6ceb07b7a0f86f2de79b5d27fb91a6c0641a7"
+  },
+  {
+    "repoPath": "dapr-bindings/2-postgres-output-binding/images/output.png",
+    "version": 1,
+    "sha256": "c8f8c30b76e81f2b8a33cd370e8cc89e7be01767a56a1c0ae64387432e92843b"
+  },
+  {
+    "repoPath": "dapr-bindings/3-state-vs-binding/images/two-components.png",
+    "version": 1,
+    "sha256": "15ff2cd118e8b1118f4a94b0a8fee3200a01476673d4729ae455ba70e7b30ad6"
+  },
+  {
+    "repoPath": "dapr-bindings/4-subspace-beacon/images/Diagrid-Dapr-Uni-badge-bindings_x300.png",
+    "version": 1,
+    "sha256": "dea4f7be4bb14a6997cbcb864ebd7cb5fddbbb4ddf65cb6c30ce7c9f57935791"
+  },
+  {
+    "repoPath": "dapr-bindings/4-subspace-beacon/images/subspace-beacon.png",
+    "version": 1,
+    "sha256": "585258a460c4ad0bfab8d31dc854b6e208e98955a3552065c632721fd278b437"
+  },
+  {
+    "repoPath": "dapr-pubsub/1-subscription-types/images/demo.png",
+    "version": 1,
+    "sha256": "a730447be1eac90d5a69fb2cd1981121c8dece1768dcf1efee0ad36053199664"
+  },
+  {
+    "repoPath": "dapr-pubsub/1-subscription-types/images/pubsub-components.png",
+    "version": 1,
+    "sha256": "ae15a895349aedd67e66e104734090a811dd6dd6056369edb5572c7c2cfb3523"
+  },
+  {
+    "repoPath": "dapr-pubsub/1-subscription-types/images/pubsub-pattern.png",
+    "version": 1,
+    "sha256": "a822fffd1dd001e5d11228bb3a73f5acc51f5f70a655a426c66edb460f46f6ea"
+  },
+  {
+    "repoPath": "dapr-pubsub/2-streaming-subscriptions/images/streaming.png",
+    "version": 1,
+    "sha256": "79248d70683be4bcfefd21f3566d426980d494c78236bde9a9075a6c11e77bcd"
+  },
+  {
+    "repoPath": "dapr-pubsub/3-cloudevents/images/envelope.png",
+    "version": 1,
+    "sha256": "5ffb1b29a2f906bbdfebecb57a7c02845136a4aef5df346be5d0885b0cd30ca3"
+  },
+  {
+    "repoPath": "dapr-pubsub/4-bulk-messages/images/bulk.png",
+    "version": 1,
+    "sha256": "7d7c5c98dd64bcb4a4437fbfe30f180df624612d6ab45812623cc624e98b35c5"
+  },
+  {
+    "repoPath": "dapr-pubsub/5-routing-and-dead-letters/images/routing.png",
+    "version": 1,
+    "sha256": "697b1ac7ce04bc6ace207047ffe1073d09ce70f4f19af9202f2ee898ccdae61a"
+  },
+  {
+    "repoPath": "dapr-pubsub/6-swap-the-broker/images/Diagrid-Dapr-Uni-badge-pubsub_x300.png",
+    "version": 1,
+    "sha256": "aafa703ac63aaff6d0cdaa7e99e312a9e5b7373654afe5360d207e310240d014"
+  },
+  {
+    "repoPath": "dapr-secrets/1-what-is-the-secrets-api/images/secrets-cloud-stores.png",
+    "version": 1,
+    "sha256": "d001e1eee7691026f78341618d0afb3d0a378103a81b5278f4506f3019f4c6a1"
+  },
+  {
+    "repoPath": "dapr-secrets/2-component-and-parameters/images/secret-ref.png",
+    "version": 1,
+    "sha256": "5c9d635d73602132a8f90b759c7960bde89f5502916f06798a59f3828e68ad24"
+  },
+  {
+    "repoPath": "dapr-secrets/3-secret-scoping/images/scoping.png",
+    "version": 1,
+    "sha256": "3d0f2f6ccc7a564dec870c33949bb9602b8b155aff732d0689dd6d2250fd8dca"
+  },
+  {
+    "repoPath": "dapr-secrets/4-swap-the-provider/images/Diagrid-Dapr-Uni-badge-secrets_x300.png",
+    "version": 1,
+    "sha256": "a315eacc24dca38bceb0c7c027c4e62b67f3118f9f9a6ff1623dd03c6955a565"
+  },
+  {
+    "repoPath": "dapr-workflow-101/1-durable-execution/images/architecture.png",
+    "version": 1,
+    "sha256": "e8f33cd0c5d91cbf1b94368111a3c3816305305f2436617b828950772ae89da6"
+  },
+  {
+    "repoPath": "dapr-workflow-101/1-durable-execution/images/replay.png",
+    "version": 1,
+    "sha256": "48acdb37ecdbcd60e5adb22fd03175a8484fe47ee3d6394c2dc9cb08b58e1664"
+  },
+  {
+    "repoPath": "dapr-workflow-101/2-task-chaining/images/chain.png",
+    "version": 1,
+    "sha256": "649c2ac3b61eaa4f417ca8419eba68eaa5e29ee19fe4745bf6c6b11099cfd816"
+  },
+  {
+    "repoPath": "dapr-workflow-101/3-fan-out-fan-in/images/fan-out.png",
+    "version": 1,
+    "sha256": "cd0812702f610bbd754b32ad84139e22340f8e26d026942daf8e9f8971e4bc7b"
+  },
+  {
+    "repoPath": "dapr-workflow-101/4-monitor/images/monitor.png",
+    "version": 1,
+    "sha256": "c40dae80e3ddf5777a92d0683c246a24bc4caab116cc391c65d15abf8aac72c1"
+  },
+  {
+    "repoPath": "dapr-workflow-101/5-human-in-the-loop/images/approval.png",
+    "version": 1,
+    "sha256": "d1504e0a53e36450f0abe542a19df22eeaa157bdf6db8682819fbafa83ac0b02"
+  },
+  {
+    "repoPath": "dapr-workflow-101/6-management/images/Diagrid-Dapr-Uni-badge-workflow_x300.png",
+    "version": 1,
+    "sha256": "c9edbcc54dc77b2883d0d013d869dee14fb4440650eaf568f141eea52b0014da"
+  },
+  {
+    "repoPath": "dapr-workflow-101/6-management/images/lifecycle.png",
+    "version": 1,
+    "sha256": "340183eaf0784ba7571ea3ce3638d9ab465cfe5d3a636fd237789b1c244736d5"
+  },
+  {
+    "repoPath": "dapr-workflow-aspire/1-create-the-solution/images/architecture.png",
+    "version": 1,
+    "sha256": "0c04d1eacb2d73bf4a3ea7559ef691f0ca544e02b11a265dce714bb06d3824ac"
+  },
+  {
+    "repoPath": "dapr-workflow-aspire/2-write-the-workflow/images/workflow.png",
+    "version": 1,
+    "sha256": "df04f17ad555efbabaf0980e962efaf56298d0c894e333e5635ec9a66d89a7f6"
+  },
+  {
+    "repoPath": "dapr-workflow-aspire/3-orchestrate-with-aspire/images/apphost.png",
+    "version": 1,
+    "sha256": "a9f7dc0da406cfe527891fae4b118897326ce65f177b8ab13236b15ceb35f72a"
+  },
+  {
+    "repoPath": "dapr-workflow-aspire/4-run-and-inspect/images/Diagrid-Dapr-Uni-badge-wf-aspire_x300.png",
+    "version": 1,
+    "sha256": "76a55435c7d9ad94a844194ccde2ed0866510286e8868c73e3dcaf4eff85a7d9"
+  },
+  {
+    "repoPath": "dapr-workflow-aspire/4-run-and-inspect/images/resume.png",
+    "version": 1,
+    "sha256": "60b3b8f881fefe8f8e03a1b73bb5ce2e4dcb11249a292dd17a52da0ecc469862"
+  },
+  {
+    "repoPath": "dapr-workflow/1-durable-execution/images/dapr-uni-wf-intro-v1.png",
+    "version": 1,
+    "sha256": "d098d5be7609424d71f497ef62bc9c596c70c6ef91c3c4bf9f43f9ffc7dfbc7a"
+  },
+  {
+    "repoPath": "dapr-workflow/10-workflow-management/images/dapr-uni-wf-management-v1.png",
+    "version": 1,
+    "sha256": "154d4858eadaa083e160dbfd141a8a0d9e79cd1ee88d0b0a050e8414d5cfe790"
+  },
+  {
+    "repoPath": "dapr-workflow/11-challenges-and-tips/Diagrid-Dapr-Uni-Workflow_x500.png",
+    "version": 1,
+    "sha256": "58b5ec1c1527ac1e0ae523e808f3ab862d775c7072216713bf7434a593382cdf"
+  },
+  {
+    "repoPath": "dapr-workflow/2-dapr-workflow-fundamentals/images/dapr-uni-wf-fundamental-basic-v1.png",
+    "version": 1,
+    "sha256": "194d7b22ccec93369cb716edc969df293cd3119a14e87ce4c8e5511100e62fcd"
+  },
+  {
+    "repoPath": "dapr-workflow/2-dapr-workflow-fundamentals/images/dapr-uni-wf-fundamental-v1.png",
+    "version": 1,
+    "sha256": "d8cbdd35c16a678b08abd92e699fc8f23da74eff99117e400055eca9971a1526"
+  },
+  {
+    "repoPath": "dapr-workflow/3-task-chaining/images/dapr-uni-wf-pattern-task-chaining-v1.png",
+    "version": 1,
+    "sha256": "6578bd8b7b6679533cc339c00a4f734ac5cc842a64d8cd2e734653b1eb1b0893"
+  },
+  {
+    "repoPath": "dapr-workflow/3-task-chaining/images/dapr-uni-wf-task-chaining-demo-v1.png",
+    "version": 1,
+    "sha256": "bef6cb0d227f464f888b57d78c0f6e4a57eb512106cf98c5e7329d7039e31040"
+  },
+  {
+    "repoPath": "dapr-workflow/4-fan-out-fan-in/images/dapr-uni-wf-fan-out-fan-in-demo-v1.png",
+    "version": 1,
+    "sha256": "3d1858e0ee3bb68dd4b9350d53d97f5b8c8d812dd1fad92b194b62aa5e5cb731"
+  },
+  {
+    "repoPath": "dapr-workflow/4-fan-out-fan-in/images/dapr-uni-wf-pattern-fan-out-fan-in-v1.png",
+    "version": 1,
+    "sha256": "d5d721f4a2bd80287bc720f8b5dc0c02c2c69a602d38a9667dbe077681952627"
+  },
+  {
+    "repoPath": "dapr-workflow/5-monitor/images/dapr-uni-wf-monitor-demo-v1.png",
+    "version": 1,
+    "sha256": "170f65afa26d4b039a0e034e946b53a2430a87f7e914beb8a2e679fdd973bcb6"
+  },
+  {
+    "repoPath": "dapr-workflow/5-monitor/images/dapr-uni-wf-pattern-monitor-v1.png",
+    "version": 1,
+    "sha256": "bce819ea4ba0ccd38a9cf631fd86976ed2179a1cba9123fc8816bf9a11ab6ed5"
+  },
+  {
+    "repoPath": "dapr-workflow/6-external-events/images/dapr-uni-wf-external-event-demo-v1.png",
+    "version": 1,
+    "sha256": "51a0542f61a02ebba0e24be34cc4acbe3bd30316dc6c4815370e950393de7171"
+  },
+  {
+    "repoPath": "dapr-workflow/6-external-events/images/dapr-uni-wf-pattern-external-event-v1.png",
+    "version": 1,
+    "sha256": "51fd3ef0f5d6b47a1d20f667cfa8ddd03413ab49fac502b85cd4dd4e1cc0ea4b"
+  },
+  {
+    "repoPath": "dapr-workflow/7-child-workflows/images/dapr-uni-wf-child-workflow-demo-v1.png",
+    "version": 1,
+    "sha256": "338aab62ac07e5392c195ff18bf088e29c08c0842e24368e9f40ece3ae5d3fda"
+  },
+  {
+    "repoPath": "dapr-workflow/7-child-workflows/images/dapr-uni-wf-child-workflow-v1.png",
+    "version": 1,
+    "sha256": "2bb9ae825394a8b88001b31462ef1ee672e97e9620d25c3bf7f6ac84f6bea231"
+  },
+  {
+    "repoPath": "dapr-workflow/8-resiliency-and-compensation/images/dapr-uni-wf-compensation-demo-v1.png",
+    "version": 1,
+    "sha256": "8ee856b5d864f3a3ca5625e91df849414f15a63f42d1534b59c4d2a72d9fcc59"
+  },
+  {
+    "repoPath": "dapr-workflow/9-combined-patterns/images/dapr-uni-wf-combined-patterns-demo-v1.png",
+    "version": 1,
+    "sha256": "feddc67c99c332fbe2f8a84eb600273a738c52993405aa5c887f5afaecdece12"
+  }
+]

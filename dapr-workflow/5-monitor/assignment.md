@@ -7,7 +7,7 @@ In this challenge, you'll explore a workflow application that demonstrates the m
 
 The monitor pattern is used to execute recurring tasks, for instance running a nightly job to clean up cloud resources. Workflows that use the monitor pattern can run indefinitely or it can stop based on a condition, such as the output of an activity.
 
-![Monitor](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/5-monitor/images/dapr-uni-wf-pattern-monitor-v1.png?raw=true)
+![Monitor](https://www.diagrid.io/university-images/dapr-workflow/5-monitor/dapr-uni-wf-pattern-monitor-v1.png)
 
 The workflow in this challenge consists of one activity and calling two methods on the `WorkflowContext`.
 
@@ -16,7 +16,7 @@ The workflow in this challenge consists of one activity and calling two methods 
 - If the status is not ready, the workflow creates a timer via the `WorkflowContext`, and waits until the timer expires.
 - The workflow increments the `counter` and continues as a fresh workflow instance (keeping the same instance ID) via the `ContinueAsNew` method on the `WorkflowContext`. This means that the workflow instance does not have its historical data associated to it anymore.
 
-![Monitor Demo](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/5-monitor/images/dapr-uni-wf-monitor-demo-v1.png?raw=true)
+![Monitor Demo](https://www.diagrid.io/university-images/dapr-workflow/5-monitor/dapr-uni-wf-monitor-demo-v1.png)
 
 > [!IMPORTANT]
 > This continuation of the workflow is essentially a way of running the workflow in a loop, but in a deterministic way. Use this method instead of doing a `while` loop in the workflow code.

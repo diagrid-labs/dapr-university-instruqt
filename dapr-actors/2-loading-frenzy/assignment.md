@@ -22,7 +22,7 @@ Loading a crate is three steps: read the count, add one, write the count back. W
 
 An actor doesn't have this problem. Dapr runs one call at a time per actor ID: a call is a *turn*, and no other call to the same actor starts until the turn is over. This is *turn-based concurrency*. The calls to `hold-a` wait in line, so each one reads the count the previous one wrote.
 
-![Without an actor, two loads both read 0 and both write 1, so the count ends at 1. With an actor, the calls to hold-a wait in line and take one turn at a time, so the count ends at 2.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-actors/2-loading-frenzy/images/turns.png?raw=true)
+![Without an actor, two loads both read 0 and both write 1, so the count ends at 1. With an actor, the calls to hold-a wait in line and take one turn at a time, so the count ends at 2.](https://www.diagrid.io/university-images/dapr-actors/2-loading-frenzy/turns-v1.png)
 
 ## 2. The loading frenzy
 

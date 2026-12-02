@@ -15,7 +15,7 @@ This track tells one story. Before every warp jump, the **engineering** console 
 
 This is what you'll have at the end of the track:
 
-![The Aspire AppHost, apphost.cs, runs the engineering app with its Dapr sidecar, the Dev Dashboard and the Aspire dashboard. The sidecar saves the workflow history through the statestore component in the dapr_redis container, and the Dev Dashboard reads it from there.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow-aspire/1-create-the-solution/images/architecture.png?raw=true)
+![The Aspire AppHost, apphost.cs, runs the engineering app with its Dapr sidecar, the Dev Dashboard and the Aspire dashboard. The sidecar saves the workflow history through the statestore component in the dapr_redis container, and the Dev Dashboard reads it from there.](https://www.diagrid.io/university-images/dapr-workflow-aspire/1-create-the-solution/architecture-v1.png)
 
 - `apphost.cs` is the AppHost. It starts the `engineering` app, its Dapr sidecar and the Dev Dashboard.
 - The `statestore` component points the sidecar at the Redis container `dapr_redis`, which `dapr init` started in this sandbox. The sidecar saves the workflow history there.

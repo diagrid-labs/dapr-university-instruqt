@@ -22,7 +22,7 @@ When authoring workflows, you should anticipate handling exceptions and potentia
 
 The workflow in this challenge performs a simplistic calculation where the first activity, `MinusOne`, subtracts 1 from the numeric workflow input, the result is used as the divisor in the second activity, `Division`. The result of the division is passed as the output of the workflow. If the workflow input is `1`, the divisor results in `0`, causing an exception in the `Division` activity, which would result in a failed workflow. The workflow in this challenge contains a try/catch block that catches the exception, and makes a call to another activity, `PlusOne`, to perform a compensation action, to reset the input value.
 
-![Compensation action](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/8-resiliency-and-compensation/images/dapr-uni-wf-compensation-demo-v1.png?raw=true)
+![Compensation action](https://www.diagrid.io/university-images/dapr-workflow/8-resiliency-and-compensation/dapr-uni-wf-compensation-demo-v1.png)
 
 A more realistic scenario where compensation actions are useful is when a workflow calls an activity that creates a new record in an external system. If a subsequent activity fails after the record is created, the workflow can call another activity to remove the new record, or inform another system about the failure.
 

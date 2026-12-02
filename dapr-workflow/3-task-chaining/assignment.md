@@ -7,7 +7,7 @@ In this challenge, you'll explore a workflow application that demonstrates the t
 
 The task chaining pattern is used when the order of execution of the activities in the workflow is important. Typically this means there is a dependency between the activities. For example: the output of one activity is used as input for the next activity.
 
-![Task Chaining](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/3-task-chaining/images/dapr-uni-wf-pattern-task-chaining-v1.png?raw=true)
+![Task Chaining](https://www.diagrid.io/university-images/dapr-workflow/3-task-chaining/dapr-uni-wf-pattern-task-chaining-v1.png)
 
 The workflow in this challenge consists of three activities that are called in sequence.
 
@@ -17,7 +17,7 @@ The workflow in this challenge consists of three activities that are called in s
 - The third activity adds `" chaining"` to the output of the second activity and returns `"This is task chaining"`
 - The output of the workflow is `"This is task chaining"`.
 
-![Task Chaining Demo](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow/3-task-chaining/images/dapr-uni-wf-task-chaining-demo-v1.png?raw=true)
+![Task Chaining Demo](https://www.diagrid.io/university-images/dapr-workflow/3-task-chaining/dapr-uni-wf-task-chaining-demo-v1.png)
 
 ### 1.1. Choose a language tab
 

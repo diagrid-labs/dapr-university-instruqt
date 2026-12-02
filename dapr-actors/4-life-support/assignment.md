@@ -28,7 +28,7 @@ The `LifeSupport` actor keeps the air breathable on one deck; each deck ID is an
 - `AirCheck`, a timer: first after 5 seconds, then every 5 seconds.
 - `ScrubberCycle`, a reminder: first after 10 seconds, then every 10 seconds.
 
-![The AirCheck timer fires every 5 seconds and the ScrubberCycle reminder, stored in the Dapr Scheduler, fires every 10 seconds. Both reach LifeSupport deck-7 in the operations app through its Dapr sidecar.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-actors/4-life-support/images/timer-reminder.png?raw=true)
+![The AirCheck timer fires every 5 seconds and the ScrubberCycle reminder, stored in the Dapr Scheduler, fires every 10 seconds. Both reach LifeSupport deck-7 in the operations app through its Dapr sidecar.](https://www.diagrid.io/university-images/dapr-actors/4-life-support/timer-reminder-v1.png)
 
 Each one adds to a counter in the actor's state, `airChecks` and `scrubberCycles`. `stop` unregisters both. The app has three endpoints: `POST /life-support/{deckId}/start`, `POST /life-support/{deckId}/stop` and `GET /life-support/{deckId}`, which reads the two counters.
 
@@ -243,7 +243,7 @@ Wait until `operations` is running again, and don't call deck 7 yet. Within abou
 - **Reminders** still lists `ScrubberCycle`. It lived in the Scheduler.
 - `scrubberCycles` keeps going up, and `airChecks` stays where it was before the restart.
 
-![Before the restart, deck-7 has the AirCheck timer and the ScrubberCycle reminder. After the restart, the timer is gone, and the Scheduler, where the reminder was stored, fires ScrubberCycle again.](https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-actors/4-life-support/images/restart.png?raw=true)
+![Before the restart, deck-7 has the AirCheck timer and the ScrubberCycle reminder. After the restart, the timer is gone, and the Scheduler, where the reminder was stored, fires ScrubberCycle again.](https://www.diagrid.io/university-images/dapr-actors/4-life-support/restart-v1.png)
 
 Check it with the **curl** window, twice, a few seconds apart:
 

@@ -15,7 +15,7 @@ resource "lab" "main" {
 
     Complete the track to collect the Dapr University Dapr 101 badge.
 
-    <img src="https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-101/5-pubsub-api/Diagrid-Dapr-Uni-101_x500.png?raw=true" alt="Dapr University Dapr 101 badge" width="320" height="320">
+    <img src="https://www.diagrid.io/university-images/dapr-101/5-pubsub-api/Diagrid-Dapr-Uni-101_x500-v1.png" alt="Dapr University Dapr 101 badge" width="320" height="320">
 
     Enjoy some cellular automata art while the sandbox is being prepared.
 

@@ -16,7 +16,7 @@ resource "lab" "main" {
 
     Complete the track to collect the Dapr University Workflow Aspire badge.
 
-    <img src="https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-workflow-aspire/4-run-and-inspect/images/Diagrid-Dapr-Uni-badge-wf-aspire_x300.png?raw=true" alt="Dapr University Workflow Aspire badge" width="192" height="192">
+    <img src="https://www.diagrid.io/university-images/dapr-workflow-aspire/4-run-and-inspect/Diagrid-Dapr-Uni-badge-wf-aspire_x300-v1.png" alt="Dapr University Workflow Aspire badge" width="192" height="192">
 
     Enjoy some cellular automata art while the sandbox is being prepared.
 

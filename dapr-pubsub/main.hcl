@@ -17,7 +17,7 @@ resource "lab" "main" {
 
     Complete the track to collect the Dapr University Dapr Pub/Sub badge.
 
-    <img src="https://github.com/diagrid-labs/dapr-university-instruqt/blob/main/dapr-pubsub/6-swap-the-broker/images/Diagrid-Dapr-Uni-badge-pubsub_x300.png?raw=true" alt="Dapr University Dapr Pub/Sub badge" width="192" height="192">
+    <img src="https://www.diagrid.io/university-images/dapr-pubsub/6-swap-the-broker/Diagrid-Dapr-Uni-badge-pubsub_x300-v1.png" alt="Dapr University Dapr Pub/Sub badge" width="192" height="192">
 
     Enjoy some cellular automata art while the sandbox is being prepared.
 
