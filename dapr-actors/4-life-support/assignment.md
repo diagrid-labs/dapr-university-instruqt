@@ -4,9 +4,7 @@ In this final lab, you'll give life support on deck 7 a timer and a reminder, re
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, for example `operations` from the previous lab, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
-
-Then clear the state of earlier labs, as in the first lab. The second command matters most here: it removes any `LifeSupport` reminder left from an earlier attempt at this lab. Use the **Dapr CLI** window, with no app running:
+Clear the state of earlier labs, as in the first lab. The second command matters most here: it removes any `LifeSupport` reminder left from an earlier attempt at this lab. Use the **Dapr CLI** window, with no app running:
 
 ```bash,run
 docker exec dapr_redis sh -c "redis-cli --scan --pattern 'operations||*' | xargs -r redis-cli DEL"
@@ -227,9 +225,6 @@ actor/LifeSupport/deck-7/ScrubberCycle   -21.38s   2   -1.38s
 The job name is the actor type, the actor ID and the reminder name. The timer isn't there: the Scheduler only holds reminders.
 
 ## 5. Restart the app
-
-> [!IMPORTANT]
-> Don't run the clean start of *Before you start* in this step. This step is about what survives a restart.
 
 Use the **Dapr CLI** window to stop the application by pressing `Ctrl+C`, and wait until the prompt is back. Then start it again, from the same folder:
 
