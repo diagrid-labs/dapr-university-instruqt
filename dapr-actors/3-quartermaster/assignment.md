@@ -4,9 +4,7 @@ In this lab, a quartermaster actor moves crates between cargo holds by calling t
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, for example `operations` from the previous lab, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
-
-Then clear the state of earlier labs, as in the first lab. `hold-a` still has the 100 crates of the previous lab. Use the **Dapr CLI** window, with no app running:
+Clear the state of earlier labs, as in the first lab. `hold-a` still has the 100 crates of the previous lab. Use the **Dapr CLI** window, with no app running:
 
 ```bash,run
 docker exec dapr_redis sh -c "redis-cli --scan --pattern 'operations||*' | xargs -r redis-cli DEL"

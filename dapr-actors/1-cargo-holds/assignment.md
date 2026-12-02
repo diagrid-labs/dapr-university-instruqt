@@ -197,7 +197,9 @@ The **Active** count of `CargoHold` is now **2**: `hold-a` and `hold-b` are in m
 
 On the **Actors** page of the **Dev Dashboard**, select `CargoHold`. The actor type page lists the two actor IDs, `hold-a` and `hold-b`. They are still listed, even though Dapr deactivated them.
 
-Select `hold-a`. Its **State** section has one entry, `crates`, with the value `8`: deactivation doesn't touch the state. The **Key** column shows where that value lives in the state store:
+Select `hold-a`. Its **State** section has one entry, `crates`, with the value `8`: deactivation doesn't touch the state.
+
+To see where that value lives in the state store, go to the **State** page. It lists the records of the state store with their full keys. The record for the `crates` of `hold-a` has this key:
 
 - Python, Java and TypeScript: `operations||CargoHold||hold-a||crates`
 - .NET: `operations||actors-next:CargoHold:hold-a:crates`

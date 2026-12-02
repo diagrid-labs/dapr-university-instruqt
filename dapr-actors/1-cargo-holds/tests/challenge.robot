@@ -5,8 +5,9 @@ Documentation     Drift test for dapr-actors page 1: demo 1 runs `operations`, w
 ...               page has no clean start, it is the first lab), loads `hold-a` and `hold-b` with the
 ...               page's curl commands, and checks on the Dev Dashboard what the page tells the learner
 ...               to look at: the active `CargoHold` count going 0, 1, 2 while the holds load and back
-...               to 0 after the 15 s idle timeout, both IDs and `crates` = 8 with its stored key after
-...               deactivation, and the count going back to 1 when the page's read activates `hold-a`.
+...               to 0 after the 15 s idle timeout, both IDs and `crates` = 8 after deactivation, the
+...               State page record under its full key, and the count going back to 1 when the page's
+...               read activates `hold-a`.
 Resource          ../../../tools/track-tester/resources/actors.resource
 Suite Teardown    Terminate All Processes    kill=True
 
@@ -16,11 +17,12 @@ ${LOG}           ${TEMPDIR}/dapr-actors-ch1.log
 ${HOLD_A_5}      {"holdId":"hold-a","crates":5}
 ${HOLD_A_8}      {"holdId":"hold-a","crates":8}
 ${HOLD_B_2}      {"holdId":"hold-b","crates":2}
-# The stored key the actor page shows for hold-a's crates (page section 5).
-&{CRATES_KEY}    dotnet=operations||actors-next:CargoHold:hold-a:crates
-...              python=operations||CargoHold||hold-a||crates
-...              java=operations||CargoHold||hold-a||crates
-...              typescript=operations||CargoHold||hold-a||crates
+# The key of hold-a's crates on the State page (page section 5), without the app prefix
+# `operations||` that State Value adds.
+&{CRATES_KEY}    dotnet=actors-next:CargoHold:hold-a:crates
+...              python=CargoHold||hold-a||crates
+...              java=CargoHold||hold-a||crates
+...              typescript=CargoHold||hold-a||crates
 
 *** Test Cases ***
 Ports Are Free Before The App Starts
@@ -82,14 +84,14 @@ Walk Through Cargo Holds
     Wait Until Actor Type Count    CargoHold    2    timeout=15s
     Wait Until Actor Type Count    CargoHold    0    timeout=45s
 
-    # 5. The hold details after deactivation: both IDs still listed, crates = 8 under the
-    # stored key.
+    # 5. The hold details after deactivation: both IDs still listed, crates = 8, and the
+    # State page lists the record under the stored key (State Value fails when it doesn't).
     ${ids}=    Actor Ids    CargoHold
     Should Be Equal    ${ids}    ${{ ['hold-a', 'hold-b'] }}
     ${crates}=    Actor State Value    CargoHold    hold-a    crates
     Should Be Equal As Integers    ${crates}    8
-    ${key}=    Actor State Key    CargoHold    hold-a    crates
-    Should Be Equal    ${key}    ${CRATES_KEY}[${lang}]
+    ${stored}=    State Value    ${CRATES_KEY}[${lang}]
+    Should Be Equal As Integers    ${stored}    8
 
     # 6. Activate a hold again: the page's read activates hold-a, the count goes back to 1.
     Assert Pretty JSON Output    curl -s http://localhost:5401/holds/hold-a | jq    ${HOLD_A_8}
