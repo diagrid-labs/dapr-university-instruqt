@@ -68,9 +68,9 @@ dapr run -f .
 ```
 
 > [!IMPORTANT]
-> Wait until the `durable-agent-subscriber` application is running before continuing. This application keeps running until you stop it.
+> Wait until the agent has subscribed to its topic before continuing. This application keeps running until you stop it.
 >
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `durable-agent-subscriber` is ready when the **Health** column shows a green dot. You can also look for the line `Started Dapr with app id "durable-agent-subscriber"` in the **Dapr CLI** window.
+> Open the **Dev Dashboard** tab, go to the **Subscriptions** page and look for a row with App `durable-agent-subscriber` and Topic `weather.requests`. The row appears a few seconds after you start the app, once the app has called `runner.subscribe`. The `Started Dapr with app id "durable-agent-subscriber"` line in the **Dapr CLI** window and a green dot on the **Applications** page only mean that the Dapr sidecar is up, not that the agent is listening yet.
 
 ## 4. Publish a message
 

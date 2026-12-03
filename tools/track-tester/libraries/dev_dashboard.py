@@ -266,3 +266,25 @@ def wait_until_dashboard_app_is_healthy(app_id, timeout="120s", base_url=None):
         if time.monotonic() >= deadline:
             raise AssertionError(f"{app_id} is not healthy on the Dashboard within {timeout}: {last}")
         time.sleep(1)
+
+
+def wait_until_dashboard_app_subscribes(app_id, topic, timeout="120s", base_url=None):
+    """Poll the Subscriptions page data until the app is listed as subscribed to the topic.
+
+    The Applications page's health dot is green as soon as the sidecar is up (before the app has
+    subscribed, and it never looks at the app when there is no app port), so it does not show that
+    a published message will be delivered. The subscription appears only once the app has called
+    runner.subscribe.
+    """
+    deadline = time.monotonic() + timestr_to_secs(timeout)
+    seen = []
+    while True:
+        rows = _get(base_url, "/api/subscriptions") or []
+        seen = sorted(f"{r.get('appId')}:{r.get('topic')}" for r in rows)
+        if any(r.get("appId") == app_id and r.get("topic") == topic for r in rows):
+            return
+        if time.monotonic() >= deadline:
+            raise AssertionError(
+                f"{app_id} has no subscription to {topic} on the Dashboard within {timeout}; "
+                f"subscriptions listed: {seen or 'none'}")
+        time.sleep(1)

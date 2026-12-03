@@ -3,7 +3,8 @@ Name              Ch3 Durable Agent Pubsub
 Documentation     Drift test for dapr-agents page 3: demo 3 runs `durable-agent-subscriber`, the same
 ...               DurableAgent as page 2 but subscribed to the topic `weather.requests` (no HTTP
 ...               endpoint, no app port). The suite runs the page's clean start, starts the demo as the
-...               learner does (`dapr run -f .` in the demo folder), publishes a message with the page's
+...               learner does (`dapr run -f .` in the demo folder), waits until the Dashboard's
+...               Subscriptions page lists `weather.requests` for the app, publishes a message with the page's
 ...               `dapr publish` command and checks that the log shows the `slow_weather_func` call and
 ...               a final `WeatherAgent(assistant)` message after the tool result, and that the Dev
 ...               Dashboard lists a new COMPLETED instance for `durable-agent-subscriber`.
@@ -16,6 +17,7 @@ Suite Teardown    Terminate All Processes    kill=True
 *** Variables ***
 ${APP_LOG}          ${TEMPDIR}/dapr-agents-ch3.log
 ${DEMO_APP}         durable-agent-subscriber
+${TOPIC}            weather.requests
 @{DEMO_APPS}        durable-agent-subscriber
 ${WORKFLOW_NAME}    WeatherAgent.workflow
 # The page's publish command, exactly as shown (the doc-sync check reads it from this file).
@@ -33,6 +35,8 @@ Durable Agent Runs A Task From A Published Message
     [Teardown]    Stop Agent Demo
     Run The Agents Clean Start
     Start Agent Demo    ${DEMO3}    app_ids=${DEMO_APPS}    log=${APP_LOG}
+    # Ready signal: the Dashboard's Subscriptions page lists the topic (the app has subscribed).
+    Wait Until The Agent Subscribes    ${DEMO_APP}    ${TOPIC}
     ${before}=    Known Instance IDs
     ${out}=    Capture Command Output    ${PUBLISH}
     Should Contain    ${out}    Event published successfully

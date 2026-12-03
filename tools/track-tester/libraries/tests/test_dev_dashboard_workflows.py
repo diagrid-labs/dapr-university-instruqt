@@ -55,7 +55,17 @@ APPS = [
 ]
 
 
+SUBSCRIPTIONS = [
+    {"appId": "durable-agent-subscriber", "pubsubName": "agent-pubsub", "topic": "agents.broadcast",
+     "type": "STREAMING", "reachable": True},
+    {"appId": "durable-agent-subscriber", "pubsubName": "agent-pubsub", "topic": "weather.requests",
+     "type": "STREAMING", "reachable": True},
+]
+
+
 def route(path, query):
+    if path == "/api/subscriptions":
+        return 200, SUBSCRIPTIONS
     if path == "/api/workflows":
         return 200, {"items": LISTS.get(query["appId"][0], [])}
     if path == "/api/workflows/appids":
@@ -140,3 +150,12 @@ def test_wait_until_app_is_healthy_times_out_naming_the_state(url):
         dd.wait_until_dashboard_app_is_healthy("workflow-llms", "0.5s", base_url=url)
     with pytest.raises(AssertionError, match=r"ghost.*not listed"):
         dd.wait_until_dashboard_app_is_healthy("ghost", "0.5s", base_url=url)
+
+
+def test_wait_until_app_subscribes(url):
+    dd.wait_until_dashboard_app_subscribes("durable-agent-subscriber", "weather.requests", "2s", base_url=url)
+
+
+def test_wait_until_app_subscribes_times_out_naming_the_subscriptions(url):
+    with pytest.raises(AssertionError, match=r"no subscription to other\.topic.*durable-agent-subscriber:weather\.requests"):
+        dd.wait_until_dashboard_app_subscribes("durable-agent-subscriber", "other.topic", "0.5s", base_url=url)

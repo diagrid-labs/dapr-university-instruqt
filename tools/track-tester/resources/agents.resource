@@ -54,6 +54,13 @@ Start Agent Demo
     END
     RETURN    ${log}
 
+Wait Until The Agent Subscribes
+    # Pub/sub demos (page 3): `Started Dapr with app id` and the Dashboard's health dot come before
+    # the app has called runner.subscribe, so wait for the Dashboard's Subscriptions page to list
+    # the topic before publishing.
+    [Arguments]    ${app_id}    ${topic}    ${timeout}=120s
+    Wait Until Dashboard App Subscribes    ${app_id}    ${topic}    ${timeout}
+
 Stop Agent Demo
     # The page's Ctrl+C in the Dapr CLI window, then wait until every port is released.
     Stop Process With SIGINT If Running    ${AGENT_ALIAS}    30s
