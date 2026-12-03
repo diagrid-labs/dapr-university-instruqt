@@ -23,7 +23,7 @@
 // two shapes in a row with room for the CureComplete label between them.
 import { arrow, box, label } from '../_engine/shapes.mjs';
 import { FLOW, flowLane } from '../_engine/flow.mjs';
-import { checkAspect, G, LBL_DX, LBL_DY, M, pillW, REACH, TEXT, TOP, W } from '../workflows-actors-parts.mjs';
+import { checkAspect, G, goldBox, LBL_DX, LBL_DY, M, pillW, REACH, TEXT, TOP, W } from '../workflows-actors-parts.mjs';
 
 const LANE_W = W - 2 * M;
 const GAP_LANE = 30; // between the two lanes, from the first's border to the second's
@@ -96,8 +96,8 @@ export default {
 
       right(TIMER_X + STEP_W / 2, EVENT_X - WAIT_W / 2, B1),
       right(EVENT_X + WAIT_W / 2, RESTORE_X - STEP_W / 2, B1),
-      box({ x: TIMER_X, y: B1, w: STEP_W, h: STAGE_H, label: 'timer\n10 s', ...FLOW.wait, size: TEXT }),
-      box({ x: EVENT_X, y: B1, w: WAIT_W, h: STAGE_H, label: 'InspectionPassed\nor 300 s timeout', ...FLOW.wait, size: TEXT }),
+      goldBox({ x: TIMER_X, y: B1, w: STEP_W, h: STAGE_H, label: 'timer\n10 s' }),
+      goldBox({ x: EVENT_X, y: B1, w: WAIT_W, h: STAGE_H, label: 'InspectionPassed\nor 300 s timeout' }),
       box({ x: RESTORE_X, y: B1, w: STEP_W, h: STAGE_H, label: 'restore\nactivity', ...FLOW.step, size: TEXT }),
     ];
   },

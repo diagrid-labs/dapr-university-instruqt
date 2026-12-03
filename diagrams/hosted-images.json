@@ -332,7 +332,7 @@
   {
     "repoPath": "dapr-workflows-actors/1-thing-and-process/images/thing-and-process.png",
     "version": 1,
-    "sha256": "cd5edd4406bd545683872cb2802ef0934b33080dd09a4e29bbdbbc31de20554a"
+    "sha256": "6d5cb85de47a49c84d9cbfae2e6f3ee7ab9ea603c74b29ee916fa84e495cfb52"
   },
   {
     "repoPath": "dapr-workflows-actors/2-crash-halfway/images/crash.png",
@@ -347,7 +347,7 @@
   {
     "repoPath": "dapr-workflows-actors/4-waiting/images/waiting.png",
     "version": 1,
-    "sha256": "9dc09408245ae6d88810fcd3ec39027feff2836b555aebeeeb78897610fb6a00"
+    "sha256": "11c8adf072a822ac912e83b10818b553b8dc9b84bee127f62ef86a94d93e71fc"
   },
   {
     "repoPath": "dapr-workflows-actors/5-better-together/images/loop.png",

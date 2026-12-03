@@ -32,13 +32,14 @@ const STEP_H = 36;
 const GAP = 30; // between two rows, edge to edge
 const RES_W = 170;
 const RES_H = 46;
+const LINE = 17; // between the two lines of a blue description
 const DESC_DY = RES_H / 2 + 14; // the blue word under a result
 
 const R1 = TOP + FLOW.PAD + STEP_H / 2;
 const R2 = R1 + STEP_H + GAP;
 const R3 = R2 + STEP_H + GAP;
 const R4 = R3 + STEP_H / 2 + GAP + RES_H / 2;
-const LANE_H = R4 + DESC_DY + 8 + 12 - TOP;
+const LANE_H = R4 + DESC_DY + LINE + 8 + 12 - TOP;
 const H = Math.ceil(TOP + LANE_H + M);
 
 const THING_W = pillW(83);
@@ -83,7 +84,7 @@ export default {
       step(R2, 'CheckSignalActivity'),
       step(R3, 'CheckCalibrationActivity'),
       goldBox({ x: r, y: R4, w: RES_W, h: RES_H, label: 'COMPLETED\n12 history events' }),
-      label({ x: r, y: R4 + DESC_DY, text: 'history', size: TEXT, color: C.blue }),
+      label({ x: r, y: R4 + DESC_DY + LINE / 2, text: 'DiagnoseSensorWorkflow\nhistory', size: TEXT, color: C.blue }),
     ];
   },
 };
