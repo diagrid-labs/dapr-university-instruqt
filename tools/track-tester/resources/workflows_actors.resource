@@ -105,7 +105,11 @@ Start The Demo
     ...    curl -s http://localhost:${ENG_DAPR_HTTP_PORT}/v1.0/metadata | jq -e '.actorRuntime.activeActors[]? | select(.type == "dapr.internal.default.${ENG_APP}.workflow")'
 
 Stop The Demo
-    # The page's Ctrl+C in the Dapr CLI window, then wait until every port is released.
+    # The page's Ctrl+C in the Dapr CLI window, then wait until every port is released. Also stops
+    # the stub actor host of `Seed A Stray Reminder` if that keyword failed before its own stop,
+    # the same way as the app (SIGINT to the group, then the kill-tree fallback), so daprd and the
+    # stub don't stay behind holding 5601 and 3560.
+    Stop Process With SIGINT If Running    stub-host
     Stop Process With SIGINT If Running    app
     Wait For The Ports To Be Free
 
