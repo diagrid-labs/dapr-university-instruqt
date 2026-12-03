@@ -425,10 +425,10 @@ jobs:
             const setupLines = lines.filter(l => l.includes('setup-failed'));
             const setupOnly = lines.length > 0 && setupLines.length === lines.length;
             const title = setupOnly
-              ? 'Dapr Actors track setup failed'
-              : 'Dapr Actors track drift detected';
+              ? 'Dapr Workflows and Actors track setup failed'
+              : 'Dapr Workflows and Actors track drift detected';
             const intro = setupOnly
-              ? `The dapr-workflows-actors leg(s) **failed before any challenge ran**, so nothing was tested. The assignments may be fine: this is the environment, or Dapr itself has moved. If the reason names a runtime newer than the pin, that is the intended signal that Dapr moved past the pinned version: re-verify the assignments' expected output (and \`tools/track-tester/variables/dapr_actors.py\`) on the new runtime, then update \`dapr_runtime_version\` (and \`prewarm_dapr_runtime_version\` in \`modules/dapr-sandbox/versions.hcl\`) in \`dapr-workflows-actors/versions.hcl\` (\`tools/track-tester/ci/setup-dapr-workflows-actors.sh\` reads the pin from there).`
+              ? `The dapr-workflows-actors leg(s) **failed before any challenge ran**, so nothing was tested. The assignments may be fine: this is the environment, or Dapr itself has moved. If the reason names a runtime newer than the pin, that is the intended signal that Dapr moved past the pinned version: re-verify the assignments' expected output (and \`tools/track-tester/variables/dapr_workflows_actors.py\`) on the new runtime, then update \`dapr_runtime_version\` (and \`prewarm_dapr_runtime_version\` in \`modules/dapr-sandbox/versions.hcl\`) in \`dapr-workflows-actors/versions.hcl\` (\`tools/track-tester/ci/setup-dapr-workflows-actors.sh\` reads the pin from there).`
               : `The dapr-workflows-actors drift test **failed**.${setupLines.length ? ' (At least one leg also failed during setup; see the entries marked \`setup-failed\`.)' : ''}`;
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const body = [
@@ -477,7 +477,7 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
-            const titles = ['Dapr Actors track drift detected', 'Dapr Actors track setup failed'];
+            const titles = ['Dapr Workflows and Actors track drift detected', 'Dapr Workflows and Actors track setup failed'];
             const open = await github.paginate(github.rest.issues.listForRepo, {
               owner: context.repo.owner, repo: context.repo.repo,
               state: 'open', labels: 'drift-report',
