@@ -16,7 +16,7 @@ resource "lab" "main" {
 
     Complete the track to collect the Dapr University Dapr Agents badge.
 
-    <img src="https://www.diagrid.io/university-images/dapr-agents/6-workflow-agents/Diagrid-Dapr-Uni-Agents_x500-v1.png" alt="Dapr University Dapr Agents badge" width="192" height="192">
+    <img src="https://www.diagrid.io/university-images/dapr-agents/5-workflow-agents/Diagrid-Dapr-Uni-Agents_x500-v1.png" alt="Dapr University Dapr Agents badge" width="192" height="192">
 
     Enjoy some cellular automata art while the sandbox is being prepared.
 
