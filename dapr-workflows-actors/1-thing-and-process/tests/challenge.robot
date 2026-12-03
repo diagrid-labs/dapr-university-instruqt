@@ -6,7 +6,7 @@ Documentation     Drift test for dapr-workflows-actors page 1: demo 1 runs `sens
 ...               runs the page's clean start, starts both apps and follows the page: three readings on
 ...               `node-a1`, the self-test `diag-001` from RUNNING to COMPLETED with its output, the sensor
 ...               answering with its state after Dapr deactivated it, the engineering sidecar's internal
-...               actor types and the Redis keys of both apps, then the page's purge.
+...               actor types and the Redis key counts of both apps, then the page's purge.
 ...
 ...               On the Dev Dashboard it checks what the page tells the learner to look at (spec section
 ...               B2, row 1): both apps Healthy on Applications; `HullSensor` on Actors with `node-a1`
@@ -35,7 +35,6 @@ ${READING_1}        {"sensorId":"node-a1","lastReading":41.5,"readings":1}
 ...                 java={"sensorId":"node-a1","lastReading":42.0,"readings":3}
 ...                 typescript={"sensorId":"node-a1","lastReading":42,"readings":3}
 ${DIAG_STARTED}     {"runId":"diag-001"}
-${DIAG_RUNNING}     {"runId":"diag-001","status":"RUNNING","output":null}
 ${DIAG_DONE}        {"runId":"diag-001","status":"COMPLETED","output":{"sensorId":"node-a1","power":"OK","signalDb":-42,"calibrationDrift":0.4,"verdict":"PASS"}}
 # The apps' log lines (README, Demo 1).
 ${ACTIVATED}        sensor-grid HullSensor node-a1 activated
@@ -52,13 +51,6 @@ ${DEACTIVATED}      sensor-grid HullSensor node-a1 deactivated
 ...                 python=sensor-grid||HullSensor||node-a1||readings
 ...                 java=sensor-grid||HullSensor||node-a1||readings
 ...                 typescript=sensor-grid||HullSensor||node-a1||readings
-# The key prefix of node-a1's state in the page's redis-cli scan of the sensor-grid keys (page
-# section 7): the classic format, or .NET's Actors.Next one.
-&{SENSOR_KEY_PREFIX}    dotnet=sensor-grid||actors-next:HullSensor:node-a1:
-...                 python=sensor-grid||HullSensor||node-a1||
-...                 java=sensor-grid||HullSensor||node-a1||
-...                 typescript=sensor-grid||HullSensor||node-a1||
-${WF_KEY}           engineering||dapr.internal.default.engineering.workflow||diag-001||
 ${WF_TYPE}          dapr.internal.default.engineering.workflow
 ${ACTIVITY_TYPE}    dapr.internal.default.engineering.activity
 
@@ -108,16 +100,19 @@ Walk Through Thing And Process
     # (Run The Clean Start fails while any sensor-grid key is left).
     Seed A Stray Key    sensor-grid||HullSensor||node-a1||lastReading    99
     Seed A Stray Key    ${STRAY_READINGS}[${lang}]    5
+    Seed A Stray Reminder
+    Scheduler Should Have A HullRepair Reminder
     Run The Clean Start
+    Scheduler Should Have No HullRepair Reminders
 
-    # 3. Run the demo, and wait until both apps are Healthy on the Applications page.
+    # 2. Run the demo, and wait until both apps are Healthy on the Applications page.
     Start The Demo    ${demo_dir}    ${LOG}    ${timeout}
     Wait Until Keyword Succeeds    30s    1s    Both Apps Should Be Healthy On The Dashboard
     # Not a page step: a diag-001 that an earlier, failed run left in the store would make the
     # start below fail. A clean store has none, and then the purge fails quietly.
     Purge Track Workflows    diag-001
 
-    # 4. The thing: three readings on node-a1, 0 active HullSensor actors before the first call.
+    # 3. The thing: three readings on node-a1, 0 active HullSensor actors before the first call.
     Wait Until Actor Type Count    HullSensor    0    timeout=15s    app_id=${SENSOR_APP}
     Assert Pretty JSON Output
     ...    curl -s -X POST http://localhost:5601/sensors/node-a1/readings -H 'Content-Type: application/json' -d '{"hullTempC": 41.5}' | jq
@@ -128,13 +123,14 @@ Walk Through Thing And Process
     Assert Pretty JSON Output
     ...    curl -s -X POST http://localhost:5601/sensors/node-a1/readings -H 'Content-Type: application/json' -d '{"hullTempC": 42.0}' | jq
     ...    ${READING_3}[${lang}]
+    # Right after the third call, before the 15 s idle timeout can pass on a slow runner.
+    Wait Until Actor Type Count    HullSensor    1    timeout=15s    app_id=${SENSOR_APP}
     Wait Until Log Contains    ${LOG}    ${ACTIVATED}    10s
     FOR    ${line}    IN    @{SENSOR_LINES}
         Wait Until Log Contains    ${LOG}    ${line}    10s
     END
-    # 4. On the Actors page: HullSensor with 1 active, node-a1 on the type page, its state on the
-    # actor page (Java shows 42.0, the others 42: equal as numbers).
-    Wait Until Actor Type Count    HullSensor    1    timeout=15s    app_id=${SENSOR_APP}
+    # 3. On the Actors page: node-a1 on the type page, its state on the actor page (Java shows
+    # 42.0, the others 42: equal as numbers).
     ${ids}=    Actor Ids    HullSensor    app_id=${SENSOR_APP}
     Should Be Equal    ${ids}    ${{ ['node-a1'] }}
     ${last}=    Actor State Value    HullSensor    node-a1    lastReading    app_id=${SENSOR_APP}
@@ -142,12 +138,14 @@ Walk Through Thing And Process
     ${count}=    Actor State Value    HullSensor    node-a1    readings    app_id=${SENSOR_APP}
     Should Be Equal As Integers    ${count}    3
 
-    # 5. The process: start diag-001 and read it right away (RUNNING: three checks of about a
-    # second each), then wait until it is COMPLETED and read it again.
+    # 4. The process: start diag-001 and read it right away (RUNNING, or already COMPLETED on a
+    # fast run: the page says so), then wait until it is COMPLETED and read it again.
     Assert Pretty JSON Output
     ...    curl -s -X POST http://localhost:5301/diagnostics -H 'Content-Type: application/json' -d '{"runId": "diag-001", "sensorId": "node-a1"}' | jq
     ...    ${DIAG_STARTED}
-    Assert Pretty JSON Output    curl -s http://localhost:5301/diagnostics/diag-001 | jq    ${DIAG_RUNNING}
+    ${first}=    Run And Expect RC Zero    curl -s http://localhost:5301/diagnostics/diag-001 | jq
+    ${first_status}=    Evaluate    json.loads($first.stdout)['status']    modules=json
+    Should Be True    $first_status in ('RUNNING', 'COMPLETED')
     Wait Until Workflow Status    ${ENG_APP}    diag-001    COMPLETED    timeout=30s
     Assert Pretty JSON Output    curl -s http://localhost:5301/diagnostics/diag-001 | jq    ${DIAG_DONE}
     FOR    ${line}    IN    @{DIAG_LINES}
@@ -155,7 +153,7 @@ Walk Through Thing And Process
     END
     # The verdict line is replay-safe: once, although Dapr replayed the workflow after each check.
     Count In File Should Be    ${LOG}    engineering diag-001 verdict PASS    1
-    # 5. On the Workflows page: diag-001 Completed; its page has 12 events in Event history, the
+    # 4. On the Workflows page: diag-001 Completed; its page has 12 events in Event history, the
     # three activities in order, and Replays 3.
     ${instances}=    Workflow Instances    ${ENG_APP}
     ${diag}=    Evaluate    [i for i in $instances if i['instanceId'] == 'diag-001']
@@ -170,7 +168,7 @@ Walk Through Thing And Process
     ${replays}=    Dashboard Workflow Field    diag-001    .replayCount
     Should Be Equal    ${replays}    3
 
-    # 6. Still there, and over: about 15 s after its last call Dapr deactivates node-a1 (Active
+    # 5. Still there, and over: about 15 s after its last call Dapr deactivates node-a1 (Active
     # goes to 0, the log says so). Nothing calls node-a1 until then.
     Wait Until Actor Type Count    HullSensor    0    timeout=45s    app_id=${SENSOR_APP}
     Wait Until Log Contains    ${LOG}    ${DEACTIVATED}    15s
@@ -185,7 +183,7 @@ Walk Through Thing And Process
     Wait Until Keyword Succeeds    10s    1s    Count In File Should Be    ${LOG}    ${ACTIVATED}    2
     Assert Pretty JSON Output    curl -s http://localhost:5301/diagnostics/diag-001 | jq    ${DIAG_DONE}
 
-    # 7. Workflows run on actors: engineering's sidecar lists internal actor types. The list
+    # 6. Workflows run on actors: engineering's sidecar lists internal actor types. The list
     # includes the workflow and activity types; it may list others (retentioner), in any order.
     ${meta}=    Run And Expect RC Zero    curl -s http://localhost:3530/v1.0/metadata | jq .actorRuntime
     ${runtime}=    Evaluate    json.loads($meta.stdout)    modules=json
@@ -196,24 +194,21 @@ Walk Through Thing And Process
     List Should Contain Value    ${listed}    ${WF_TYPE}
     List Should Contain Value    ${listed}    ${ACTIVITY_TYPE}
     List Should Not Contain Value    ${listed}    HullSensor
-    # 7. On the Actors page with Show internal: engineering's rows include both types, tagged
+    # 6. On the Actors page with Show internal: engineering's rows include both types, tagged
     # internal (the page hides them without the checkbox); HullSensor is not internal.
     ${eng_rows}=    Dashboard Actor Rows    ${ENG_APP}
     Should Be Equal    ${eng_rows}[${WF_TYPE}]    ${True}
     Should Be Equal    ${eng_rows}[${ACTIVITY_TYPE}]    ${True}
     ${sensor_rows}=    Dashboard Actor Rows    ${SENSOR_APP}
     Should Be Equal    ${sensor_rows}    ${{ {'HullSensor': False} }}
-    # 7. The keys: the sensor's current state, one key per value, against the workflow's
-    # metadata, customStatus and one key per history event (12).
-    ${sensor_keys}=    Capture Command Output    docker exec dapr_redis redis-cli --scan --pattern 'sensor-grid||*' | sort
-    ${prefix}=    Set Variable    ${SENSOR_KEY_PREFIX}[${lang}]
-    Should Be Equal    ${sensor_keys}    ${prefix}lastReading\n${prefix}readings
-    ${wf_keys}=    Capture Command Output    docker exec dapr_redis redis-cli --scan --pattern 'engineering||*||diag-001||*' | sort
-    ${expected}=    Evaluate
-    ...    "\\n".join(sorted([$WF_KEY + 'customStatus', $WF_KEY + 'metadata'] + [$WF_KEY + 'history-%06d' % i for i in range(12)]))
-    Should Be Equal    ${wf_keys}    ${expected}
+    # 6. The key counts: the sensor's two values, one key per value, against the workflow's one key
+    # per history event (12) plus metadata and customStatus. The same in every language.
+    ${sensor_keys}=    Capture Command Output    docker exec dapr_redis redis-cli --scan --pattern 'sensor-grid||*' | wc -l
+    Should Be Equal    ${sensor_keys}    2
+    ${wf_keys}=    Capture Command Output    docker exec dapr_redis redis-cli --scan --pattern 'engineering||*||diag-001||*' | wc -l
+    Should Be Equal    ${wf_keys}    14
 
-    # 8. Clean up, while the apps still run: purge diag-001, after which the app answers 404.
+    # 7. Clean up, while the apps still run: purge diag-001, after which the app answers 404.
     Run And Expect RC Zero    dapr workflow purge diag-001 -a engineering
     ${gone}=    Capture Command Output    curl -s -o /dev/null -w '\%{http_code}' http://localhost:5301/diagnostics/diag-001
     Should Be Equal    ${gone}    404
@@ -221,7 +216,9 @@ Walk Through Thing And Process
 # doc-sync coverage (the commands are run above through keywords that build them from the
 # language and the folder, or from dapr_workflows_actors.py):
 #   docker exec dapr_redis sh -c "redis-cli --scan --pattern 'sensor-grid||*' | xargs -r redis-cli DEL"
-#   dapr scheduler delete-all actor/HullRepair
+#   dapr scheduler delete-all actor/HullRepair   (both lines are ONE Run block: Run The Clean Start)
+#   docker exec dapr_redis redis-cli --scan --pattern 'sensor-grid||*' | wc -l
+#   docker exec dapr_redis redis-cli --scan --pattern 'engineering||*||diag-001||*' | wc -l
 #   cd /root/university-labs/workflows-actors
 #   cd dotnet/Demo1-ThingAndProcess
 #   cd python/demo1-thing-and-process

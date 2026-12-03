@@ -40,11 +40,31 @@ Wait For The Ports To Be Free
     END
 
 Run The Clean Start
-    # The page's clean start, the two commands as the page shows them, with the demos stopped.
-    Run And Expect RC Zero    ${CLEAN_START_REDIS}
-    Run And Expect RC Zero    ${CLEAN_START_SCHEDULER}
+    # The page's clean start: ONE Run block with the two commands, here as one shell script with
+    # the commands in the page's order, with the demos stopped.
+    Run And Expect RC Zero    ${CLEAN_START_REDIS}\n${CLEAN_START_SCHEDULER}
     ${left}=    Capture Command Output    docker exec dapr_redis redis-cli --scan --pattern 'sensor-grid||*'
     Should Be Empty    ${left}    msg=The clean start left keys of app sensor-grid: ${left}
+
+Seed A Stray Reminder
+    # A HullRepair reminder left by a later lab, which the clean start must remove. Needs no demo:
+    # a stub actor host (libraries/actor_host_stub.py) behind a sensor-grid sidecar lets the
+    # sidecar accept the reminder call. Call it with the demo ports free, and wait for them again.
+    [Arguments]    ${actor_id}=stray-1    ${name}=stray
+    Start Process    exec dapr run --app-id ${SENSOR_APP} --app-port 5601 --dapr-http-port ${SENSOR_DAPR_HTTP_PORT} --dapr-grpc-port ${SENSOR_DAPR_GRPC_PORT} -- python3 ${CURDIR}/../libraries/actor_host_stub.py 5601 HullRepair
+    ...    shell=True    alias=stub-host    stdout=${TEMPDIR}/dapr-workflows-actors-stub.log    stderr=STDOUT
+    Wait Until Keyword Succeeds    30s    1s    Run And Expect RC Zero    curl -sf http://localhost:${SENSOR_DAPR_HTTP_PORT}/v1.0/healthz
+    Run And Expect RC Zero    curl -sf -X POST http://localhost:${SENSOR_DAPR_HTTP_PORT}/v1.0/actors/HullRepair/${actor_id}/reminders/${name} -H 'Content-Type: application/json' -d '{"dueTime":"1h"}'
+    Stop Process With SIGINT    stub-host
+    Wait For The Ports To Be Free
+
+Scheduler Should Have No HullRepair Reminders
+    ${out}=    Capture Command Output    dapr scheduler list -o json
+    Should Not Contain    ${out}    actor/HullRepair
+
+Scheduler Should Have A HullRepair Reminder
+    ${out}=    Capture Command Output    dapr scheduler list -o json
+    Should Contain    ${out}    actor/HullRepair
 
 Seed A Stray Key
     # Leftover actor state from another page or language, which the clean start must remove.
@@ -123,6 +143,9 @@ Dashboard Workflow Field
     RETURN    ${value}
 
 Terminate Running Track Workflows
+    # Careful: this terminates ANY running workflow of app engineering whose ID starts with one
+    # of TRACK_WF_PREFIXES, on this machine, whoever started it. It is meant for a Dapr instance
+    # of this track's tester only, never one with real work in it.
     # Terminate this track's workflows that are still running (IDs starting with one of
     # TRACK_WF_PREFIXES), so a test that failed half-way leaves none behind for the next suite.
     # Other workflows of app engineering (another track's, another terminal's) are left alone.

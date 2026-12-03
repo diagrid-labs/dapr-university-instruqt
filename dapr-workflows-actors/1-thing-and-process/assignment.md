@@ -2,27 +2,22 @@
 
 *Ship's log, ISV Meridian.* Hours into the Tessaly Drift, the hull sensors in section A disagree with each other, and Captain Ilsa Varn won't take the ship any deeper until engineering can trust them. Lieutenant Commander Dayo Okafor, the chief engineer, hands the problem to you: "Bring the grid back up, check `node-a1` and run the standard self-test."
 
-In this lab, you'll run a hull sensor as a Dapr actor and its self-test as a Dapr workflow, side by side, and see what each one keeps after it's done. This hands-on lab takes about 6 minutes to complete.
+In this lab, you'll run a hull sensor as a Dapr actor and its self-test as a Dapr workflow, side by side, and see what each one keeps after it's done. This hands-on lab takes about 7 minutes to complete.
 
 ## Before you start
 
 The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
-Every demo in this track, in every language, uses the same two app IDs, `sensor-grid` and `engineering`, and Dapr stores actor state and reminders per app ID. So each lab starts with the same clean start, run with no app running, because a running actor writes its state back.
+Every demo in this track uses the app IDs `sensor-grid` and `engineering`, and Dapr stores state per app ID, so each lab starts by clearing the previous run's data, with no app running.
 
-Use the **Dapr CLI** window to delete the `sensor-grid` keys from the Redis container that `dapr init` started:
+Use the **Dapr CLI** window to delete the `sensor-grid` keys from the Redis container that `dapr init` started, and the `HullRepair` reminders, which a later lab creates, from the Dapr Scheduler:
 
 ```bash,run
 docker exec dapr_redis sh -c "redis-cli --scan --pattern 'sensor-grid||*' | xargs -r redis-cli DEL"
-```
-
-Then delete the `HullRepair` reminders, which a later lab creates, from the Dapr Scheduler:
-
-```bash,run
 dapr scheduler delete-all actor/HullRepair
 ```
 
-Both commands only touch this track's data. Workflows get cleaned up at the end of each lab, while the apps still run.
+Workflows get cleaned up at the end of each lab, while the apps still run.
 
 ## 1. A thing and a process
 
@@ -31,54 +26,50 @@ Actors and workflows have a lot in common. Both keep state, both survive a resta
 - A hull sensor is a thing. It exists, it keeps reporting, and it holds its *current* state: the last reading. A Dapr *actor* fits: one actor per sensor ID, activated when it's called and deactivated when it's idle, with its state kept in the state store.
 - A self-test is a process. It starts, runs its steps in order and ends. A Dapr *workflow* fits: Dapr saves each step as it completes, so the workflow keeps the *history* of what happened, and the run ends with an output.
 
-This track doesn't teach either one from scratch. The **Dapr Actors** and **Dapr Workflow 101** tracks do that.
-
-## 2. The two apps
-
-Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo1-ThingAndProcess`, `python/demo1-thing-and-process`, `java/demo1-thing-and-process` or `typescript/demo1-thing-and-process`. It holds two apps, and one `dapr.yaml` starts both:
+Now open the demo code. Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo1-ThingAndProcess`, `python/demo1-thing-and-process`, `java/demo1-thing-and-process` or `typescript/demo1-thing-and-process`. It holds two apps, and one `dapr.yaml` starts both:
 
 - `sensor-grid` hosts the `HullSensor` actor, with two pieces of state: `lastReading`, the latest hull temperature, and `readings`, how many it has had. Its endpoints `POST /sensors/{sensorId}/readings` and `GET /sensors/{sensorId}` listen on port 5601.
 - `engineering` hosts `DiagnoseSensorWorkflow`, the self-test: `CheckPowerActivity`, `CheckSignalActivity` and `CheckCalibrationActivity`, about a second each, one after the other. Its endpoints `POST /diagnostics` and `GET /diagnostics/{runId}` listen on port 5301.
 
-In this lab the two apps don't call each other.
+In this lab the two apps don't call each other. The **Dapr Actors** and **Dapr Workflow 101** tracks teach each building block in depth.
 
 <details>
    <summary><b>.NET</b></summary>
 
-Open `HullSensorActor.cs` in the `SensorGrid` folder. `RecordReading` reads `readings` with `State.GetOrCreateAsync`, adds one and sets both values. `OnActivateAsync` and `OnDeactivateAsync` log when Dapr activates and deactivates a sensor, and `Program.cs` sets `options.ActorIdleTimeout = TimeSpan.FromSeconds(15)`.
+Open `HullSensorActor.cs` in the `SensorGrid` folder. `RecordReading` reads and updates the state, and `Program.cs` sets `options.ActorIdleTimeout = TimeSpan.FromSeconds(15)`, the idle timeout.
 
-Open `DiagnoseSensorWorkflow.cs` in the `Engineering` folder. `RunAsync` awaits `context.CallActivityAsync` three times and returns the result, which is the workflow's output.
+Open `DiagnoseSensorWorkflow.cs` in the `Engineering` folder. `RunAsync` awaits `context.CallActivityAsync` three times.
 
 </details>
 
 <details>
    <summary><b>Python</b></summary>
 
-Open `actors.py` in the `sensor-grid` folder. `record_reading` reads `readings` from the state manager, adds one and sets both values. `_on_activate` and `_on_deactivate` log when Dapr activates and deactivates a sensor, and `app.py` sets `actor_idle_timeout=timedelta(seconds=15)`.
+Open `actors.py` in the `sensor-grid` folder. `record_reading` reads and updates the state, and `app.py` sets `actor_idle_timeout=timedelta(seconds=15)`, the idle timeout.
 
-Open `workflow.py` in the `engineering` folder. `diagnose_sensor_workflow` yields `ctx.call_activity` three times and returns the result, which is the workflow's output.
+Open `workflow.py` in the `engineering` folder. `diagnose_sensor_workflow` yields `ctx.call_activity` three times.
 
 </details>
 
 <details>
    <summary><b>Java</b></summary>
 
-Open `HullSensorActor.java` in the `sensor-grid/src/main/java/io/diagrid/university/workflowsactors/sensorgrid` folder. `recordReading` reads `readings` from the state manager, adds one and sets both values. `onActivate` and `onDeactivate` log when Dapr activates and deactivates a sensor, and `ActorRegistrations.java` sets `setActorIdleTimeout(Duration.ofSeconds(15))`.
+Open `HullSensorActor.java` in the `sensor-grid/src/main/java/io/diagrid/university/workflowsactors/sensorgrid` folder. `recordReading` reads and updates the state, and `ActorRegistrations.java` sets `setActorIdleTimeout(Duration.ofSeconds(15))`, the idle timeout.
 
-Open `DiagnoseSensorWorkflow.java` in the `engineering/src/main/java/io/diagrid/university/workflowsactors/engineering` folder. The stub calls `ctx.callActivity(...).await()` three times and completes with the result, which is the workflow's output.
+Open `DiagnoseSensorWorkflow.java` in the `engineering/src/main/java/io/diagrid/university/workflowsactors/engineering` folder. The workflow class calls `ctx.callActivity(...).await()` three times.
 
 </details>
 
 <details>
    <summary><b>TypeScript</b></summary>
 
-Open `actors.ts` in the `sensor-grid` folder. `recordReading` reads `readings` from the state manager, adds one and sets both values. `onActivate` and `onDeactivate` log when Dapr activates and deactivates a sensor, and `app.ts` sets `actorIdleTimeout: "15s"`.
+Open `actors.ts` in the `sensor-grid` folder. `recordReading` reads and updates the state, and `app.ts` sets `actorIdleTimeout: "15s"`, the idle timeout.
 
-Open `workflow.ts` in the `engineering` folder. `diagnoseSensorWorkflow` yields `ctx.callActivity` three times and returns the result, which is the workflow's output.
+Open `workflow.ts` in the `engineering` folder. `diagnoseSensorWorkflow` yields `ctx.callActivity` three times.
 
 </details>
 
-## 3. Run the demo
+## 2. Run the demo
 
 > [!IMPORTANT]
 > When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
@@ -180,7 +171,7 @@ If an app fails because `tsx` or a package is not found, the sandbox is still in
 >
 > Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
 
-## 4. Send node-a1 three readings
+## 3. Send node-a1 three readings
 
 Open the **Actors** page of the **Dev Dashboard**. It lists the actor type `HullSensor`, hosted by `sensor-grid`, with **0** in the **Active** column. The page refreshes by itself every few seconds.
 
@@ -210,7 +201,7 @@ The last answer:
 
 Python and Java write `42.0`. The first call activated `node-a1`, so the **Active** count of `HullSensor` is now **1**. Select `HullSensor`, then `node-a1`: the **State** section shows `lastReading` `42` (`42.0` in Java) and `readings` `3`. Each call overwrote the last reading. The actor keeps only its current value.
 
-## 5. Run the self-test
+## 4. Run the self-test
 
 Use the **curl** window to start the self-test on `node-a1` as the run `diag-001`:
 
@@ -224,21 +215,13 @@ curl -s -X POST http://localhost:5301/diagnostics -H 'Content-Type: application/
 }
 ```
 
-Read the run right away:
+Read the run:
 
 ```bash,run
 curl -s http://localhost:5301/diagnostics/diag-001 | jq
 ```
 
-```json,nocopy
-{
-  "runId": "diag-001",
-  "status": "RUNNING",
-  "output": null
-}
-```
-
-The three checks take about 3 seconds. Run the same command again until the status is `COMPLETED`:
+The three checks take about 3 seconds, so the first read may say `RUNNING`. Run the command again until the status is `COMPLETED`:
 
 ```json,nocopy
 {
@@ -254,9 +237,9 @@ The three checks take about 3 seconds. Run the same command again until the stat
 }
 ```
 
-Open the **Workflows** page of the **Dev Dashboard** and select `diag-001`. Its status is `COMPLETED`, and **Event history** lists 12 events: `ExecutionStarted`, a `TaskScheduled` and a `TaskCompleted` for each check in order, `ExecutionCompleted`, and an `OrchestratorStarted` each time the workflow code ran. That is the history Dapr saved step by step. **Replays** shows `3`: after each check, Dapr ran the workflow code again from the top and used the saved results to get to the next step.
+Open the **Workflows** page of the **Dev Dashboard** and select `diag-001`. Its status is `COMPLETED`, and **Event history** lists 12 events: one `TaskScheduled` and one `TaskCompleted` per check, plus the start, the end and the `OrchestratorStarted` events. That is the history Dapr saved step by step. **Replays** shows `3`: after each check, Dapr ran the workflow code again from the top and used the saved results to get to the next step.
 
-## 6. Still there, and over
+## 5. Still there, and over
 
 Go back to the **Actors** page and wait without calling `node-a1`. About 15 seconds after its last call (maybe already while you ran the self-test), the **Active** count of `HullSensor` drops to **0**: Dapr deactivated the sensor and dropped it from the app's memory. Its actor page still shows its state.
 
@@ -274,7 +257,7 @@ curl -s http://localhost:5601/sensors/node-a1 | jq
 }
 ```
 
-The **Active** count goes back to **1**. The sensor has no end: Dapr activated it again on the next call, with its state, and it's ready for the next reading.
+Python and Java write `42.0` again. The **Active** count goes back to **1**. The sensor has no end: Dapr activated it again on the next call, with its state, and it's ready for the next reading.
 
 Read the self-test again:
 
@@ -284,7 +267,7 @@ curl -s http://localhost:5301/diagnostics/diag-001 | jq
 
 It still answers `COMPLETED` with the same output, but nothing runs any more. The process ended, and what is left is the record of what happened.
 
-## 7. Workflows run on actors
+## 6. Workflows run on actors
 
 Use the **curl** window to ask the `engineering` sidecar which actor types it hosts:
 
@@ -311,39 +294,31 @@ curl -s http://localhost:3530/v1.0/metadata | jq .actorRuntime
 }
 ```
 
-`engineering` has no actor code, yet the list includes the actor types `dapr.internal.default.engineering.workflow` and `dapr.internal.default.engineering.activity`, in any order. Dapr runs each workflow instance as an internal actor with the run ID as its actor ID, and each activity call as an actor of the activity type. On the **Actors** page of the **Dev Dashboard**, tick **Show internal** to see these rows under `engineering`, tagged `internal`. That's why both apps load a state store component with `actorStateStore: "true"`.
+`retentioner` is the internal actor that applies a retention policy to old workflow history. `engineering` has no actor code, yet the list includes the actor types `dapr.internal.default.engineering.workflow` and `dapr.internal.default.engineering.activity`, in any order. Dapr runs each workflow instance as an internal actor with the run ID as its actor ID, and each activity call as an actor of the activity type. On the **Actors** page of the **Dev Dashboard**, tick **Show internal** to see these rows under `engineering`, tagged `internal`. That's why both apps load a state store component with `actorStateStore: "true"`.
 
-Now compare the keys both apps wrote in Redis. Use the **curl** window:
+Now count the keys both apps wrote in Redis. Use the **curl** window:
 
 ```bash,run
-docker exec dapr_redis redis-cli --scan --pattern 'sensor-grid||*' | sort
+docker exec dapr_redis redis-cli --scan --pattern 'sensor-grid||*' | wc -l
 ```
 
 ```text,nocopy
-sensor-grid||HullSensor||node-a1||lastReading
-sensor-grid||HullSensor||node-a1||readings
+2
 ```
 
-In .NET the keys are `sensor-grid||actors-next:HullSensor:node-a1:lastReading` and `...:readings`, because the .NET SDK, `Dapr.Actors.Next`, uses its own key format.
-
 ```bash,run
-docker exec dapr_redis redis-cli --scan --pattern 'engineering||*||diag-001||*' | sort
+docker exec dapr_redis redis-cli --scan --pattern 'engineering||*||diag-001||*' | wc -l
 ```
 
 ```text,nocopy
-engineering||dapr.internal.default.engineering.workflow||diag-001||customStatus
-engineering||dapr.internal.default.engineering.workflow||diag-001||history-000000
-engineering||dapr.internal.default.engineering.workflow||diag-001||history-000001
-...
-engineering||dapr.internal.default.engineering.workflow||diag-001||history-000011
-engineering||dapr.internal.default.engineering.workflow||diag-001||metadata
+14
 ```
 
-The sensor has one key per value, its current state. The workflow has one key per history event, under the internal workflow actor with the ID `diag-001`.
+The sensor has one key per value, its current state. The workflow has one key per history event, under the internal workflow actor with the ID `diag-001`: 12 events, plus `metadata` and `customStatus`.
 
 Neither tool lost here. The actor is right for the sensor, which exists and keeps a current value, and the workflow for the self-test, which runs its steps and ends.
 
-## 8. Clean up
+## 7. Clean up
 
 The workflow history stays in Redis after the apps stop. The `dapr workflow` commands talk to the running sidecar, so clean up before you stop the apps. Use the **curl** window to purge `diag-001`, which has finished:
 
@@ -351,7 +326,7 @@ The workflow history stays in Redis after the apps stop. The `dapr workflow` com
 dapr workflow purge diag-001 -a engineering
 ```
 
-## 9. Stop the applications
+## 8. Stop the applications
 
 Use the **Dapr CLI** window to stop both applications by pressing `Ctrl+C`.
 
