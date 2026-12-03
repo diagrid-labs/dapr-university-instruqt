@@ -8,8 +8,13 @@ Documentation     Drift test for dapr-workflows-actors page 5: demo 5 puts the t
 ...               inspection, the workflow's `RestoreSensorActivity` calls the actor back, and the sensor is
 ...               `active` again with `repairs` 1.
 ...
-...               Before the page's opening, the suite seeds a stray `mode` "maintenance" for `node-a2` in the
-...               language's key format: without the clean start the hot reading would start nothing.
+...               Before the page's opening, the suite leaves what an earlier, unfinished attempt leaves: it
+...               runs the demo, sends a hot reading so `node-a2` starts `repair-node-a2-1`, lets the repair
+...               reach AWAITING_INSPECTION and stops the apps. That leaves the sensor's `mode`
+...               "maintenance" (which the page's clean start removes) and a `repair-node-a2-1` that is still
+...               waiting (which survives it, because the clean start doesn't touch workflows). The page's
+...               check after Run the demo lists it as RUNNING, and the suite follows the page: it terminates
+...               and purges every RUNNING `repair-` workflow the list shows and lists again.
 ...
 ...               On the Dev Dashboard (spec section B2, row 5): `repair-node-a2-1` is on the Workflows page,
 ...               Running, right after the hot reading, and it is the only repair there after the second hot
@@ -30,6 +35,7 @@ Suite Teardown    Terminate All Processes    kill=True
 
 *** Variables ***
 ${LOG}              ${TEMPDIR}/dapr-workflows-actors-ch5.log
+${SEED_LOG}         ${TEMPDIR}/dapr-workflows-actors-ch5-seed.log
 ${TIMEOUT_LOG}      ${TEMPDIR}/dapr-workflows-actors-ch5-timeout.log
 # The page's commands, run as written. `\%` keeps Robot from reading curl's %{http_code} as an
 # environment variable, and `\\n` gives curl the two characters \n; the doc-sync coverage block
@@ -43,6 +49,8 @@ ${REPAIR_GET}       curl -s http://localhost:5301/repairs/repair-node-a2-1 | jq
 ${INSPECT}          curl -s -w ' \%{http_code}\\n' -X POST http://localhost:5301/repairs/repair-node-a2-1/inspection | jq
 ${WF_LIST}          dapr workflow list -a engineering
 ${REPAIR_ID}        repair-node-a2-1
+# The page's expected output of the leftover check when no workflow of app engineering is left.
+${WF_LIST_EMPTY}    ❌  No workflow found in namespace "default" for app ID "engineering"
 # The answers, as compact JSON (jq prints them formatted). .NET and TypeScript write 80, 95 and
 # 96, Python and Java 80.0, 95.0 and 96.0 (JSON numbers per language, as on page 1).
 ${SENSOR_NEW}       {"sensorId":"node-a2","lastReading":null,"readings":0,"mode":"active","repairs":0}
@@ -74,12 +82,6 @@ ${ALREADY_EXISTS}    {"error":"REPAIR_ALREADY_EXISTS"}
 # status as a JSON string and the CLI prints it with its quotes ("CURING"); Python prints CURING.
 &{LIST_QUOTE}       dotnet="    python=${EMPTY}    java="    typescript="
 @{REPAIR_STEPS}     drone dispatched to node-a2    patch applied    sealant cured    inspection passed    node-a2 restored
-# Stray state of an earlier run, in the language's own key format (classic, or .NET's Actors.Next).
-# With it, and without the clean start, the hot reading would find the sensor in maintenance.
-&{STRAY_MODE}       dotnet=sensor-grid||actors-next:HullSensor:node-a2:mode
-...                 python=sensor-grid||HullSensor||node-a2||mode
-...                 java=sensor-grid||HullSensor||node-a2||mode
-...                 typescript=sensor-grid||HullSensor||node-a2||mode
 
 *** Test Cases ***
 Ports Are Free Before The App Starts
@@ -220,22 +222,70 @@ Second Hot Reading Block Should Show
     ${q}=    Set Variable    ${LIST_QUOTE}[${lang}]
     Should Be True    $rows[0][3] in ($q + 'CURING' + $q, $q + 'AWAITING_INSPECTION' + $q)    msg=Custom status: ${rows}[0]
 
+Repair Rows Of The List
+    # The `repair-` rows of a `dapr workflow list` table, as {instanceId: status}. Other rows
+    # (another track's workflows on this machine) are left out. A list without a table (the
+    # page's "No workflow found" line) has none.
+    [Arguments]    ${out}
+    ${rows}=    Evaluate    {l.split()[1]: l.split()[2] for l in $out.splitlines() if len(l.split()) > 2 and l.split()[1].startswith('repair-')}
+    RETURN    ${rows}
+
+Seed An Unfinished Attempt
+    # What an earlier attempt leaves when the learner moved on halfway: the demo ran, the hot
+    # reading made node-a2 start repair-node-a2-1, the repair reached AWAITING_INSPECTION, and the
+    # apps were stopped. The sensor keeps `mode` "maintenance"; the repair keeps waiting in the store.
+    [Arguments]    ${demo_dir}    ${timeout}
+    Run The Clean Start
+    Start The Demo    ${demo_dir}    ${SEED_LOG}    ${timeout}
+    Purge Track Workflows    repair-node-a2-1    repair-node-a2-2
+    ${answer}=    Capture Command Output    curl -s -X POST ${SENSOR_URL}/sensors/node-a2/readings -H 'Content-Type: application/json' -d '{"hullTempC": 95.0}' | jq -c '{mode, repairId}'
+    Should Be Equal    ${answer}    {"mode":"maintenance","repairId":"repair-node-a2-1"}
+    Wait Until Keyword Succeeds    30s    1s    App Field Should Be    ${ENG_URL}/repairs/${REPAIR_ID}    customStatus    AWAITING_INSPECTION
+    Stop The Demo
+    ${keys}=    Capture Command Output    docker exec dapr_redis redis-cli --scan --pattern 'sensor-grid||*' | wc -l
+    Should Not Be Equal As Integers    ${keys}    0
+
+Follow The Leftover Repair Check
+    # Section 2's check, as the page has it: list the engineering workflows; terminate and purge
+    # every `repair-` workflow that is RUNNING (the purge retried: terminate is asynchronous); list
+    # again. The seeded repair-node-a2-1 must be in the first list, so the page's steps are what
+    # remove it. The second list has no RUNNING repair, and with nothing else of app engineering in
+    # the store (CI) it is exactly the page's expected line.
+    ${result}=    Run And Expect RC Zero    ${WF_LIST}
+    Log    ${result.stdout}
+    ${rows}=    Repair Rows Of The List    ${result.stdout}
+    Should Be Equal    ${rows}    ${{{'repair-node-a2-1': 'RUNNING'}}}    msg=First list:\n${result.stdout}
+    FOR    ${id}    ${status}    IN    &{rows}
+        IF    $status == 'RUNNING'
+            Run And Expect RC Zero    dapr workflow terminate ${id} -a engineering
+            Wait Until Keyword Succeeds    15s    1s    Run And Expect RC Zero    dapr workflow purge ${id} -a engineering
+        END
+    END
+    ${result}=    Run And Expect RC Zero    ${WF_LIST}
+    Log    ${result.stdout}
+    ${rows}=    Repair Rows Of The List    ${result.stdout}
+    Should Be Empty    ${rows}    msg=Second list:\n${result.stdout}
+    ${out}=    Set Variable    ${result.stdout.strip()}
+    IF    not $out.startswith('NAME')
+        Should Be Equal    ${out}    ${WF_LIST_EMPTY}
+    END
+
 Walk Through Better Together
     [Arguments]    ${lang}    ${timeout}=180s
     ${demo_dir}=    Set Variable    ${WA_BASE}/${DEMO5}[${lang}]
     Build Step For    ${lang}    ${demo_dir}
+    Seed An Unfinished Attempt    ${demo_dir}    ${timeout}
 
-    # Before you start: a stray `mode` "maintenance" of an earlier run, which the clean start
-    # removes (Run The Clean Start fails while any sensor-grid key is left).
-    Seed A Stray Key    ${STRAY_MODE}[${lang}]    "maintenance"
+    # Before you start: the clean start removes the sensor's state (Run The Clean Start fails while
+    # any sensor-grid key is left). The waiting repair-node-a2-1 survives it.
     Run The Clean Start
     Scheduler Should Have No HullRepair Reminders
 
     # 2. Run the demo, and wait until both apps are Healthy on the Applications page.
     Start The Demo    ${demo_dir}    ${LOG}    ${timeout}
     Wait Until Keyword Succeeds    30s    1s    Both Apps Should Be Healthy On The Dashboard
-    # Not a page step: a repair of an earlier, failed run would change what the page shows.
-    Purge Track Workflows    repair-node-a2-1    repair-node-a2-2
+    # 2. The page's check for a leftover repair: it finds the seeded one and removes it.
+    Follow The Leftover Repair Check
     Repair Instances Should Be
 
     # 3. Normal readings, one Run block: the new sensor, 41.5 and exactly 80.0. Nothing starts.

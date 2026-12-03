@@ -154,6 +154,25 @@ If an app fails because `tsx` or a package is not found, the sandbox is still in
 >
 > Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
 
+A repair you didn't finish, in the previous lab or in an earlier attempt at this one, carries on in this lab's `engineering` app and changes what you see. Use the **curl** window to check that none is left:
+
+```bash,run
+dapr workflow list -a engineering
+```
+
+```text,nocopy
+❌  No workflow found in namespace "default" for app ID "engineering"
+```
+
+<details>
+   <summary><b>If the list shows a repair that is RUNNING</b></summary>
+
+Use the **curl** window to terminate every `repair-` workflow whose status is `RUNNING`, with its ID in place of `<repairId>`: `dapr workflow terminate <repairId> -a engineering`. Then remove its history with `dapr workflow purge <repairId> -a engineering`. If the purge fails, wait a second and retry it.
+
+Run the list again: it shows no `repair-` workflow that is `RUNNING`.
+
+</details>
+
 ## 3. Normal readings
 
 Use the **curl** window to read `node-a2`, then send it a normal reading and one of exactly 80.0:
