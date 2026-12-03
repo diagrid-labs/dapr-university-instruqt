@@ -2,7 +2,7 @@
 
 *Ship's log, ISV Meridian.* A micrometeorite holes a hull plate at frame 12, right next to `node-a2`. You'll patch it twice, with the old repair system and with the new repair workflow. Every patch needs Lieutenant Commander Dayo Okafor's inspection, but he's on the bridge, so his sign-off will come late or early.
 
-In this lab, you'll run the same hull repair as an actor with reminders and as a workflow with a timer and an external event, and see which one tells you what it's waiting on. This hands-on lab takes about 8 minutes to complete.
+In this lab, you'll run the same hull repair as an actor with reminders and as a workflow with a timer and an external event, and see which one tells you what it's waiting on. This hands-on lab takes about 9 minutes to complete.
 
 ## Before you start
 
@@ -35,36 +35,28 @@ Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo4-
 <details>
    <summary><b>.NET</b></summary>
 
-Open `HullRepairActor.cs` in the `SensorGrid` folder. `Start`, `CureComplete`, `PassInspection` and `InspectionTimeout` each check the stage first, and `ScheduleOnce` registers a reminder whose name is the method it calls.
-
-Open `HullRepairWorkflow.cs` in the `Engineering` folder. It awaits two activities, `context.CreateTimer` and `context.WaitForExternalEventAsync` with the timeout, and catches `TaskCanceledException` for `ESCALATED`.
+Open `HullRepairActor.cs` in the `SensorGrid` folder and `HullRepairWorkflow.cs` in the `Engineering` folder. The actor registers each reminder with `ScheduleOnce`; the workflow uses `context.CreateTimer` and `context.WaitForExternalEventAsync` with a timeout.
 
 </details>
 
 <details>
    <summary><b>Python</b></summary>
 
-Open `actors.py` in the `sensor-grid` folder. `HullRepair` has `start` and `pass_inspection`, and `receive_reminder` picks the next step from the reminder's name. Each step checks the stage first.
-
-Open `workflow.py` in the `engineering` folder. `hull_repair_workflow` yields two activities and `ctx.create_timer`, then waits with `when_any` for the `InspectionPassed` event or a timeout timer.
+Open `actors.py` in the `sensor-grid` folder and `workflow.py` in the `engineering` folder. `receive_reminder` picks the actor's next step from the reminder's name; the workflow waits with `when_any` for the `InspectionPassed` event or a timeout timer.
 
 </details>
 
 <details>
    <summary><b>Java</b></summary>
 
-Open `HullRepairActor.java` in the `sensor-grid/src/main/java/io/diagrid/university/workflowsactors/sensorgrid` folder. It has `start` and `passInspection`, and `receiveReminder` picks the next step from the reminder's name. Each step checks the stage first.
-
-Open `HullRepairWorkflow.java` in the `engineering/src/main/java/io/diagrid/university/workflowsactors/engineering` folder. The workflow class awaits two activities, `ctx.createTimer` and `ctx.waitForExternalEvent` with the timeout, and catches `TaskCanceledException` for `ESCALATED`.
+Open `HullRepairActor.java` in `sensor-grid/src/main/java/io/diagrid/university/workflowsactors/sensorgrid` and `HullRepairWorkflow.java` in `engineering/src/main/java/io/diagrid/university/workflowsactors/engineering`. `receiveReminder` picks the actor's next step from the reminder's name; the workflow uses `ctx.createTimer` and `ctx.waitForExternalEvent` with a timeout.
 
 </details>
 
 <details>
    <summary><b>TypeScript</b></summary>
 
-Open `actors.ts` in the `sensor-grid` folder. `HullRepair` has `start` and `passInspection`, and `receiveReminder` picks the next step from the reminder's name. Each step checks the stage first.
-
-Open `workflow.ts` in the `engineering` folder. `hullRepairWorkflow` yields two activities and `ctx.createTimer`, then waits with `whenAny` for the `InspectionPassed` event or a timeout timer.
+Open `actors.ts` in the `sensor-grid` folder and `workflow.ts` in the `engineering` folder. `receiveReminder` picks the actor's next step from the reminder's name; the workflow waits with `whenAny` for the `InspectionPassed` event or a timeout timer.
 
 </details>
 
@@ -196,7 +188,7 @@ curl -s -w ' %{http_code}\n' -X POST http://localhost:5601/actor-repairs/repair-
 
 The start takes about 2 seconds, because the drone and the patch run inside the actor's turn. The inspection came during the cure, and the actor refused it with `409`: it only accepts an inspection in `AWAITING_INSPECTION`.
 
-Open the **Actors** page of the **Dev Dashboard**, select `HullRepair`, and then `repair-001`. Its **State** shows `stage` `"CURING"`, and **Reminders** shows `CureComplete`, due `10s`. If more than 10 seconds have passed, the page already shows the next step.
+Open the **Actors** page of the **Dev Dashboard**, select `HullRepair`, and then `repair-001`. Its **State** shows `stage` `"CURING"`, and **Reminders** shows `CureComplete`, due `10s`.
 
 About 10 seconds after the start, `CureComplete` fires and moves the stage on. Use the **curl** window to read the repair again:
 
@@ -213,7 +205,7 @@ curl -s http://localhost:5601/actor-repairs/repair-001 | jq
 }
 ```
 
-The actor page now shows `stage` `"AWAITING_INSPECTION"` and the reminder `InspectionTimeout`, due `5m`. In .NET, the **Period** column shows `@every 24h0m0s`; section 6 explains why. That's all the actor can tell you: a stage you saved and a reminder name. What comes next, and when, you work out from the code.
+The actor page now shows `stage` `"AWAITING_INSPECTION"` and the reminder `InspectionTimeout`, due `5m`. In .NET, the **Period** column shows `@every 24h0m0s`; section 6 explains why. That's all the actor can tell you: a stage you saved and a reminder name, and what comes next you work out from the code.
 
 Now Okafor's inspection comes in. Use the **curl** window to pass it and read the repair:
 
@@ -281,7 +273,7 @@ curl -s http://localhost:5301/repairs/repair-002 | jq
 
 `customStatus` can still be `null` in the first moment, before the workflow's first line has run.
 
-Select `repair-002` on the **Workflows** page. While the sealant cures, **Waiting on** shows a timer that fires within 10 seconds. After the cure, it shows a countdown of about 5 minutes: the inspection timeout. If you got there after the cure, you see only the countdown, and the cure timer is in the **Event history** as `TimerCreated` and `TimerFired`.
+Select `repair-002` on the **Workflows** page. While the sealant cures, **Waiting on** shows a timer that fires within 10 seconds. After the cure, it shows a countdown of about 5 minutes: the inspection timeout. (Python also lists the open event wait.) If you got there after the cure, you see only the countdown, and the cure timer is in the **Event history** as `TimerCreated` and `TimerFired`.
 
 Use the **curl** window to read the repair again:
 
@@ -336,19 +328,18 @@ The custom status keeps its last value; `status` and `output` say the repair is 
 
 ## 5. An early inspection
 
-This time Okafor calls in before the sealant has cured. Use the **curl** window to start a third repair:
+This time Okafor calls in before the sealant has cured. Use the **curl** window to start a third repair and pass its inspection straight away:
 
 ```bash,run
 curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs -H 'Content-Type: application/json' -d '{"repairId": "repair-003", "sensorId": "node-a2"}' | jq
-```
-
-Pass its inspection right away, within 10 seconds:
-
-```bash,run
 curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs/repair-003/inspection | jq
 ```
 
 ```json,nocopy
+{
+  "repairId": "repair-003"
+}
+202
 {
   "repairId": "repair-003"
 }
@@ -380,13 +371,13 @@ The actor answered `409` to the same early call, because a hand-written state ma
 
 ## 6. Who keeps track
 
-Both versions work, and both survive a restart, because reminders and durable timers live in the Dapr Scheduler. In the actor, you keep track: the stages, the guards, two reminders and a cancel, spread over four methods, with no history. In the workflow, Dapr keeps track, and the code reads in the order things happen.
+Both versions survive a restart, because reminders and durable timers live in the Dapr Scheduler. In the actor, you keep track of the stages, the guards and two reminders; in the workflow, Dapr does, and the code reads in the order things happen.
 
-**If nobody inspects.** After 300 seconds, the actor's `InspectionTimeout` reminder and the workflow's timeout both end the repair as `ESCALATED`, and the restore step still runs, so the sensor is handed back either way. You don't have to wait for it here. On your own machine, `INSPECTION_TIMEOUT_SECONDS=20 dapr run -f .` shortens the timeout for both apps.
+**If nobody inspects.** After 300 seconds, the actor's `InspectionTimeout` reminder and the workflow's timeout both end the repair as `ESCALATED`, and the restore step still runs, so the sensor is handed back either way. You don't have to wait for it here.
 
 **One-shot reminders.** Each reminder here fires once. In Dapr 1.19.2, a reminder with a period of zero fires non-stop in every SDK, so don't use that. Python, Java and TypeScript register the reminder with a due time and no period, and Dapr removes it after it fires. .NET (`Dapr.Actors.Next`) requires a period, so it registers a long period, `@every 24h0m0s`, plus a TTL (time to live) just after the due time, which removes the reminder after its first firing.
 
-**The opposite mistake** is a workflow used as an entity: an eternal workflow (continue-as-new) that holds a sensor's state and takes "method calls" as external events. It works, but every call costs a history write, you can't read the state without a call, and it handles one event at a time. A sensor that exists and gets called over and over is an actor.
+**The opposite mistake** is a workflow used as an entity: an eternal workflow (continue-as-new) that holds a sensor's state and takes "method calls" as external events. It works, but every call is a history write, and there's no entity-style state read. A sensor that exists and gets called over and over is an actor.
 
 Actor reminders are still the right tool for an actor's own scheduled work, such as a sensor that recalibrates itself every hour: one entity and one schedule, with no process to follow step by step.
 
@@ -401,9 +392,7 @@ dapr workflow purge repair-003 -a engineering
 
 If you left a repair waiting for its inspection, terminate it first with `dapr workflow terminate <repairId> -a engineering`. Otherwise the next `engineering` app you start picks it up again.
 
-## 8. Stop the applications
-
-Use the **Dapr CLI** window to stop both applications by pressing `Ctrl+C`.
+Then use the **Dapr CLI** window to stop both applications by pressing `Ctrl+C`.
 
 ---
 

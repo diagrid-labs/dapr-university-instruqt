@@ -371,6 +371,7 @@ def test_sensor_grid_reminders_and_timers(dashboard):
     kw = dict(base_url=dashboard.url, app_id="sensor-grid")
     assert dd.actor_reminder_names("HullRepair", "repair-001", **kw) == ["CureComplete"]
     assert dd.actor_reminders("HullRepair", "repair-001", **kw) == [{"name": "CureComplete", "period": ""}]
+    assert dd.actor_reminder_due_times("HullRepair", "repair-001", **kw) == {"CureComplete": "10s"}
     assert dd.actor_timer_names("HullRepair", "repair-001", **kw) == []
     assert dd.actor_timers("HullRepair", "repair-001", **kw) == []
 

@@ -68,6 +68,8 @@ ${EARLY_DONE}       {"repairId":"repair-003","status":"COMPLETED","customStatus"
 # The reminder's Period column on the actor page: .NET (Dapr.Actors.Next) registers a long period
 # plus a TTL for a one-shot reminder, the other SDKs register no period (README, one-shot reminders).
 &{ONE_SHOT_PERIOD}    dotnet=@every 24h0m0s    python=${EMPTY}    java=${EMPTY}    typescript=${EMPTY}
+${CURE_DUE}         10s
+${TIMEOUT_DUE}      5m
 @{REPAIR_STEPS}     drone dispatched to node-a2    patch applied    sealant cured    inspection passed    node-a2 restored
 
 *** Test Cases ***
@@ -170,6 +172,12 @@ Reminder Period Should Be
         Should Be Equal    ${row}[period]    ${expected}
     END
 
+Reminder Due Should Be
+    # The Due column of one reminder of the repair-001 actor page: the page says `10s` and `5m`.
+    [Arguments]    ${name}    ${expected}
+    ${due}=    Actor Reminder Due Times    HullRepair    repair-001    app_id=${SENSOR_APP}
+    Should Be Equal    ${due}[${name}]    ${expected}
+
 Waiting On Should Be One Timer
     # Waiting on of a workflow page (derived from the history as the page does it): exactly one
     # open timer with a fireAt, whose offset from its own TimerCreated is in range. Python also
@@ -227,11 +235,13 @@ Walk Through Waiting
     # block, well inside the 10 s cure.
     Wait Until Keyword Succeeds    5s    0.5s    Repair Actor Page Should Show    CURING    ${EMPTY}    CureComplete
     Reminder Period Should Be    ${ONE_SHOT_PERIOD}[${lang}]
+    Reminder Due Should Be    CureComplete    ${CURE_DUE}
     # 3. About 10 s later CureComplete has fired: the page's read shows AWAITING_INSPECTION, and the
     # actor page the stage and the reminder InspectionTimeout.
     Wait Until Keyword Succeeds    20s    1s    Assert Pretty JSON Output    ${ACTOR_GET}    ${ACTOR_AWAITING}
     Wait Until Keyword Succeeds    5s    0.5s    Repair Actor Page Should Show    AWAITING_INSPECTION    ${EMPTY}    InspectionTimeout
     Reminder Period Should Be    ${ONE_SHOT_PERIOD}[${lang}]
+    Reminder Due Should Be    InspectionTimeout    ${TIMEOUT_DUE}
     # 3. Pass the inspection and read it, one Run block: COMPLETED, RESTORED, no reminders left.
     Block Output Should Be    ${ACTOR_INSPECT}\n${ACTOR_GET}    ${ACTOR_STARTED}    202    ${ACTOR_DONE}
     Wait Until Keyword Succeeds    5s    0.5s    Repair Actor Page Should Show    COMPLETED    RESTORED
@@ -270,13 +280,10 @@ Walk Through Waiting
         Wait Until Log Contains    ${LOG}    engineering repair-002 ${line}    10s
     END
 
-    # 5. An early inspection: start repair-003, then (a learner's click later, during the cure)
-    # pass the inspection. Both answer 202.
-    Block Output Should Be    ${EARLY_START}    ${EARLY_STARTED}    202
-    Wait Until Keyword Succeeds    10s    0.5s    App Field Should Be    ${ENG_URL}/repairs/repair-003    customStatus    CURING
-    Block Output Should Be    ${EARLY_INSPECT}    ${EARLY_STARTED}    202
-    ${still}=    Capture Command Output    curl -s ${ENG_URL}/repairs/repair-003 | jq -r .customStatus
-    Should Be Equal    ${still}    CURING    msg=The inspection was not early: the cure was already over.
+    # 5. An early inspection: ONE Run block with the start and the inspection, so the inspection
+    # arrives right after the start, during the cure (no waiting for CURING). Both answer 202.
+    Block Output Should Be    ${EARLY_START}\n${EARLY_INSPECT}
+    ...    ${EARLY_STARTED}    202    ${EARLY_STARTED}    202
     # 5. About 12 s later it is COMPLETED, RESTORED, with no further call.
     Wait Until Keyword Succeeds    25s    1s    App Field Should Be    ${ENG_URL}/repairs/repair-003    status    COMPLETED
     Assert Pretty JSON Output    ${EARLY_GET}    ${EARLY_DONE}
@@ -340,7 +347,7 @@ Check The Timeout Path
 #   curl -s http://localhost:5301/repairs/repair-002 | jq
 #   curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs/repair-002/inspection | jq
 #   curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs -H 'Content-Type: application/json' -d '{"repairId": "repair-003", "sensorId": "node-a2"}' | jq
-#   curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs/repair-003/inspection | jq
+#   curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs/repair-003/inspection | jq   (these two are ONE Run block)
 #   curl -s http://localhost:5301/repairs/repair-003 | jq
 #   dapr workflow terminate repair-002 -a engineering
 #   dapr workflow purge repair-002 -a engineering

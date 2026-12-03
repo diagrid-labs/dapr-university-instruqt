@@ -143,6 +143,12 @@ def actor_reminders(actor_type, actor_id, base_url=None, app_id=APP_ID):
     return [{"name": r.get("name"), "period": r.get("period")} for r in reminders]
 
 
+def actor_reminder_due_times(actor_type, actor_id, base_url=None, app_id=APP_ID):
+    """The Due column of the actor page's Reminders section: {name: dueTime}."""
+    reminders = _get(base_url, _actor_path(actor_type, actor_id, app_id)).get("reminders") or []
+    return {r.get("name"): r.get("dueTime") for r in reminders}
+
+
 def invoke_actor_via_dashboard(actor_type, actor_id, method, body="", base_url=None, app_id=APP_ID):
     """Call an actor method through the Dashboard's Invoke, as the dialog does (verb POST).
 
