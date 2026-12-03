@@ -200,9 +200,9 @@ curl -s -X POST http://localhost:5601/hubs/hub-a/rollout -H 'Content-Type: appli
 ```
 
 > [!IMPORTANT]
-> When `sensor-grid HullSensor node-a1 firmware 2.4 installed` appears, about 3 seconds after the start, press `Ctrl+C` in the **Dapr CLI** window.
+> When `sensor-grid HullSensor node-a1 firmware 2.4 installed` appears, press `Ctrl+C` in the **Dapr CLI** window. You have about 3 seconds after the start.
 
-That's the power surge: it stops both apps and both sidecars while `node-a2` is installing. The **curl** window prints the error `ACTOR_CALL_FAILED`, or nothing if the app was already gone. Wait until the prompt is back (Java takes a few seconds), and use the **Dapr CLI** window to start the apps again, **without** the clean start:
+That's the power surge: it stops both apps and both sidecars while `node-a2` is installing. The **curl** window prints the error `ACTOR_CALL_FAILED` or nothing, depending on your language. Wait until the prompt is back (Java takes a few seconds), and use the **Dapr CLI** window to start the apps again, **without** the clean start:
 
 ```bash,run
 dapr run -f .
@@ -236,7 +236,7 @@ curl -s http://localhost:5601/hubs/hub-a | jq
 
 If you were late and `node-a2` also shows `2.4`, the fleet is still mixed. If all three show `2.4`, the rollout finished before the crash: stop the apps, run the block from **Before you start** again, start the apps and try again.
 
-`node-a1` runs `2.4`, and the other two still run `2.3`. Each actor turn is atomic, so `node-a2`, whose install was running, kept `2.3` and didn't end up half installed. But nothing ties the three turns together. The hub's place in its loop lived only in memory, so nothing remembers that a rollout was running, and nothing will finish it. The Dashboard's **Actors** page can't show this mixed fleet: `node-a2` and `node-a3` never saved a version, so their `2.3` is only the default in the code.
+In the expected case, `node-a1` runs `2.4` and the other two still run `2.3`. Each actor turn is atomic, so `node-a2`, whose install was running, kept `2.3` and didn't end up half installed. But nothing ties the three turns together. The hub's place in its loop lived only in memory, so nothing remembers that a rollout was running, and nothing will finish it. The Dashboard's **Actors** page can't show this mixed fleet: `node-a2` and `node-a3` never saved a version, so their `2.3` is only the default in the code.
 
 ## 4. Crash the workflow rollout
 
@@ -268,7 +268,9 @@ sensor-grid HullSensor node-a2 firmware 2.4 installed
 sensor-grid HullSensor node-a3 firmware 2.4 installed
 ```
 
-If you were late, fewer nodes are left after the restart, and the rest of the lab works the same way. Use the **curl** window to read the rollout. If the status is still `RUNNING`, wait a few seconds and run it again:
+Your output also has the `== APP - sensor-grid ==` prefix, a logger prefix and some `activated` lines around these two.
+
+If you were late, fewer nodes are left after the restart, and the rest of the lab works the same way. If nothing resumes because `Ctrl+C` came after the rollout finished or before `node-a1` was installed, the status below is already `COMPLETED` and the history doesn't continue. In that case, purge `rollout-001`, run the clean start from **Before you start**, and repeat this step. Use the **curl** window to read the rollout. If the status is still `RUNNING`, wait a few seconds and run it again:
 
 ```bash,run
 curl -s http://localhost:5301/rollouts/rollout-001 | jq
