@@ -327,7 +327,7 @@ The *Meridian* clears the Tessaly Drift with section A on one firmware version a
 
 Here is what you did in this track:
 
-1. **A thing and a process:** the hull sensor kept its current reading as an actor, and the self-test ran its steps as a workflow, ended and left its history.
+1. **A thing and a process:** the hull sensor kept its current reading as an actor, and the self-test ran its steps as a workflow, ran to an end and kept its history.
 2. **Crash halfway:** a power surge left the old rollout tool's fleet on two firmware versions, and the workflow rollout carried on after the restart and finished.
 3. **The telemetry firehose:** 100 readings left 2 keys in the actor and 800 as workflows, so the readings stay in the actor.
 4. **Waiting:** the hull repair needed a hand-written state machine as an actor, and straight-line code as a workflow that showed what it was waiting on.

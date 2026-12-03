@@ -10,7 +10,7 @@ resource "lab" "main" {
     - How a workflow waits for a timer and a person in straight-line code, and shows what it's waiting on
     - How an actor notices a problem, a workflow runs the process, and the actor's state stops it from running twice
 
-    You'll probably need around 38 minutes to complete the 5 labs.
+    You'll probably need around 35 minutes to complete the 5 labs.
 
     The sandbox is available for 45 minutes in total, and you can extend that time by 10 minutes. If you are inactive for 10 minutes, the sandbox times out. After a timeout, you need to restart the track.
 
