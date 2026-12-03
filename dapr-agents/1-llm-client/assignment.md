@@ -12,10 +12,10 @@ An OpenAI API key has already been provisioned for this sandbox, so you don't ne
 > When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
 ```bash,run
-test -f /var/lib/lab-setup/openai-key-missing && echo "The OpenAI API key was not provisioned for this sandbox." || echo "The OpenAI API key is ready."
+ls ~/university-labs/agents/python/secrets.json
 ```
 
-If the output says the key was not provisioned, restart this track from Dapr University. If it still isn't provisioned after that, send me [an email](mailto:marc@diagrid.io) and we'll figure it out together.
+The key is ready when the output is the path of `secrets.json`, the file the demos read the key from. If the output says `No such file or directory`, the key was not provisioned: restart this track from Dapr University. If the file is still missing after that, send me [an email](mailto:marc@diagrid.io) and we'll figure it out together.
 
 ## 1. What is Dapr Agents?
 
