@@ -1,6 +1,6 @@
 # Waiting
 
-*Ship's log, ISV Meridian.* A micrometeorite holes a hull plate at frame 12, right next to `node-a2`. You'll patch it twice, with the old repair system and with the new repair workflow. Every patch needs Lieutenant Commander Dayo Okafor's inspection, but he's on the bridge, so his sign-off will come late or early.
+*Ship's log, ISV Meridian.* A micrometeorite holes a hull plate at frame 12, right next to `node-a2`. You'll patch it three times, once with the old repair system and twice with the new repair workflow. Every patch needs Lieutenant Commander Dayo Okafor's inspection, but he's on the bridge, so his sign-off will come late or early.
 
 In this lab, you'll run the same hull repair as an actor with reminders and as a workflow with a timer and an external event, and see which one tells you what it's waiting on. This hands-on lab takes about 9 minutes to complete.
 
@@ -207,7 +207,7 @@ curl -s http://localhost:5601/actor-repairs/repair-001 | jq
 }
 ```
 
-The actor page now shows `stage` `"AWAITING_INSPECTION"` and the reminder `InspectionTimeout`, due `5m`. In .NET, the **Period** column shows `@every 24h0m0s`; section 6 explains why. That's all the actor can tell you: a stage you saved and a reminder name, and what comes next you work out from the code.
+The actor page now shows `stage` `"AWAITING_INSPECTION"` and the reminder `InspectionTimeout`, due `5m`. In .NET, the **Period** column shows `@every 24h0m0s`; section 6 explains why. If you take more than 5 minutes before the next step, `InspectionTimeout` ends the repair as `ESCALATED` first, and the inspection answers `409` with `NOT_AWAITING_INSPECTION`; section 6 explains the timeout. That's all the actor can tell you: a stage you saved and a reminder name, and what comes next you work out from the code.
 
 Now Okafor's inspection comes in. Use the **curl** window to pass it and read the repair:
 
@@ -246,17 +246,26 @@ curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs -H 'Content-T
 202
 ```
 
-The start answers at once: the workflow runs in the background. If it answers `{"error": "WORKFLOW_ERROR"}` and `500` instead, a `repair-002` from an earlier attempt is still waiting for its inspection. Use the **curl** window to terminate it:
+The start answers at once: the workflow runs in the background.
+
+<details>
+   <summary><b>If the start answers WORKFLOW_ERROR</b></summary>
+
+If the start answers `{"error": "WORKFLOW_ERROR"}` and `500` instead, a `repair-002` from an earlier attempt is still waiting for its inspection. Use the **curl** window to terminate it:
 
 ```bash,run
 dapr workflow terminate repair-002 -a engineering
 ```
 
-Then remove its history and run the start again. If the purge fails, wait a second and retry it:
+Then remove its history. If the purge fails, wait a second and retry it:
 
 ```bash,run
 dapr workflow purge repair-002 -a engineering
 ```
+
+Then run the start block again.
+
+</details>
 
 Use the **curl** window to read the repair:
 
@@ -294,7 +303,7 @@ curl -s http://localhost:5301/repairs/repair-002 | jq
 
 The workflow tells you its state and its deadline: the custom status says it's waiting for the inspection, and **Waiting on** counts down to the timeout. The custom status is one line in the workflow code, and **Waiting on** needs no code at all: the Dashboard reads it from the workflow's history.
 
-Use the **curl** window to pass the inspection:
+Use the **curl** window to pass the inspection. If more than 5 minutes have passed since the cure, the timeout has already ended the repair as `ESCALATED`, and the inspection answers `409` with `NOT_AWAITING_INSPECTION`; section 6 explains the timeout.
 
 ```bash,run
 curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs/repair-002/inspection | jq
@@ -367,7 +376,7 @@ curl -s http://localhost:5301/repairs/repair-003 | jq
 }
 ```
 
-Dapr keeps an event that arrives before the workflow waits for it, and the wait returns at once when the workflow gets there. On the **Workflows** page, `repair-003`'s **Event history** shows the `EventRaised` row before the cure timer's `TimerFired`.
+Dapr keeps an event that arrives before the workflow waits for it, and the wait returns at once when the workflow gets there. On the **Workflows** page, `repair-003`'s **Event history** shows the `EventRaised` row before the cure timer's `TimerFired`, with **Oldest first** selected.
 
 The actor answered `409` to the same early call, because a hand-written state machine only knows the events its current stage expects. To keep an early inspection, you'd store it in the actor's state and check it in `CureComplete`: more state machine to maintain.
 
@@ -394,7 +403,9 @@ dapr workflow purge repair-003 -a engineering
 
 If you left a repair waiting for its inspection, terminate it first with `dapr workflow terminate <repairId> -a engineering`. Otherwise the next `engineering` app you start picks it up again.
 
-Then use the **Dapr CLI** window to stop both applications by pressing `Ctrl+C`.
+## 8. Stop the applications
+
+Use the **Dapr CLI** window to stop both applications by pressing `Ctrl+C`.
 
 ---
 
