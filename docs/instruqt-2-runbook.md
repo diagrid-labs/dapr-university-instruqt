@@ -19,9 +19,9 @@ in `docs/instruqt-2-spike-checklist.md`, Part 1.
 | --- | --- | --- |
 | Dapr CLI | the value of `dapr_cli_version` | `modules/dapr-sandbox/versions.hcl` (`dapr_cli_version`) |
 | Pre-pulled Dapr runtime | the value of `prewarm_dapr_runtime_version` | `modules/dapr-sandbox/versions.hcl` (`prewarm_dapr_runtime_version`) |
-| Lab Dapr runtime | the value of `dapr_runtime_version`, once per lab, equal to the pre-pulled runtime | every 2.0 lab's `versions.hcl`: `dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/` and `dapr-workflow-101/` (`dapr_runtime_version`) |
-| Demo repo commit | full SHA, once per lab | every 2.0 lab's `versions.hcl`: `dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/` and `dapr-workflow-101/` (`tracks_src_ref`) |
-| Module version used by the lab | the value of `version`, once per lab | every 2.0 lab's `versions.hcl`: `dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/` and `dapr-workflow-101/` (`module "sandbox"`, `version`) |
+| Lab Dapr runtime | the value of `dapr_runtime_version`, once per lab, equal to the pre-pulled runtime | every 2.0 lab's `versions.hcl`: `dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/`, `dapr-workflow-101/`, `dapr-actors/` and `dapr-agents/` (`dapr_runtime_version`) |
+| Demo repo commit | full SHA, once per lab | every 2.0 lab's `versions.hcl`: `dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/`, `dapr-workflow-101/`, `dapr-actors/` and `dapr-agents/` (`tracks_src_ref`) |
+| Module version used by the lab | the value of `version`, once per lab | every 2.0 lab's `versions.hcl`: `dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/`, `dapr-workflow-101/`, `dapr-actors/` and `dapr-agents/` (`module "sandbox"`, `version`) |
 | Image the VM boots from | `diagrid/<image-name>:<tag>` | `modules/dapr-sandbox/versions.hcl` (`image_ref`) |
 | RabbitMQ image (dapr-pubsub page 6) | `rabbitmq:<tag>-management` | `modules/dapr-sandbox/scripts/prewarm.sh`, `dapr-pubsub/6-swap-the-broker/assignment.md`, `tools/track-tester/variables/dapr_pubsub.py`; `test_pubsub_pins.py` fails when they differ |
 | Postgres image (dapr-bindings) | `postgres:<tag>` | `modules/dapr-sandbox/scripts/prewarm.sh`, `dapr-bindings/scripts/start-postgres.sh`, `dapr-bindings/2-postgres-output-binding/assignment.md`, `tools/track-tester/variables/dapr_bindings.py`; `test_bindings_pins.py` fails when they differ |
@@ -798,6 +798,7 @@ The work is in two PRs, merged in this order, as for module 3.2.0:
 5. **Merge PR 2.** Rebase it onto `main` first. `lab-validate`, `dapr-101-result`,
    `dapr-secrets-result`, `dapr-pubsub-result`, `dapr-bindings-result`, `dapr-workflow-101-result`
    and `dapr-actors-result` must be green, and the `dapr-workflow-aspire` workflow run on the PR too. Then merge.
+   (Once `dapr-agents` is added, `dapr-agents-result` joins this list.)
 6. **Check the six existing labs synced** and pin `3.3.0`. Start one and open the **Dev
    Dashboard** tab. **Expected:** no promotion banner, the Resources sidebar collapsed, and the
    pages the lab uses (Applications, Logs, Workflows, State, Subscriptions, Components) as before.
