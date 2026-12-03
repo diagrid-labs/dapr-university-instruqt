@@ -44,6 +44,8 @@ DETAILS = {
             {"type": "ExecutionCompleted", "name": None},
         ],
     },
+    ("triage-agent", CHILD_1): {"appId": "triage-agent", "instanceId": CHILD_1,
+                                "name": "dapr.agents.triage_agent.workflow", "status": "Completed", "history": []},
     ("durable-agent", "running1"): {"appId": "durable-agent", "instanceId": "running1",
                                    "name": "x", "status": "Running", "history": []},
 }
@@ -107,6 +109,11 @@ def url():
 def test_status_is_upper_case_and_found_without_an_app_id(url):
     assert dd.dashboard_workflow_status_of("bbbb2222", base_url=url) == "COMPLETED"
     assert dd.dashboard_workflow_status_of("running1", "durable-agent", base_url=url) == "RUNNING"
+
+
+def test_status_of_a_child_instance_id_with_a_colon(url):
+    # The Dashboard answers "workflow not found" for a %3A in the path: the colon stays as it is.
+    assert dd.dashboard_workflow_status_of(CHILD_1, "triage-agent", base_url=url) == "COMPLETED"
 
 
 def test_status_of_an_unknown_instance_fails(url):

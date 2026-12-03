@@ -186,7 +186,7 @@ def _workflow_detail(instance_id, app_id, base_url):
     candidates = [app_id] if app_id else _app_ids_with_workflows(base_url)
     for candidate in candidates:
         status, body = _request(
-            base_url, f"/api/workflows/{urllib.parse.quote(candidate, safe='')}/{urllib.parse.quote(instance_id, safe='')}")
+            base_url, f"/api/workflows/{urllib.parse.quote(candidate, safe='')}/{urllib.parse.quote(instance_id, safe=':')}")
         if status == 200 and body:
             return body
     where = app_id or "any app"
