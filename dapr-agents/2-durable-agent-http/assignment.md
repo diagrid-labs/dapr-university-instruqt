@@ -177,24 +177,24 @@ The activity names start with `dapr.agents.WeatherAgent.`. This is the history D
 
 Now see that durability for yourself. You'll stop the agent while the tool is running, and start it again.
 
+You have to be quick, so read this first. Right after you run the `curl` command below, click into the **Dapr CLI** window and watch the log. As soon as the line `Function name: slow_weather_func` appears, press `Ctrl+C` straight away. The tool takes 5 seconds, so you have a moment, but not much more. Wait until the prompt is back.
+
 Use the **curl** window to start a new task:
 
 ```bash,run
 INSTANCE_ID=$(curl -s -X POST localhost:5501/agent/run -H "Content-Type: application/json" -d '{"task": "What is the weather in London?"}' | jq -r '.instance_id')
 ```
 
-Switch to the **Dapr CLI** window and watch the log. As soon as the line `Function name: slow_weather_func` appears, press `Ctrl+C`. The tool takes 5 seconds, so you have a moment. Wait until the prompt is back.
-
 > [!NOTE]
-> If you are too late and the answer is already printed, the task finished before you stopped it. Start another task with the command above and try again. If you press `Ctrl+C` before the `Function name` line, the agent had not asked for the tool yet.
+> If you are too late and the answer is already printed, the task finished before you stopped it. If you press `Ctrl+C` before the `Function name` line, the agent had not asked for the tool yet. In both cases, run `dapr run -f .` again in the **Dapr CLI** window and wait until the application is running. Then start a new task in the **curl** window with the command above and try the `Ctrl+C` again.
 
-Run the application again, with the same command as before:
+Run the application again in the **Dapr CLI** window, with the same command as before:
 
 ```bash,run
 dapr run -f .
 ```
 
-You didn't send a new request, but the agent continues with the instance that was interrupted. Look at the **Dapr CLI** window. The log is similar to:
+Wait until it's running again: the log shows `slow_weather_func(tool)`, which means the agent picked up the interrupted instance. You didn't send a new request, but the agent continues with it. The log in the **Dapr CLI** window is similar to:
 
 ```text,nocopy
 slow_weather_func(tool) (Id: call_d2t4ejru):
