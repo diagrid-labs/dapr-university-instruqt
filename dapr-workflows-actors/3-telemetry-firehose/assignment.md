@@ -178,11 +178,11 @@ curl -s -X POST 'http://localhost:5301/sensors/node-a1/burst?mode=actor' | jq
 {
   "mode": "actor",
   "readings": 100,
-  "durationMs": 220
+  "durationMs": …
 }
 ```
 
-`durationMs` is how long the 100 readings took. Your number will be different, and it changes from run to run.
+`durationMs` is how long the 100 readings took, in milliseconds. It differs on every machine and every run, and this lab doesn't compare it.
 
 Count the keys of the `sensor-grid` app:
 
@@ -222,9 +222,11 @@ curl -s -X POST 'http://localhost:5301/sensors/node-a1/burst?mode=workflow' | jq
 {
   "mode": "workflow",
   "readings": 100,
-  "durationMs": 1243
+  "durationMs": …
 }
 ```
+
+`durationMs` is again how long the 100 readings took. It differs on every machine and every run, and this lab doesn't compare it.
 
 Count the keys the workflows left behind. The workflow instance IDs start with `reading-`, so this pattern counts only this burst's workflows:
 
@@ -255,11 +257,11 @@ engineering||dapr.internal.default.engineering.workflow||reading-28fd5390-100||m
 
 The part after `reading-` is a burst ID, which is different on every run, followed by the reading's number. The six history events are the workflow starting, a marker for each of the two times the workflow code ran, the activity being scheduled, the activity completing and the workflow completing. That history is what lets a workflow resume after a crash, as the rollout did in the previous lab, and every workflow writes it, even one with a single step.
 
-Open the **Workflows** page of the **Dev Dashboard** and type `reading-` in the search box. The **Completed** tab counts **100**, one finished workflow per reading. The count can take up to 10 seconds to update.
+Open the **Workflows** page of the **Dev Dashboard** and type `reading-` in the search box. The **Completed** tab counts **100**, one finished workflow per reading. The list shows pages of rows, so read the count on the **Completed** tab, not the rows on screen. The count can take up to 10 seconds to update.
 
-The workflow way also does more work per reading: it starts a workflow, schedules an activity and writes the history. How long that takes depends on the machine and the language, and on some machines the two `durationMs` values are close, so compare the keys, not the times.
+The workflow way also does more work per reading: it starts a workflow, schedules an activity and writes the history. How long that takes depends on the machine and the language, and this lab doesn't compare the two `durationMs` values. Compare the keys.
 
-None of this makes workflows a bad tool. A durable history is what a process needs, and for a rollout or a repair it's a fair price. It's the wrong price for every reading of a sensor that reports many times a second. Keep the current value in the actor, and start a workflow only for a reading that needs action. The last lab of this track does exactly that.
+Workflows still fit a process that needs a durable history. For a rollout or a repair, the history is a fair price. For every reading of a busy sensor, it isn't. Keep the current value in the actor, and start a workflow only for a reading that needs action. The last lab of this track does exactly that.
 
 ## 5. Purge the history
 
