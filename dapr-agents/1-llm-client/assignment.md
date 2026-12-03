@@ -102,8 +102,6 @@ print("Response: ", response.get_message().content)
 
 `DaprChatClient(component_name="llm-provider")` is a thin client for the Dapr Conversation API. It doesn't know which provider is behind the component. `generate` sends the prompt to the sidecar, the sidecar calls OpenAI with the key from the secret store, and the answer comes back as the response.
 
-![The Dapr Conversation API: an app calls its Dapr sidecar, and the sidecar calls the LLM provider through a conversation component.](https://docs.dapr.io/images/conversation-overview.png)
-
 ## 4. Run the demo
 
 Use the **Dapr CLI** window to go to the demo folder:
