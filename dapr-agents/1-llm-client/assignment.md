@@ -78,6 +78,10 @@ spec:
 
 It reads its secrets from the file `secrets.json` in the `agents/python` folder, where the sandbox setup put your key. The path is relative to the folder of the app, which is why it goes up two levels. There is no need to open `secrets.json`.
 
+Together, the two components connect the app to OpenAI:
+
+![llm-client sends the prompt to its Dapr sidecar, which calls OpenAI through the llm-provider component and reads the API key openai-api-key from local-secret-store, which reads secrets.json.](https://www.diagrid.io/university-images/dapr-agents/1-llm-client/conversation-v1.png)
+
 A local file is convenient for development. In production you would use a secret store such as HashiCorp Vault, Azure Key Vault or AWS Secrets Manager, and the `llm-provider` component would stay the same.
 
 > [!NOTE]

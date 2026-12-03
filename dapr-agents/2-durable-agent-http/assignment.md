@@ -21,6 +21,8 @@ The command prints the number of registry entries it deleted. It prints nothing 
 
 A `DurableAgent` runs every task as a Dapr workflow. The agent loop is split into steps, and each step is a workflow activity: a call to the LLM, a call to a tool, saving the tool result. After each activity Dapr saves the progress in a state store. If the process stops, the workflow can continue from the last saved step instead of starting over.
 
+![A POST to /agent/run starts the dapr.agents.WeatherAgent.workflow: call_llm, run_tool with slow_weather_func, and call_llm again. The Dapr sidecar saves every step: the conversation in agent-memory and the workflow state in agent-workflow.](https://www.diagrid.io/university-images/dapr-agents/2-durable-agent-http/loop-v1.png)
+
 The agent has two kinds of state, and each lives in its own Dapr state store:
 
 - **Memory** is the conversation: the messages between the user, the LLM and the tools.
@@ -207,6 +209,8 @@ The current temperature in London is 77°F.
 ```
 
 There is no `user:` block and no new `Function name: slow_weather_func` line. The log starts at the tool result, so the first LLM call was not repeated. Only the interrupted tool call ran again.
+
+![After the restart, the first call_llm comes from the history, run_tool runs again, and the second call_llm runs for the first time.](https://www.diagrid.io/university-images/dapr-agents/2-durable-agent-http/resume-v1.png)
 
 Use the **curl** window to check that the same instance has completed:
 

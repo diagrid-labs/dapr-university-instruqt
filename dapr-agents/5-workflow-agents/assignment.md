@@ -27,6 +27,8 @@ A multi-agent system has several specialized agents that work on a problem toget
 
 Here the workflow calls each agent as a *child workflow*. An agent runs as a workflow in its own Dapr app, and the parent workflow starts it with a call to that app and waits for its answer.
 
+![support_workflow in the workflow app calls triage_agent in the triage-agent app as a child workflow first, then expert_agent in the expert-agent app. The triage agent has the tool get_customer_info.](https://www.diagrid.io/university-images/dapr-agents/5-workflow-agents/children-v1.png)
+
 ## 2. The code
 
 The demo has three apps, and they start from one `dapr.yaml`: `triage-agent`, `expert-agent` and `workflow`. Use the **Editor** tab and open `06_workflow_agents.py` in the `agents/python/demo5-workflow-agents/workflow` folder:
