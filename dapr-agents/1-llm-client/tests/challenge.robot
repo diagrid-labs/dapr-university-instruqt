@@ -14,7 +14,7 @@ Resource          ../../../tools/track-tester/resources/agents.resource
 Suite Teardown    Terminate All Processes    kill=True
 
 *** Variables ***
-${LOG}                ${TEMPDIR}/dapr-agents-ch1.log
+${APP_LOG}                ${TEMPDIR}/dapr-agents-ch1.log
 # The page's "Before you start" check: the sandbox setup leaves this file when no OpenAI key was
 # provisioned. Neither the sandbox nor CI has it when the key is there.
 ${KEY_CHECK}          test -f /var/lib/lab-setup/openai-key-missing && echo "The OpenAI API key was not provisioned for this sandbox." || echo "The OpenAI API key is ready."
@@ -35,12 +35,12 @@ LLM Client Answers Through The Conversation API
     Should Be Equal    ${ready}    ${KEY_READY}
 
     # Run the demo as the page shows it. The script exits after its answer; the sidecar stays up.
-    Start Agent Demo    ${DEMO1}    log=${LOG}
-    Wait Until Log Contains    ${LOG}    Response:    120s
-    ${log}=    Get File    ${LOG}
-    Should Match Regexp    ${log}    Response:\\s+\\S
-    Should Not Contain    ${log}    401
-    Wait Until Log Contains    ${LOG}    Exited App successfully    60s
+    Start Agent Demo    ${DEMO1}    log=${APP_LOG}
+    Wait Until Log Contains    ${APP_LOG}    Response:    120s
+    ${output}=    Get File    ${APP_LOG}
+    Should Match Regexp    ${output}    Response:\\s+\\S
+    Should Not Contain    ${output}    401
+    Wait Until Log Contains    ${APP_LOG}    Exited App successfully    60s
 
     # The Dashboard's Applications and Components pages list the app and its two components.
     Wait Until Dashboard App Is Healthy    llm-client    60s
