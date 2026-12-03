@@ -15,6 +15,8 @@ As in the previous lab, clear the agent registry first, so that an agent from an
 docker exec dapr_redis sh -c "redis-cli --scan --pattern 'agents:*' | xargs -r redis-cli DEL"
 ```
 
+The command prints the number of registry entries it deleted. It prints nothing if there were none, and that is fine. Agents register again when they start.
+
 ## 1. How this differs from the previous lab
 
 The agent is the same: the same `WeatherAgent`, the same `slow_weather_func` tool, the same memory and workflow state stores. Two things change:
@@ -109,7 +111,7 @@ WeatherAgent(assistant):
 The current temperature in London is 73°F.
 ```
 
-The words of the answer and the temperature will differ. What matters is the structure: the task came in as a message, the LLM asked for the tool `slow_weather_func`, the tool ran, and the LLM turned its result into an answer. The agent may print a short summary after that as well. The first block starts with `on-behalf-of durable-agent-subscriber(user):` instead of `user:`, because the task came from a message instead of an HTTP request. The whole run takes about 10 seconds.
+The words of the answer and the temperature will differ. What matters is the structure: the task came in as a message, the LLM asked for the tool `slow_weather_func`, the tool ran, and the LLM turned its result into an answer. The agent may print a short summary after that as well. The first block starts with `on-behalf-of durable-agent-subscriber(user):` instead of `user:`, because the task came from a message instead of an HTTP request. The whole run takes about 10 seconds. You can also follow the same conversation on the **Logs** page of the Dev Dashboard: select the app `durable-agent-subscriber`.
 
 ## 5. See the workflow on the Dev Dashboard
 

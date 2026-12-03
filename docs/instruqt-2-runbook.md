@@ -798,7 +798,6 @@ The work is in two PRs, merged in this order, as for module 3.2.0:
 5. **Merge PR 2.** Rebase it onto `main` first. `lab-validate`, `dapr-101-result`,
    `dapr-secrets-result`, `dapr-pubsub-result`, `dapr-bindings-result`, `dapr-workflow-101-result`
    and `dapr-actors-result` must be green, and the `dapr-workflow-aspire` workflow run on the PR too. Then merge.
-   (Once `dapr-agents` is added, `dapr-agents-result` joins this list.)
 6. **Check the six existing labs synced** and pin `3.3.0`. Start one and open the **Dev
    Dashboard** tab. **Expected:** no promotion banner, the Resources sidebar collapsed, and the
    pages the lab uses (Applications, Logs, Workflows, State, Subscriptions, Components) as before.

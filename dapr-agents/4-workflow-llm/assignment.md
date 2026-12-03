@@ -6,9 +6,6 @@ In this lab, you'll run a Dapr workflow that chains two LLM calls in a fixed ord
 
 If an application is still running in the **Dapr CLI** window, stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 ## 1. Workflows and agents
 
 The previous labs used a `DurableAgent`: the LLM decides which tool to call and when it's done. A Dapr workflow works the other way around. You decide the steps, and the LLM does the work inside them.
@@ -48,7 +45,16 @@ def write_blog(ctx, outline: str) -> str:
 - Dapr saves the result of each activity. If the app stops after the outline, it continues with the blog post and doesn't ask the LLM for the outline again.
 - When the app starts, it schedules one workflow for the topic `AI Agents`, waits until it completes and prints the result. There is no HTTP endpoint and no agent.
 
-## 3. Run the workflow
+## 3. How this works
+
+1. The first activity asks the LLM for an outline of the topic.
+2. The outline is the input of the second activity, which asks the LLM for the blog post.
+3. The blog post is the output of the workflow. The workflow engine saves the result of every step, so the order and the progress don't depend on the LLM.
+
+## 4. Run the workflow
+
+> [!IMPORTANT]
+> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
 Use the **Dapr CLI** window to go to the demo folder:
 
@@ -79,21 +85,15 @@ The text of the blog post will differ. What matters is the structure: the workfl
 
 The app exits when it's done. The Dapr sidecar keeps running, so the Dev Dashboard can still show the workflow.
 
-## 4. See the workflow on the Dev Dashboard
+## 5. See the workflow on the Dev Dashboard
 
-Open the **Dev Dashboard** tab and go to the **Workflows** page. The **Workflow executions** list has a row for `analyze_topic` with the app `workflow-llms` and the status `COMPLETED`.
+Open the **Dev Dashboard** tab and go to the **Workflows** page. The **Workflow executions** list has a row for `analyze_topic` with the app `workflow-llms` and the status `COMPLETED`. If you ran the workflow before, there is a row for each run: pick the newest one.
 
 Select the instance. The details show the **Input** (`AI Agents`), the **Output** (the blog post) and the **Events**: a `create_outline` activity, followed by a `write_blog` activity. These are the two steps of the workflow, in the order they ran.
 
-## 5. Stop the application
+## 6. Stop the application
 
 Use the **Dapr CLI** window to stop the Dapr sidecar by pressing `Ctrl+C`.
-
-## 6. How this works
-
-1. The first activity asks the LLM for an outline of the topic.
-2. The outline is the input of the second activity, which asks the LLM for the blog post.
-3. The blog post is the output of the workflow. The workflow engine saves the result of every step, so the order and the progress don't depend on the LLM.
 
 ---
 

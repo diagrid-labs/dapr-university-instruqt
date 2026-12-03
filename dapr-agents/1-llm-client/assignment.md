@@ -34,7 +34,7 @@ You'll meet `DurableAgent` in the next labs. In this lab you start with the laye
 
 ## 2. The components
 
-The demos in this track use two Dapr components. Use the **Editor** tab and open the `resources` folder. It holds the components that every demo in this track shares.
+The demos in this track use two Dapr components. Use the **Editor** tab and open the `agents/python/resources` folder. It holds the components that every demo in this track shares.
 
 `llm-provider.yaml` is the Conversation component:
 
@@ -85,7 +85,7 @@ A local file is convenient for development. In production you would use a secret
 
 ## 3. The code
 
-The demo app is `llm-client`. Use the **Editor** tab and open `01_llm_client.py` in the `demo1-llm-client/llm-client` folder:
+The demo app is `llm-client`. Use the **Editor** tab and open `01_llm_client.py` in the `agents/python/demo1-llm-client/llm-client` folder:
 
 ```python,nocopy
 from dapr_agents.llm import DaprChatClient
@@ -129,6 +129,9 @@ It takes a few seconds for the answer to appear, because the call goes all the w
 ```
 
 The words of the answer will differ. The model has no tools in this lab, so it can't look up the weather and usually says so. What matters is that the `Response:` line is there: your script called an LLM through Dapr.
+
+> [!NOTE]
+> If the **Dapr CLI** window shows an error with `401` instead of a `Response:` line, the OpenAI API key isn't valid. Restart this track from Dapr University. If it still happens after that, send me [an email](mailto:marc@diagrid.io).
 
 After the answer, the script ends with `Exited App successfully`. The app has stopped, but its Dapr sidecar keeps running until you press `Ctrl+C`.
 

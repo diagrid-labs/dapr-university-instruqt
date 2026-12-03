@@ -15,6 +15,8 @@ As in the earlier agent labs, clear the agent registry first. An agent from an e
 docker exec dapr_redis sh -c "redis-cli --scan --pattern 'agents:*' | xargs -r redis-cli DEL"
 ```
 
+The command prints the number of registry entries it deleted. It prints nothing if there were none, and that is fine. Agents register again when they start.
+
 ## 1. Multi-agent systems
 
 A multi-agent system has several specialized agents that work on a problem together. Each agent has its own role, instructions and tools, and something coordinates them. In Dapr Agents, that coordinator can be a Dapr workflow:
@@ -111,14 +113,14 @@ The words will differ. What matters is the structure:
 
 ## 5. See the workflows on the Dev Dashboard
 
-Open the **Dev Dashboard** tab and go to the **Workflows** page. The **Workflow executions** list shows the parent, `support_workflow`, with the app `workflow` and the status `COMPLETED`. Switch on **Show child workflows** to see the other two rows:
+Open the **Dev Dashboard** tab and go to the **Workflows** page. The **Workflow executions** list shows the parent, `support_workflow`, with the app `workflow` and the status `COMPLETED`. If you ran the workflow before, each run has its own rows: pick the newest `support_workflow` row. Switch on **Show child workflows** to see the other two rows:
 
 - `dapr.agents.triage_agent.workflow` in the app `triage-agent`
 - `dapr.agents.expert_agent.workflow` in the app `expert-agent`
 
 Select the `support_workflow` instance. The **Events** show the two child workflows being created, one after the other, and completing. Select a child to see the agent's own steps: the LLM calls and the `get_customer_info` tool call.
 
-There are exactly two child workflows, one per agent. That's the workflow doing the orchestration, and not the agents deciding to call each other.
+In the newest run there are exactly two child workflows, one per agent. That's the workflow doing the orchestration, and not the agents deciding to call each other.
 
 ## 6. Stop the applications
 

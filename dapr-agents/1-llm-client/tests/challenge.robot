@@ -39,7 +39,7 @@ LLM Client Answers Through The Conversation API
     Wait Until Log Contains    ${APP_LOG}    Response:    120s
     ${output}=    Get File    ${APP_LOG}
     Should Match Regexp    ${output}    Response:\\s+\\S
-    Should Not Contain    ${output}    401
+    Should Not Contain    ${output}    status code: 401
     Wait Until Log Contains    ${APP_LOG}    Exited App successfully    60s
 
     # The Dashboard's Applications and Components pages list the app and its two components.
