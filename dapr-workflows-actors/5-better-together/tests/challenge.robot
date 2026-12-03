@@ -49,8 +49,11 @@ ${REPAIR_GET}       curl -s http://localhost:5301/repairs/repair-node-a2-1 | jq
 ${INSPECT}          curl -s -w ' \%{http_code}\\n' -X POST http://localhost:5301/repairs/repair-node-a2-1/inspection | jq
 ${WF_LIST}          dapr workflow list -a engineering
 ${REPAIR_ID}        repair-node-a2-1
-# The page's expected output of the leftover check when no workflow of app engineering is left.
-${WF_LIST_EMPTY}    ❌  No workflow found in namespace "default" for app ID "engineering"
+# The page's expected output of the leftover check when no workflow of app engineering is left,
+# compared with `Should Contain` like the dapr-workflow-101 suites do. The CLI prints the line with
+# an emoji and two spaces (the page shows it the same way); a Robot variable can't hold the two
+# spaces as written, because two or more spaces separate cells.
+${WF_LIST_EMPTY}    No workflow found in namespace "default" for app ID "engineering"
 # The answers, as compact JSON (jq prints them formatted). .NET and TypeScript write 80, 95 and
 # 96, Python and Java 80.0, 95.0 and 96.0 (JSON numbers per language, as on page 1).
 ${SENSOR_NEW}       {"sensorId":"node-a2","lastReading":null,"readings":0,"mode":"active","repairs":0}
@@ -141,10 +144,20 @@ TypeScript Better Together Timeout
 Clean Up And Stop
     # The page's clean-up, repeated for a test that failed before it: terminate this track's
     # workflows that still run, purge this page's repairs, stop the apps. Results are ignored.
-    # Only repair- IDs are touched, never `purge --all`.
+    # Only repair- IDs are touched, never `purge --all`. Then remove the Scheduler jobs of this
+    # page's repair IDs, so a test that failed right after a terminate or a purge (the seeded
+    # repair of Walk Through Better Together) leaves no timer behind for the next test.
     Purge Track Workflows    repair-node-a2-1    repair-node-a2-2
     Stop The Demo
+    Remove The Repair Jobs
     Remove Environment Variable    INSPECTION_TIMEOUT_SECONDS
+
+Remove The Repair Jobs
+    # The Scheduler jobs (durable timers) of this page's workflow repairs, with the apps stopped.
+    # Only these two instance IDs, never `delete-all workflow`.
+    FOR    ${id}    IN    repair-node-a2-1    repair-node-a2-2
+        Run And Expect RC Zero    dapr scheduler delete-all workflow/${ENG_APP}/${id}
+    END
 
 Pretty Values
     # The values as jq prints them, one after the other: each one formatted, a status line (202)
@@ -267,7 +280,7 @@ Follow The Leftover Repair Check
     Should Be Empty    ${rows}    msg=Second list:\n${result.stdout}
     ${out}=    Set Variable    ${result.stdout.strip()}
     IF    not $out.startswith('NAME')
-        Should Be Equal    ${out}    ${WF_LIST_EMPTY}
+        Should Contain    ${out}    ${WF_LIST_EMPTY}
     END
 
 Walk Through Better Together
@@ -361,6 +374,8 @@ Check The Timeout Path
     ${demo_dir}=    Set Variable    ${WA_BASE}/${DEMO5}[${lang}]
     Build Step For    ${lang}    ${demo_dir}
     Run The Clean Start
+    # Not a page step: start from the same state whatever the previous test left.
+    Remove The Repair Jobs
     # `dapr run -f .` passes its environment on to both apps.
     Set Environment Variable    INSPECTION_TIMEOUT_SECONDS    5
     Start The Demo    ${demo_dir}    ${TIMEOUT_LOG}    ${timeout}

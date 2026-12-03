@@ -95,14 +95,24 @@ Start The Demo
     # Ready when both apps answer (a request to / calls no actor and starts no workflow), the
     # sensor-grid sidecar lists ${actor_type}, and the engineering sidecar lists the internal
     # workflow actor type, which it registers once the app's workflow runtime has connected.
+    # If they don't get ready, the tail of the `dapr run` output is logged as a warning before the
+    # test fails: the log file stays on the runner, so it is the only trace in CI of why an app
+    # didn't come up.
     [Arguments]    ${demo_dir}    ${log}    ${timeout}=180s    ${actor_type}=HullSensor
     Start Background Process    ${DAPR_RUN}    ${log}    app    cwd=${demo_dir}
-    Wait Until App Responds    ${SENSOR_URL}/    ${timeout}
-    Wait Until App Responds    ${ENG_URL}/    ${timeout}
-    Wait Until Keyword Succeeds    60s    1s    Run And Expect RC Zero
-    ...    curl -s http://localhost:${SENSOR_DAPR_HTTP_PORT}/v1.0/metadata | jq -e '.actorRuntime.activeActors[]? | select(.type == "${actor_type}")'
-    Wait Until Keyword Succeeds    60s    1s    Run And Expect RC Zero
-    ...    curl -s http://localhost:${ENG_DAPR_HTTP_PORT}/v1.0/metadata | jq -e '.actorRuntime.activeActors[]? | select(.type == "dapr.internal.default.${ENG_APP}.workflow")'
+    TRY
+        Wait Until App Responds    ${SENSOR_URL}/    ${timeout}
+        Wait Until App Responds    ${ENG_URL}/    ${timeout}
+        Wait Until Keyword Succeeds    60s    1s    Run And Expect RC Zero
+        ...    curl -s http://localhost:${SENSOR_DAPR_HTTP_PORT}/v1.0/metadata | jq -e '.actorRuntime.activeActors[]? | select(.type == "${actor_type}")'
+        Wait Until Keyword Succeeds    60s    1s    Run And Expect RC Zero
+        ...    curl -s http://localhost:${ENG_DAPR_HTTP_PORT}/v1.0/metadata | jq -e '.actorRuntime.activeActors[]? | select(.type == "dapr.internal.default.${ENG_APP}.workflow")'
+    EXCEPT    AS    ${error}
+        ${output}=    Get File    ${log}    encoding_errors=replace
+        ${tail}=    Evaluate    "\\n".join($output.splitlines()[-60:])
+        Log    The demo didn't get ready. Last lines of ${log}:\n${tail}    WARN
+        Fail    ${error}
+    END
 
 Stop The Demo
     # The page's Ctrl+C in the Dapr CLI window, then wait until every port is released. Also stops
