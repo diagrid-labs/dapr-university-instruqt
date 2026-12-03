@@ -18,7 +18,7 @@ resource "lab" "main" {
 
     Lieutenant Commander Dayo Okafor, the chief engineer, has put you on it. You'll bring the sensor grid back up and find out why section A can't agree, and you'll pick the right Dapr tool for each job on the way.
 
-    New to Dapr workflows or actors? Complete the `dapr-workflow-101` and `dapr-actors` tracks first. They help, but you don't need them.
+    New to Dapr workflows or actors? Complete the Dapr Workflow 101 and Dapr Actors tracks first. They help, but you don't need them.
 
     Enjoy some cellular automata art while the sandbox is being prepared.
 
