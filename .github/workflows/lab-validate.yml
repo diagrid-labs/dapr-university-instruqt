@@ -35,14 +35,14 @@ jobs:
         run: instruqt version
       - name: Check formatting
         run: |
-          for dir in modules/dapr-sandbox dapr-secrets dapr-pubsub dapr-101 dapr-bindings dapr-workflow-101 dapr-workflow-aspire dapr-actors; do
+          for dir in modules/dapr-sandbox dapr-secrets dapr-pubsub dapr-101 dapr-bindings dapr-workflow-101 dapr-workflow-aspire dapr-actors dapr-workflows-actors; do
             instruqt lab format "$dir"
           done
           # `instruqt lab format` always exits 0 and rewrites in place, so a diff means unformatted HCL.
           git diff --exit-code
       - name: Check referenced files exist
         run: |
-          for dir in modules/dapr-sandbox dapr-secrets dapr-pubsub dapr-101 dapr-bindings dapr-workflow-101 dapr-workflow-aspire dapr-actors; do
+          for dir in modules/dapr-sandbox dapr-secrets dapr-pubsub dapr-101 dapr-bindings dapr-workflow-101 dapr-workflow-aspire dapr-actors dapr-workflows-actors; do
             python3 tools/track-tester/ci/check_lab_paths.py "$dir"
           done
       - name: Validate module
@@ -58,10 +58,11 @@ jobs:
           tools/track-tester/ci/validate-lab.sh dapr-workflow-101 modules/dapr-sandbox
           tools/track-tester/ci/validate-lab.sh dapr-workflow-aspire modules/dapr-sandbox
           tools/track-tester/ci/validate-lab.sh dapr-actors modules/dapr-sandbox
+          tools/track-tester/ci/validate-lab.sh dapr-workflows-actors modules/dapr-sandbox
       - name: Shellcheck lab and module scripts
         run: |
           # --shell=bash: the legacy per-challenge setup/check/solve scripts have no shebang.
-          find modules dapr-secrets dapr-pubsub dapr-101 dapr-bindings dapr-workflow-101 dapr-workflow-aspire dapr-actors -path '*/scripts/*.sh' -print0 | sort -z \
+          find modules dapr-secrets dapr-pubsub dapr-101 dapr-bindings dapr-workflow-101 dapr-workflow-aspire dapr-actors dapr-workflows-actors -path '*/scripts/*.sh' -print0 | sort -z \
             | xargs -0 shellcheck --shell=bash
       - name: Harness unit tests
         run: (cd tools/track-tester && uv sync && uv run pytest -v)
