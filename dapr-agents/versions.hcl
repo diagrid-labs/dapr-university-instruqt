@@ -7,11 +7,10 @@ variable "dapr_runtime_version" {
   default     = "1.19.2"
 }
 
-# TEMPORARY: this is the head of diagrid-labs/university-labs PR #19 (branch dev-1001-agents-demos),
-# which is not merged yet. Replace it with the merge commit SHA of that PR before this lab merges.
+# The merge commit of diagrid-labs/university-labs PR #19, which added the agents/ demos.
 variable "tracks_src_ref" {
   description = "Commit of diagrid-labs/university-labs that the lab checks out after cloning."
-  default     = "b2d033f45f203bf4f4eb89ebfdb4af7d641c8860"
+  default     = "dcb0733c54cf0e559af77c1a84488869667649bc"
 }
 
 # The OpenAI key for the demos. It is the Instruqt team secret OPENAI_API_KEY (Building blocks >
