@@ -18,6 +18,7 @@ FINAL_PAGES = {
     "dapr-pubsub": "6-swap-the-broker",
     "dapr-workflow-aspire": "4-run-and-inspect",
     "dapr-actors": "4-life-support",
+    "dapr-workflows-actors": "5-better-together",
 }
 
 FEEDBACK = re.compile(r'<instruqt-feedback id="([a-z0-9-]+)"></instruqt-feedback>')
