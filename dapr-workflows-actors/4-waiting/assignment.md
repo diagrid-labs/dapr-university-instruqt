@@ -30,6 +30,8 @@ A drone is dispatched (about 1 second), it applies a patch (about 1 second), the
 
 - **The workflow way** is `HullRepairWorkflow` in `engineering`, in straight-line code: two activities, a durable timer of 10 seconds, a wait for the external event `InspectionPassed` with a timeout, and the restore activity. It sets the custom status `CURING`, then `AWAITING_INSPECTION`.
 
+![The HullRepair actor moves from CURING to AWAITING_INSPECTION when the CureComplete reminder fires after 10 seconds, and on to COMPLETED, RESTORED or ESCALATED, on the inspection or when the InspectionTimeout reminder fires after 300 seconds. HullRepairWorkflow waits in code order: a 10 second timer, a wait for InspectionPassed with a 300 second timeout, and the restore activity.](https://www.diagrid.io/university-images/dapr-workflows-actors/4-waiting/waiting-v1.png)
+
 Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo4-Waiting`, `python/demo4-waiting`, `java/demo4-waiting` or `typescript/demo4-waiting`.
 
 <details>

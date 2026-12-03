@@ -301,6 +301,8 @@ All three nodes now show `"firmware": "2.4"`. The workflow finished its own roll
 
 Open the **Workflows** page of the **Dev Dashboard** and select `rollout-001`. It's `COMPLETED`, and after the restart its **Event history** carries on with `InstallFirmwareActivity` for `node-a2` and `node-a3` and ends with `ExecutionCompleted`. On the **Actors** page, select `HullSensor`: it now lists all three nodes, and each node's **State** shows `firmware` `"2.4"`.
 
+![After the crash and the restart, the actor rollout of SensorHub hub-a leaves node-a1 on 2.4 and node-a2 and node-a3 on 2.3, and nothing resumes. The workflow rollout rollout-001 resumes and ends COMPLETED, with all three nodes on 2.4.](https://www.diagrid.io/university-images/dapr-workflows-actors/2-crash-halfway/crash-v1.png)
+
 What happened after the restart:
 
 - **Completed steps didn't run again.** Dapr saved the result of each finished activity in the workflow's history, replayed the workflow code from that history and carried on with the first node that wasn't done.

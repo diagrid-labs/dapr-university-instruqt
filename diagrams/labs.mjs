@@ -44,6 +44,11 @@ export const PAGES = {
   'workflow-aspire-2-workflow': { page: 'dapr-workflow-aspire/2-write-the-workflow', file: 'workflow.png' },
   'workflow-aspire-3-apphost': { page: 'dapr-workflow-aspire/3-orchestrate-with-aspire', file: 'apphost.png' },
   'workflow-aspire-4-resume': { page: 'dapr-workflow-aspire/4-run-and-inspect', file: 'resume.png' },
+  'workflows-actors-1-thing-process': { page: 'dapr-workflows-actors/1-thing-and-process', file: 'thing-and-process.png' },
+  'workflows-actors-2-crash': { page: 'dapr-workflows-actors/2-crash-halfway', file: 'crash.png' },
+  'workflows-actors-3-keys': { page: 'dapr-workflows-actors/3-telemetry-firehose', file: 'keys.png' },
+  'workflows-actors-4-waiting': { page: 'dapr-workflows-actors/4-waiting', file: 'waiting.png' },
+  'workflows-actors-5-loop': { page: 'dapr-workflows-actors/5-better-together', file: 'loop.png' },
 };
 
 // The URL a page uses for its image: the current hosted version on www.diagrid.io

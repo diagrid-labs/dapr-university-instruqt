@@ -23,6 +23,8 @@ This demo puts the two tools in one design. The `HullSensor` actor takes every r
 - **A second hot reading starts nothing.** The sensor is in `maintenance`, so it records the reading and starts no second repair.
 - **The workflow hands the sensor back.** `HullRepairWorkflow` is the repair workflow from the previous lab. Its last activity, `RestoreSensorActivity`, calls `CompleteRepair` on the `HullSensor` actor in `sensor-grid`, which sets `mode` back to `active`.
 
+![On a hot reading, the HullSensor actor node-a2 in sensor-grid starts HullRepairWorkflow in engineering with service invocation. The workflow's last activity, RestoreSensorActivity, calls CompleteRepair on the actor and hands the sensor back.](https://www.diagrid.io/university-images/dapr-workflows-actors/5-better-together/loop-v1.png)
+
 Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo5-BetterTogether`, `python/demo5-better-together`, `java/demo5-better-together` or `typescript/demo5-better-together`.
 
 <details>

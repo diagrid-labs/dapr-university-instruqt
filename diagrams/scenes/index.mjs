@@ -34,6 +34,11 @@ import workflowAspire1Architecture from './workflow-aspire-1-architecture.mjs';
 import workflowAspire2Workflow from './workflow-aspire-2-workflow.mjs';
 import workflowAspire3Apphost from './workflow-aspire-3-apphost.mjs';
 import workflowAspire4Resume from './workflow-aspire-4-resume.mjs';
+import workflowsActors1ThingProcess from './workflows-actors-1-thing-process.mjs';
+import workflowsActors2Crash from './workflows-actors-2-crash.mjs';
+import workflowsActors3Keys from './workflows-actors-3-keys.mjs';
+import workflowsActors4Waiting from './workflows-actors-4-waiting.mjs';
+import workflowsActors5Loop from './workflows-actors-5-loop.mjs';
 
 export const scenes = {
   'actors-1-lifecycle': actors1Lifecycle,
@@ -72,4 +77,9 @@ export const scenes = {
   'workflow-aspire-2-workflow': workflowAspire2Workflow,
   'workflow-aspire-3-apphost': workflowAspire3Apphost,
   'workflow-aspire-4-resume': workflowAspire4Resume,
+  'workflows-actors-1-thing-process': workflowsActors1ThingProcess,
+  'workflows-actors-2-crash': workflowsActors2Crash,
+  'workflows-actors-3-keys': workflowsActors3Keys,
+  'workflows-actors-4-waiting': workflowsActors4Waiting,
+  'workflows-actors-5-loop': workflowsActors5Loop,
 };

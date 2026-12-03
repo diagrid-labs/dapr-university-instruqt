@@ -26,6 +26,8 @@ Actors and workflows have a lot in common. Both keep state, both survive a resta
 - A hull sensor is a thing. It exists, it keeps reporting, and it holds its *current* state: the last reading. A Dapr *actor* fits: one actor per sensor ID, activated when it's called and deactivated when it's idle, with its state kept in the state store.
 - A self-test is a process. It starts, runs its steps in order and ends. A Dapr *workflow* fits: Dapr saves each step as it completes, so the workflow keeps the *history* of what happened, and the run ends with an output.
 
+![The HullSensor actor node-a1 takes 3 readings and overwrites its state each time, so it keeps only its current value: lastReading 42 and readings 3. DiagnoseSensorWorkflow runs CheckPowerActivity, CheckSignalActivity and CheckCalibrationActivity in order and ends COMPLETED, with 12 history events.](https://www.diagrid.io/university-images/dapr-workflows-actors/1-thing-and-process/thing-and-process-v1.png)
+
 Now open the demo code. Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo1-ThingAndProcess`, `python/demo1-thing-and-process`, `java/demo1-thing-and-process` or `typescript/demo1-thing-and-process`. It holds two apps, and one `dapr.yaml` starts both:
 
 - `sensor-grid` hosts the `HullSensor` actor, with two pieces of state: `lastReading`, the latest hull temperature, and `readings`, how many it has had. Its endpoints `POST /sensors/{sensorId}/readings` and `GET /sensors/{sensorId}` listen on port 5601.

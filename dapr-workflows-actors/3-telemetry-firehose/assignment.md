@@ -261,6 +261,8 @@ Open the **Workflows** page of the **Dev Dashboard** and type `reading-` in the 
 
 The workflow way also does more work per reading: it starts a workflow, schedules an activity and writes the history. How long that takes depends on the machine and the language, and this lab doesn't compare the two `durationMs` values. Compare the keys.
 
+![100 readings as actor calls overwrite the two keys of HullSensor node-a1, lastReading and readings. 100 readings the workflow way start 100 workflows, and each one leaves 8 keys of history events, metadata and customStatus: 800 keys.](https://www.diagrid.io/university-images/dapr-workflows-actors/3-telemetry-firehose/keys-v1.png)
+
 Workflows still fit a process that needs a durable history. For a rollout or a repair, the history is a fair price. For every reading of a busy sensor, it isn't. Keep the current value in the actor, and start a workflow only for a reading that needs action. The last lab of this track does exactly that.
 
 ## 5. Purge the history
