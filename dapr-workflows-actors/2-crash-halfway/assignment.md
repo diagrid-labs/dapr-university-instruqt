@@ -270,7 +270,7 @@ sensor-grid HullSensor node-a3 firmware 2.4 installed
 
 Your output also has the `== APP - sensor-grid ==` prefix, a logger prefix and some `activated` lines around these two.
 
-If you were late, fewer nodes are left after the restart, and the rest of the lab works the same way. If nothing resumes because `Ctrl+C` came after the rollout finished or before `node-a1` was installed, the status below is already `COMPLETED` and the history doesn't continue. In that case, purge `rollout-001`, run the clean start from **Before you start**, and repeat this step. Use the **curl** window to read the rollout. If the status is still `RUNNING`, wait a few seconds and run it again:
+If you were late, fewer nodes are left after the restart, and the rest of the lab works the same way. If nothing resumes because the rollout had already finished when you pressed `Ctrl+C`, the status below is already `COMPLETED` and the history doesn't continue. If that happens, purge `rollout-001`, run the clean start from **Before you start**, and repeat this step. Use the **curl** window to read the rollout. If the status is still `RUNNING`, wait a few seconds and run it again:
 
 ```bash,run
 curl -s http://localhost:5301/rollouts/rollout-001 | jq

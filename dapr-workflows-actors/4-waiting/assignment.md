@@ -375,11 +375,11 @@ The actor answered `409` to the same early call, because a hand-written state ma
 
 Both versions survive a restart, because reminders and durable timers live in the Dapr Scheduler. In the actor, you keep track of the stages, the guards and two reminders; in the workflow, Dapr does, and the code reads in the order things happen.
 
-**If nobody inspects.** After 300 seconds, the actor's `InspectionTimeout` reminder and the workflow's timeout both end the repair as `ESCALATED`, and the restore step still runs, so the sensor is handed back either way. You don't have to wait for it here.
+If nobody inspects: after 300 seconds, the actor's `InspectionTimeout` reminder and the workflow's timeout both end the repair as `ESCALATED`, and the restore step still runs, so the sensor is handed back either way. You don't have to wait for it here.
 
-**One-shot reminders.** Each reminder here fires once. In Dapr 1.19.2, a reminder with a period of zero fires non-stop in every SDK, so don't use that. Python, Java and TypeScript register the reminder with a due time and no period, and Dapr removes it after it fires. .NET (`Dapr.Actors.Next`) requires a period, so it registers a long period, `@every 24h0m0s`, plus a TTL (time to live) just after the due time, which removes the reminder after its first firing.
+One-shot reminders: each reminder here fires once. In Dapr 1.19.2, a reminder with a period of zero fires non-stop in every SDK, so don't use that. Python, Java and TypeScript register the reminder with a due time and no period, and Dapr removes it after it fires. .NET (`Dapr.Actors.Next`) requires a period, so it registers a long period, `@every 24h0m0s`, plus a TTL (time to live) just after the due time, which removes the reminder after its first firing.
 
-**The opposite mistake** is a workflow used as an entity: an eternal workflow (continue-as-new) that holds a sensor's state and takes "method calls" as external events. It works, but every call is a history write, and there's no entity-style state read. A sensor that exists and gets called over and over is an actor.
+The opposite mistake is a workflow used as an entity: an eternal workflow (continue-as-new) that holds a sensor's state and takes "method calls" as external events. It works, but every call is a history write, and there's no entity-style state read. A sensor that exists and gets called over and over is an actor.
 
 Actor reminders are still the right tool for an actor's own scheduled work, such as a sensor that recalibrates itself every hour: one entity and one schedule, with no process to follow step by step.
 

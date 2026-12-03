@@ -323,7 +323,7 @@ Use the **Dapr CLI** window to stop both applications by pressing `Ctrl+C`.
 
 ---
 
-The *Meridian* clears the Tessaly Drift with section A on one firmware version and every hot sensor able to call for its own repair. You've built the design most real systems end up with: the actor notices, the workflow runs the process, and the actor's state keeps it from running twice. Captain Ilsa Varn wants a report before the next crossing, and Okafor hands that job to you.
+The *Meridian* clears the Tessaly Drift with section A on one firmware version and every hot sensor able to call for its own repair. You've built a design that fits many systems: the actor notices, the workflow runs the process, and the actor's state keeps it from running twice. Captain Ilsa Varn wants a report before the next crossing, and Okafor hands that job to you.
 
 ## Your report to the captain
 
