@@ -28,7 +28,7 @@ When a message arrives on the topic, the runner starts a workflow for it, and ea
 
 ## 2. The code
 
-The demo app is `durable-agent-subscriber`. Use the **Editor** tab and open `04_durable_agent_pubsub.py` in the `agents/python/demo3-durable-agent-pubsub/durable-agent-subscriber` folder:
+The demo app is `durable-agent-subscriber`. Use the **Editor** tab and open `04_durable_agent_pubsub.py` in the `demo3-durable-agent-pubsub/durable-agent-subscriber` folder:
 
 ```python,nocopy
 pubsub=AgentPubSubConfig(

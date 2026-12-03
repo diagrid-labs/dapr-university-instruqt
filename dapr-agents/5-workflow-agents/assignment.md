@@ -31,7 +31,7 @@ Here the workflow calls each agent as a *child workflow*. An agent runs as a wor
 
 ## 2. The code
 
-The demo has three apps, and they start from one `dapr.yaml`: `triage-agent`, `expert-agent` and `workflow`. Use the **Editor** tab and open `06_workflow_agents.py` in the `agents/python/demo5-workflow-agents/workflow` folder:
+The demo has three apps, and they start from one `dapr.yaml`: `triage-agent`, `expert-agent` and `workflow`. Use the **Editor** tab and open `06_workflow_agents.py` in the `demo5-workflow-agents/workflow` folder:
 
 ```python,nocopy
 @wfr.workflow(name="support_workflow")

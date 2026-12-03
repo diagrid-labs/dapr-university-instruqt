@@ -20,7 +20,7 @@ This suits business-critical processes, where you need the intelligence of an LL
 
 ## 2. The code
 
-The demo app is `workflow-llms`. Use the **Editor** tab and open `05_workflow_llm.py` in the `agents/python/demo4-workflow-llm/workflow-llms` folder:
+The demo app is `workflow-llms`. Use the **Editor** tab and open `05_workflow_llm.py` in the `demo4-workflow-llm/workflow-llms` folder:
 
 ```python,nocopy
 @wfr.workflow(name="analyze_topic")

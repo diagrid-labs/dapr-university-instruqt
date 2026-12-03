@@ -17,7 +17,7 @@ Suite Teardown    Terminate All Processes    kill=True
 ${APP_LOG}                ${TEMPDIR}/dapr-agents-ch1.log
 # The page's "Before you start" check: `ls` of secrets.json, which the sandbox setup (and the CI
 # setup) writes only when an OpenAI key was provisioned. The page runs
-# ls ~/university-labs/agents/python/secrets.json
+# ls /root/university-labs/agents/python/secrets.json
 # and the suite lists the same file under ${AGENTS_BASE}, wherever the checkout is.
 ${KEY_FILE}           ${AGENTS_BASE}/secrets.json
 ${KEY_CHECK}          ls ${KEY_FILE}

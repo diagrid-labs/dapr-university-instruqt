@@ -32,7 +32,7 @@ The demo exposes the agent over HTTP. A task starts with `POST /agent/run`, whic
 
 ## 2. The code
 
-The demo app is `durable-agent`. Use the **Editor** tab and open `03_durable_agent_http.py` in the `agents/python/demo2-durable-agent-http/durable-agent` folder:
+The demo app is `durable-agent`. Use the **Editor** tab and open `03_durable_agent_http.py` in the `demo2-durable-agent-http/durable-agent` folder:
 
 ```python,nocopy
 weather_agent = DurableAgent(

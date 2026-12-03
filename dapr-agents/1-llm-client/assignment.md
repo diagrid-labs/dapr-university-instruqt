@@ -12,7 +12,7 @@ An OpenAI API key has already been provisioned for this sandbox, so you don't ne
 > When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
 ```bash,run
-ls ~/university-labs/agents/python/secrets.json
+ls /root/university-labs/agents/python/secrets.json
 ```
 
 The key is ready when the output is the path of `secrets.json`, the file the demos read the key from. If the output says `No such file or directory`, the key was not provisioned: restart this track from Dapr University. If the file is still missing after that, send me [an email](mailto:marc@diagrid.io) and we'll figure it out together.
@@ -34,7 +34,7 @@ You'll meet `DurableAgent` in the next labs. In this lab you start with the laye
 
 ## 2. The components
 
-The demos in this track use two Dapr components. Use the **Editor** tab and open the `agents/python/resources` folder. It holds the components that every demo in this track shares.
+The demos in this track use two Dapr components. Use the **Editor** tab and open the `resources` folder. It holds the components that every demo in this track shares.
 
 `llm-provider.yaml` is the Conversation component:
 
@@ -76,7 +76,7 @@ spec:
     value: ":"
 ```
 
-It reads its secrets from the file `secrets.json` in the `agents/python` folder, where the sandbox setup put your key. The path is relative to the folder of the app, which is why it goes up two levels. There is no need to open `secrets.json`.
+It reads its secrets from the file `secrets.json` at the top of the Editor's file tree (`/root/university-labs/agents/python` in the terminal), where the sandbox setup put your key. The path is relative to the folder of the app, which is why it goes up two levels. There is no need to open `secrets.json`.
 
 Together, the two components connect the app to OpenAI:
 
@@ -89,7 +89,7 @@ A local file is convenient for development. In production you would use a secret
 
 ## 3. The code
 
-The demo app is `llm-client`. Use the **Editor** tab and open `01_llm_client.py` in the `agents/python/demo1-llm-client/llm-client` folder:
+The demo app is `llm-client`. Use the **Editor** tab and open `01_llm_client.py` in the `demo1-llm-client/llm-client` folder:
 
 ```python,nocopy
 from dapr_agents.llm import DaprChatClient
