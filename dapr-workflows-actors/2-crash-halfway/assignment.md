@@ -200,7 +200,7 @@ curl -s -X POST http://localhost:5601/hubs/hub-a/rollout -H 'Content-Type: appli
 ```
 
 > [!IMPORTANT]
-> When `sensor-grid HullSensor node-a1 firmware 2.4 installed` appears, press `Ctrl+C` in the **Dapr CLI** window. You have about 3 seconds after the start.
+> When `sensor-grid HullSensor node-a1 firmware 2.4 installed` appears, press `Ctrl+C` in the **Dapr CLI** window. You have about 3 seconds: from the `node-a1` line until `node-a2` finishes.
 
 That's the power surge: it stops both apps and both sidecars while `node-a2` is installing. The **curl** window prints the error `ACTOR_CALL_FAILED` or nothing, depending on your language. Wait until the prompt is back (Java takes a few seconds), and use the **Dapr CLI** window to start the apps again, **without** the clean start:
 
@@ -234,7 +234,7 @@ curl -s http://localhost:5601/hubs/hub-a | jq
 }
 ```
 
-If you were late and `node-a2` also shows `2.4`, the fleet is still mixed. If all three show `2.4`, the rollout finished before the crash: stop the apps, run the block from **Before you start** again, start the apps and try again.
+If all three still show `2.3`, you pressed too early. Nothing was saved, so run the rollout again. If you were late and `node-a2` also shows `2.4`, the fleet is still mixed. If all three show `2.4`, the rollout finished before the crash: stop the apps, run the block from **Before you start** again, start the apps and try again.
 
 In the expected case, `node-a1` runs `2.4` and the other two still run `2.3`. Each actor turn is atomic, so `node-a2`, whose install was running, kept `2.3` and didn't end up half installed. But nothing ties the three turns together. The hub's place in its loop lived only in memory, so nothing remembers that a rollout was running, and nothing will finish it. The Dashboard's **Actors** page can't show this mixed fleet: `node-a2` and `node-a3` never saved a version, so their `2.3` is only the default in the code.
 
@@ -270,7 +270,7 @@ sensor-grid HullSensor node-a3 firmware 2.4 installed
 
 Your output also has the `== APP - sensor-grid ==` prefix, a logger prefix and some `activated` lines around these two.
 
-If you were late, fewer nodes are left after the restart, and the rest of the lab works the same way. If nothing resumes because the rollout had already finished when you pressed `Ctrl+C`, the status below is already `COMPLETED` and the history doesn't continue. If that happens, purge `rollout-001`, run the clean start from **Before you start**, and repeat this step. Use the **curl** window to read the rollout. If the status is still `RUNNING`, wait a few seconds and run it again:
+If you were late, fewer nodes are left after the restart, and the rest of the lab works the same way. Use the **curl** window to read the rollout. If the status is still `RUNNING`, wait a few seconds and run it again:
 
 ```bash,run
 curl -s http://localhost:5301/rollouts/rollout-001 | jq
@@ -290,6 +290,8 @@ curl -s http://localhost:5301/rollouts/rollout-001 | jq
   }
 }
 ```
+
+If no `installed` line appeared after the restart and the status was `COMPLETED` straight away, the rollout had already finished when you pressed `Ctrl+C`, and there was nothing left to resume. To try again, purge it with `dapr workflow purge rollout-001 -a engineering` in the **curl** window, stop the apps with `Ctrl+C` in the **Dapr CLI** window, run the clean start block from **Before you start**, start the apps with `dapr run -f .`, and repeat this step.
 
 Use the **curl** window to read the nodes once more:
 
