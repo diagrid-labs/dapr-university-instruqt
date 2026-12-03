@@ -248,7 +248,7 @@ def _unwrap_custom_status(raw):
     data = raw.encode("utf-8")
     text = raw
     if data[:1] == b"\x0a":
-        length = shift = pos = 0
+        length = shift = 0
         pos = 1
         while pos < len(data):
             byte = data[pos]
