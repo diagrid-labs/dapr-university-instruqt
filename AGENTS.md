@@ -175,9 +175,9 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 
 | Crew member | Role | Where |
 | --- | --- | --- |
-| Captain Ilsa Varn | Commanding officer. Authorizes warp jumps. | `dapr-workflow-101` page 5 (`"officer": "Captain Ilsa Varn"` in the authorize request); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`) |
-| Commander Anja Lindqvist | First officer, on the bridge. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`) |
-| Lieutenant Commander Dayo Okafor | Chief engineer. Runs the engineering console. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`) |
+| Captain Ilsa Varn | Commanding officer. Authorizes warp jumps. | `dapr-workflow-101` page 5 (`"officer": "Captain Ilsa Varn"` in the authorize request); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and pages 1 and 5 (story) |
+| Commander Anja Lindqvist | First officer, on the bridge. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` page 3 (story) |
+| Lieutenant Commander Dayo Okafor | Chief engineer. Runs the engineering console. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and every page (story) |
 | Ensign Mira Varga | Navigation officer. Plots courses. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`) |
 
 **The ship systems.**
