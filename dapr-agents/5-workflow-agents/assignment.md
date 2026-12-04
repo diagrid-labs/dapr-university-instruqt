@@ -66,16 +66,13 @@ Use the **Dapr CLI** window to go to the demo folder:
 cd /root/university-labs/agents/python/demo5-workflow-agents
 ```
 
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder, `demo5-workflow-agents`. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
-
 Run the three applications using the Dapr CLI:
 
 ```bash,run
 dapr run -f .
 ```
 
-The workflow starts by itself a few seconds after the apps are up, and takes about 15 to 20 seconds. The Editor may show a popup about an application running on port 5501 or 5502. Close the popup: there is no UI to open.
+The workflow starts by itself a few seconds after the apps are up, and takes about 15 to 20 seconds.
 
 ## 4. Follow the workflow
 

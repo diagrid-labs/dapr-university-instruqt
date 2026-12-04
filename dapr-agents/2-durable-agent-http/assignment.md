@@ -58,9 +58,6 @@ Use the **Dapr CLI** window to go to the demo folder:
 cd /root/university-labs/agents/python/demo2-durable-agent-http
 ```
 
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder, `demo2-durable-agent-http`. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
-
 Run the application using the Dapr CLI:
 
 ```bash,run

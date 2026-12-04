@@ -49,19 +49,13 @@ Use the **Dapr CLI** window to go to the demo folder:
 cd /root/university-labs/agents/python/demo3-durable-agent-pubsub
 ```
 
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder, `demo3-durable-agent-pubsub`. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
-
 Run the application using the Dapr CLI:
 
 ```bash,run
 dapr run -f .
 ```
 
-> [!IMPORTANT]
-> Wait until the agent has subscribed to its topic before continuing. This application keeps running until you stop it.
->
-> Open the **Dev Dashboard** tab, go to the **Subscriptions** page and look for a row with App `durable-agent-subscriber` and Topic `weather.requests`. The row appears a few seconds after you start the app, once the app has called `runner.subscribe`. The `Started Dapr with app id "durable-agent-subscriber"` line in the **Dapr CLI** window and a green dot on the **Applications** page only mean that the Dapr sidecar is up, not that the agent is listening yet.
+Wait until the agent has subscribed to its topic before continuing. Open the **Dev Dashboard** tab, go to the **Subscriptions** page and look for a row with App `durable-agent-subscriber` and Topic `weather.requests`. The row appears a few seconds after you start the app, once the app has called `runner.subscribe`. The `Started Dapr with app id "durable-agent-subscriber"` line in the **Dapr CLI** window and a green dot on the **Applications** page only mean that the Dapr sidecar is up, not that the agent is listening yet.
 
 ## 4. Publish a message
 

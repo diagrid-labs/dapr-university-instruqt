@@ -53,17 +53,11 @@ def write_blog(ctx, outline: str) -> str:
 
 ## 4. Run the workflow
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Dapr CLI** window to go to the demo folder:
 
 ```bash,run
 cd /root/university-labs/agents/python/demo4-workflow-llm
 ```
-
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder, `demo4-workflow-llm`. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
 
 Run the application using the Dapr CLI:
 
