@@ -12,6 +12,9 @@ the app of the dapr-actors demos, so those suites need no change; the dapr-workf
 pass `sensor-grid`. The workflow keywords take the app that hosts the workflows (`engineering`) as
 their first argument.
 
+The dapr-agents suites use the workflow and application functions at the end of the file
+(dashboard_workflow_status_of and friends), which take any app ID.
+
 The Dashboard URL comes from the DEV_DASHBOARD_URL environment variable, default
 http://localhost:9090 (the sandbox's port; ci/setup-dapr-actors.sh and
 ci/setup-dapr-workflows-actors.sh start it there too). Every keyword also takes `base_url`.
@@ -346,3 +349,128 @@ def workflow_waiting_on(app_id, instance_id, base_url=None):
             kind, name = "timer", ""
         items.append({"kind": kind, "name": name, "fireAt": fire_at, "offsetSeconds": offset})
     return items
+
+
+# --- Workflows and applications (dapr-agents suites) -------------------------------------------
+# Endpoints and shapes recorded in the daily-work spike notes 2026-12-02-dapr-agents-spike.md
+# (Dev Dashboard 0.0.32): GET /api/workflows?appId=..., GET /api/workflows/{appId}/{instanceId},
+# GET /api/workflows/appids, GET /api/apps, GET /api/apps/{appId}.
+
+
+def _workflow_items(app_id, base_url, extra=""):
+    path = f"/api/workflows?appId={urllib.parse.quote(app_id, safe='')}&limit=200{extra}"
+    body = _get(base_url, path) or {}
+    return body.get("items") or []
+
+
+def _app_ids_with_workflows(base_url):
+    return _get(base_url, "/api/workflows/appids") or []
+
+
+def _workflow_detail(instance_id, app_id, base_url):
+    """The detail of one instance; with no app_id, the first app that knows the instance."""
+    candidates = [app_id] if app_id else _app_ids_with_workflows(base_url)
+    for candidate in candidates:
+        status, body = _request(
+            base_url, f"/api/workflows/{urllib.parse.quote(candidate, safe='')}/{urllib.parse.quote(instance_id, safe=':')}")
+        if status == 200 and body:
+            return body
+    where = app_id or "any app"
+    raise AssertionError(f"The Dashboard has no workflow instance {instance_id} for {where}")
+
+
+def dashboard_workflow_status_of(instance_id, app_id=None, base_url=None):
+    """The status pill for an instance, upper case as the Workflows page shows it (COMPLETED)."""
+    return str(_workflow_detail(instance_id, app_id or None, base_url).get("status", "")).upper()
+
+
+def dashboard_workflow_activity_names(instance_id, app_id=None, base_url=None):
+    """The activity names in the instance's Events (TaskScheduled), in order.
+
+    The Dashboard keeps the full name (dapr.agents.WeatherAgent.call_llm); the short name after the
+    last dot is returned, which is what the pages say (call_llm, run_tool).
+    """
+    detail = _workflow_detail(instance_id, app_id or None, base_url)
+    names = []
+    for event in detail.get("history") or []:
+        if event.get("type") == "TaskScheduled" and event.get("name"):
+            names.append(event["name"].rsplit(".", 1)[-1])
+    return names
+
+
+def dashboard_workflow_instance_list(app_id, name_contains="", base_url=None):
+    """The Workflows page's list for one app, newest first.
+
+    One {"instanceId", "name", "status" (upper case), "parentInstanceId"} per instance, children
+    included. `name_contains` keeps the instances whose workflow name contains it.
+    """
+    rows = []
+    for item in _workflow_items(app_id, base_url):
+        if name_contains and name_contains not in (item.get("name") or ""):
+            continue
+        rows.append({
+            "instanceId": item.get("instanceId"),
+            "name": item.get("name"),
+            "status": str(item.get("status", "")).upper(),
+            "parentInstanceId": item.get("parentInstanceId"),
+            "appId": item.get("appId") or app_id,
+        })
+    return rows
+
+
+def dashboard_child_workflow_instances(parent_id, app_id=None, base_url=None):
+    """The child workflows of `parent_id`, from the app list's parentInstanceId links.
+
+    A child may run in another app (demo 5's agents run in triage-agent and expert-agent, the
+    parent in workflow), so with no app_id every app with workflows is searched.
+    """
+    apps = [app_id] if app_id else _app_ids_with_workflows(base_url)
+    children = []
+    for candidate in apps:
+        for row in dashboard_workflow_instance_list(candidate, base_url=base_url):
+            if row["parentInstanceId"] == parent_id:
+                children.append(row)
+    return children
+
+
+def dashboard_app_component_names(app_id, base_url=None):
+    """The component names the Components page lists for the app (llm-provider and so on)."""
+    app = _get(base_url, f"/api/apps/{urllib.parse.quote(app_id, safe='')}")
+    return [c["name"] for c in app.get("components") or []]
+
+
+def wait_until_dashboard_app_is_healthy(app_id, timeout="120s", base_url=None):
+    """Poll the Applications page data until the app is listed with health healthy."""
+    deadline = time.monotonic() + timestr_to_secs(timeout)
+    last = "not listed"
+    while True:
+        for app in _get(base_url, "/api/apps") or []:
+            if app.get("appId") == app_id:
+                last = f"health {app.get('health')}, app {app.get('appStatus')}"
+                if app.get("health") == "healthy":
+                    return
+        if time.monotonic() >= deadline:
+            raise AssertionError(f"{app_id} is not healthy on the Dashboard within {timeout}: {last}")
+        time.sleep(1)
+
+
+def wait_until_dashboard_app_subscribes(app_id, topic, timeout="120s", base_url=None):
+    """Poll the Subscriptions page data until the app is listed as subscribed to the topic.
+
+    The Applications page's health dot is green as soon as the sidecar is up (before the app has
+    subscribed, and it never looks at the app when there is no app port), so it does not show that
+    a published message will be delivered. The subscription appears only once the app has called
+    runner.subscribe.
+    """
+    deadline = time.monotonic() + timestr_to_secs(timeout)
+    seen = []
+    while True:
+        rows = _get(base_url, "/api/subscriptions") or []
+        seen = sorted(f"{r.get('appId')}:{r.get('topic')}" for r in rows)
+        if any(r.get("appId") == app_id and r.get("topic") == topic for r in rows):
+            return
+        if time.monotonic() >= deadline:
+            raise AssertionError(
+                f"{app_id} has no subscription to {topic} on the Dashboard within {timeout}; "
+                f"subscriptions listed: {seen or 'none'}")
+        time.sleep(1)

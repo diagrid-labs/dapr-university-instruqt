@@ -92,24 +92,24 @@ paths nor `data:` URIs. The images stay in this repo, in the page's `images/` fo
 | `dapr-workflow/` | Dapr Workflow patterns: durable execution, task chaining, fan-out/fan-in, monitor, external events, child workflows, resiliency/compensation, combined patterns, workflow management. |
 | `dapr-workflow-aspire/` | Dapr Workflow with .NET Aspire: the learner builds one app from scratch with Aspire 17 (`aspire new`, a single-file `apphost.cs`), writes the workflow and its activities, runs it with `aspire run` (Dapr sidecar, a Redis state store component on `dapr_redis`, the Dev Dashboard as a resource) and restarts it mid-run (.NET only; the workspace is `workflow-aspire/` in `diagrid-labs/university-labs`, nearly empty). A 2.0 lab of 4 pages / 30 minutes, and the one 2.0 lab with page checks. |
 | `dapr-dotnet-aspire/` | Dapr + .NET Aspire integration. |
-| `dapr-agents/` | Dapr Agents fundamentals. |
+| `dapr-agents/` | Dapr Agents: calling an LLM through the Conversation API, a durable agent behind an HTTP endpoint (with a restart mid-run), a durable agent triggered by pub/sub, an LLM workflow, and a workflow of agents (Python only; demo apps live in `diagrid-labs/university-labs` under `agents/`, run with `dapr run -f .`, and need the `OPENAI_API_KEY` team secret). A 2.0 lab of 5 pages / 40 minutes, a user-approved exception to the 30-minute default. |
 | `dapr-agents-web-context/` | Dapr Agents Advanced: a Chainlit-powered agent using a `before_llm_call` hook to inject Tavily web-search results. |
 | `ai-agents-deepagents/` | Making a [DeepAgents](https://docs.langchain.com/oss/python/deepagents) app durable with Dapr Workflow (Python). |
 | `ai-agents-maf/` | Making Microsoft Agent Framework (MAF) agents reliable with Dapr Workflow (.NET Aspire). |
 | `catalyst-101/` | Introductory Diagrid track. |
 
-`dapr-101`, `dapr-secrets`, `dapr-pubsub`, `dapr-bindings`, `dapr-workflow-101`, `dapr-workflow-aspire`, `dapr-actors` and `dapr-workflows-actors` are **Instruqt 2.0 labs** (HCL config, shared sandbox module); every
+`dapr-101`, `dapr-secrets`, `dapr-pubsub`, `dapr-bindings`, `dapr-workflow-101`, `dapr-workflow-aspire`, `dapr-actors`, `dapr-agents` and `dapr-workflows-actors` are **Instruqt 2.0 labs** (HCL config, shared sandbox module); every
 other track is a legacy 1.0 track. See "Instruqt 2.0 labs" below.
 
 Only `dapr-101`, `dapr-workflow`, `dapr-workflow-aspire`, `dapr-secrets`, `dapr-pubsub`,
-`dapr-bindings`, `dapr-workflow-101`, `dapr-actors` and `dapr-workflows-actors` currently have `track-tester` suites and CI workflows.
+`dapr-bindings`, `dapr-workflow-101`, `dapr-actors`, `dapr-agents` and `dapr-workflows-actors` currently have `track-tester` suites and CI workflows.
 
 ## Instruqt 2.0 labs
 
 New tracks are 2.0 labs; `dapr-101`, `dapr-secrets` and `dapr-pubsub` are the references. The legacy sections
 that follow (README.md config, `_setup/`, `tabs.md`) describe the other, still-1.0 tracks.
 
-- **Lab layout.** A lab root (`dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/`, `dapr-workflow-101/`, `dapr-workflow-aspire/`, `dapr-actors/`, `dapr-workflows-actors/`) holds HCL instead of README config:
+- **Lab layout.** A lab root (`dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/`, `dapr-workflow-101/`, `dapr-workflow-aspire/`, `dapr-actors/`, `dapr-agents/`, `dapr-workflows-actors/`) holds HCL instead of README config:
   `main.hcl` (the `lab` resource: title, description, timeouts, chapters/pages), `versions.hcl`,
   `layouts.hcl`, `tabs.hcl`, `pages.hcl`, plus `scripts/` (`lab-setup.sh` with the lab's own steps
   only, and helpers such as `seed-vault.sh`) and `<n>-<slug>/` challenge folders with
@@ -126,7 +126,7 @@ that follow (README.md config, `_setup/`, `tabs.md`) describe the other, still-1
   inputs `dapr_runtime_version`, `demo_repo_ref`, `editor_folder` (and `demo_repo_url`). It then
   inlines the lab's `lab_startup_script` into the VM startup (the lab's own files are not on the
   VM). A lab's `lab-setup.sh` holds only its own steps (Vault seeding for `dapr-secrets`, the demo
-  pre-build for `dapr-pubsub`, `dapr-101`, `dapr-workflow-101`, `dapr-actors` and `dapr-workflows-actors`, the pre-build and starting PostgreSQL for `dapr-bindings`, stopping the module's Dev Dashboard, installing the Aspire CLI and a background warm-up for `dapr-workflow-aspire`) and can use the helpers `log`, `die`, `bounded`, `wait_for_docker`
+  pre-build for `dapr-pubsub`, `dapr-101`, `dapr-workflow-101`, `dapr-actors`, `dapr-workflows-actors` and `dapr-agents` (which also writes `secrets.json` from the `OPENAI_API_KEY` team secret), the pre-build and starting PostgreSQL for `dapr-bindings`, stopping the module's Dev Dashboard, installing the Aspire CLI and a background warm-up for `dapr-workflow-aspire`) and can use the helpers `log`, `die`, `bounded`, `wait_for_docker`
   and `TRACKS_SRC_DIR`. The module owns the ready marker
   `/var/lib/lab-setup/ready`. Instruqt waits for the
   startup script to finish before the sandbox is ready; the module has no VM health check. A change
@@ -135,13 +135,13 @@ that follow (README.md config, `_setup/`, `tabs.md`) describe the other, still-1
 - **Two `versions.hcl` files, one pin each.** Toolchain, `image_ref` and
   `prewarm_dapr_runtime_version` live in `modules/dapr-sandbox/versions.hcl`. The lab pins
   (`dapr_runtime_version`, `tracks_src_ref`) and the exact module version live in each lab's
-  `versions.hcl` (`dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/`, `dapr-workflow-101/`, `dapr-workflow-aspire/`, `dapr-actors/`, `dapr-workflows-actors/`). No pin appears in a second file.
+  `versions.hcl` (`dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/`, `dapr-workflow-101/`, `dapr-workflow-aspire/`, `dapr-actors/`, `dapr-agents/`, `dapr-workflows-actors/`). No pin appears in a second file.
   `dapr-workflow-aspire/versions.hcl` also pins `aspire_cli_version`, which reaches its `lab-setup.sh`
   as `$LAB_ASPIRE_CLI_VERSION` through the module's `lab_environment` input. CI and scripts
   read pins with `tools/track-tester/ci/read_pin.py <file.hcl> <name>`, so keep each pin a plain
   `variable "<name>" { default = "<value>" }` block.
 - **Deploy = merge to `main`.** The Instruqt lab is connected to branch `main`, root directory the
-  lab's folder (`dapr-101`, `dapr-secrets`, `dapr-pubsub`, `dapr-bindings`, `dapr-workflow-101`, `dapr-workflow-aspire`, `dapr-actors` or `dapr-workflows-actors`, one Instruqt lab each). There is no CLI publish.
+  lab's folder (`dapr-101`, `dapr-secrets`, `dapr-pubsub`, `dapr-bindings`, `dapr-workflow-101`, `dapr-workflow-aspire`, `dapr-actors`, `dapr-agents` or `dapr-workflows-actors`, one Instruqt lab each). There is no CLI publish.
   The module is imported and versioned in the Instruqt UI. The owner steps are in
   `docs/instruqt-2-runbook.md`; schema facts are in `docs/instruqt-2-spike-checklist.md`.
 - **`lab-validate` job** (`.github/workflows/lab-validate.yml`, every PR, no path filter): HCL
@@ -161,13 +161,15 @@ that follow (README.md config, `_setup/`, `tabs.md`) describe the other, still-1
   `dapr-workflow-101-result` to the ruleset when PR 2 merges, and `dapr-workflow-aspire-result`
   (`test-dapr-workflow-aspire.yml`) once the 2.0 `dapr-workflow-aspire` lab merges, and
   `dapr-actors-result` (`test-dapr-actors.yml`) once `dapr-actors` merges, and
+  `dapr-agents-result` (`test-dapr-agents.yml`) once `dapr-agents` merges, and
   `dapr-workflows-actors-result` (`test-dapr-workflows-actors.yml`) once `dapr-workflows-actors`
-  merges. Do not require
-  the individual matrix legs.
+  merges. `dapr-agents` also needs
+  the repository secret `OPENAI_API_KEY` (owner step): without it the challenges are skipped with
+  a notice. Do not require the individual matrix legs.
 
 ### The ISV Meridian story
 
-New 2.0 tracks share one sci-fi story, so a learner who moves from one track to the next stays in the same world. `dapr-bindings`, `dapr-workflow-101`, `dapr-actors` and `dapr-workflows-actors` use it, and so does the 2.0 version of `dapr-workflow-aspire`. `dapr-101`, `dapr-secrets` and `dapr-pubsub` came before the story and don't use it. Use it for every new 2.0 track.
+New 2.0 tracks share one sci-fi story, so a learner who moves from one track to the next stays in the same world. `dapr-bindings`, `dapr-workflow-101`, `dapr-actors` and `dapr-workflows-actors` use it, and so does the 2.0 version of `dapr-workflow-aspire`. `dapr-101`, `dapr-secrets` and `dapr-pubsub` came before the story and don't use it. `dapr-agents` is the exception: it keeps the upstream Dapr Agents quickstart content (the weather in London, the blog post, customer Alice) by Marc's decision, so it matches the Dapr Agents docs. Use the story for every other new 2.0 track.
 
 **The ship.** The starship *ISV Meridian*. The bridge gives the orders, and the ship's systems carry them out. Each demo app is one of those systems, and its Dapr app ID is the system's name.
 
@@ -281,6 +283,8 @@ tools/track-tester/
                          image and container, and PSQL (non-interactive psql) for dapr-bindings
     dapr_workflow_101.py TRACKS_SRC_DIR + WF101_BASE, APP_URL, DAPR_HTTP_PORT and the per-language
                          demo folders (DEMO1 to DEMO6) for dapr-workflow-101
+    dapr_agents.py       TRACKS_SRC_DIR + AGENTS_BASE (agents/python), DEMO1 to DEMO5, AGENT_URL,
+                         and DEV_DASHBOARD_URL for dapr-agents
     dapr_workflows_actors.py TRACKS_SRC_DIR + WA_BASE, SENSOR_URL and ENG_URL, both apps' Dapr ports,
                          DEV_DASHBOARD_URL, the clean-start commands, TRACK_WF_PREFIXES and the
                          per-language demo folders (DEMO1 to DEMO5) for dapr-workflows-actors
@@ -309,6 +313,7 @@ tools/track-tester/
     setup-dapr-bindings.sh  (as setup-dapr-pubsub.sh, then sources dapr-bindings/scripts/start-postgres.sh)
     setup-dapr-workflow-101.sh (as setup-dapr-pubsub.sh)
     setup-dapr-actors.sh (as setup-dapr-pubsub.sh, then the Dev Dashboard at the module's pin)
+    setup-dapr-agents.sh (as setup-dapr-actors.sh, plus secrets.json from $OPENAI_API_KEY and `uv sync` per demo app)
     setup-dapr-workflows-actors.sh (as setup-dapr-actors.sh, with the dapr-workflows-actors pins)
     read_pin.py, validate-lab.sh, check_lab_paths.py   2.0 lab helpers; tests in ci/tests/
                          (test_read_pin, test_validate_lab, test_check_lab_paths, test_sandbox_setup,
@@ -408,6 +413,15 @@ unquotes a JSON string), `Workflow Waiting On` (the page's Waiting on list, deri
 API has no field for it) and `Workflow History Event Types`. Suites clean up only workflows whose IDs start with
 `TRACK_WF_PREFIXES` and never run `purge --all`.
 
+### `resources/agents.resource` and the workflow functions of `libraries/dev_dashboard.py` — dapr-agents
+
+`agents.resource` imports `dapr.resource`, `dev_dashboard.py` and `dapr_agents.py`. Keywords: `Start Agent Demo` / `Stop Agent Demo` (`dapr run -f .`
+in a demo folder, ready when the Dashboard lists each app as healthy), `Start Agent Task` (POST `/agent/run`, returns
+the instance ID), `Wait Until Agent Instance Completed`, and the Dashboard keywords `Dashboard Workflow Status`,
+`Dashboard Workflow Activities`, `Dashboard Workflow Instances`, `Dashboard Child Workflows` and `Dashboard App Components`.
+Suites assert structure only (log markers, statuses, activity names), never LLM wording. CI needs the
+`OPENAI_API_KEY` repo secret and skips with a notice when it is empty.
+
 ### `resources/workflow.resource` — workflow-specific (imports `dapr.resource`)
 
 | Keyword | Purpose |
@@ -505,6 +519,7 @@ bash tools/track-tester/ci/setup-dapr-pubsub.sh     # dapr-pubsub (clones the de
 bash tools/track-tester/ci/setup-dapr-bindings.sh   # dapr-bindings (as dapr-pubsub, then starts
                                                     # the bindings-postgres container)
 bash tools/track-tester/ci/setup-dapr-workflow-101.sh  # dapr-workflow-101 (as dapr-pubsub)
+bash tools/track-tester/ci/setup-dapr-agents.sh     # dapr-agents (as dapr-actors, plus secrets.json from $OPENAI_API_KEY)
 bash tools/track-tester/ci/setup-dapr-actors.sh     # dapr-actors (as dapr-pubsub, then starts the Dev Dashboard
                                                     # at the module's pin on DEV_DASHBOARD_PORT, default 9090)
 bash tools/track-tester/ci/setup-dapr-workflows-actors.sh  # dapr-workflows-actors (as dapr-actors)
@@ -566,6 +581,7 @@ titles its `report` job uses, so every track workflow closes its own issue once 
 | `test-dapr-bindings.yml` | `dapr-bindings` | 07:15 daily | `changes` (path filter); gated doc-sync and per-language matrix: dotnet, java, python, shared; aggregate `dapr-bindings-result` |
 | `test-dapr-workflow-101.yml` | `dapr-workflow-101` | 07:30 daily | `changes` (path filter); gated doc-sync and per-language matrix: dotnet, java, python, typescript, shared; aggregate `dapr-workflow-101-result` |
 | `test-dapr-actors.yml` | `dapr-actors` | 07:45 daily | `changes` (path filter); gated doc-sync and per-language matrix: dotnet, java, python, typescript, shared; aggregate `dapr-actors-result`; the setup script also starts the Dev Dashboard |
+| `test-dapr-agents.yml` | `dapr-agents` | 07:45 Mondays | `changes` (path filter); gated doc-sync, a `guard` job (skips with a notice when the `OPENAI_API_KEY` secret is empty) and one `python` job; aggregate `dapr-agents-result` |
 | `test-dapr-workflows-actors.yml` | `dapr-workflows-actors` | 08:00 daily | `changes` (path filter); gated doc-sync and per-language matrix: dotnet, java, python, typescript, shared; aggregate `dapr-workflows-actors-result`; the setup script also starts the Dev Dashboard |
 
 Details worth knowing when editing CI:

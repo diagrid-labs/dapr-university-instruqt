@@ -1,3 +1,7 @@
+import agents1Conversation from './agents-1-conversation.mjs';
+import agents2Loop from './agents-2-loop.mjs';
+import agents2Resume from './agents-2-resume.mjs';
+import agents5Children from './agents-5-children.mjs';
 import actors1Lifecycle from './actors-1-lifecycle.mjs';
 import actors1Architecture from './actors-1-architecture.mjs';
 import actors2Turns from './actors-2-turns.mjs';
@@ -41,6 +45,10 @@ import workflowsActors4Waiting from './workflows-actors-4-waiting.mjs';
 import workflowsActors5Loop from './workflows-actors-5-loop.mjs';
 
 export const scenes = {
+  'agents-1-conversation': agents1Conversation,
+  'agents-2-loop': agents2Loop,
+  'agents-2-resume': agents2Resume,
+  'agents-5-children': agents5Children,
   'actors-1-lifecycle': actors1Lifecycle,
   'actors-1-architecture': actors1Architecture,
   'actors-2-turns': actors2Turns,

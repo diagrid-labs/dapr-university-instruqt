@@ -8,6 +8,10 @@ export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** @type {Record<string, { page: string, file: string }>} */
 export const PAGES = {
+  'agents-1-conversation': { page: 'dapr-agents/1-llm-client', file: 'conversation.png' },
+  'agents-2-loop': { page: 'dapr-agents/2-durable-agent-http', file: 'loop.png' },
+  'agents-2-resume': { page: 'dapr-agents/2-durable-agent-http', file: 'resume.png' },
+  'agents-5-children': { page: 'dapr-agents/5-workflow-agents', file: 'children.png' },
   'actors-1-lifecycle': { page: 'dapr-actors/1-cargo-holds', file: 'lifecycle.png' },
   'actors-1-architecture': { page: 'dapr-actors/1-cargo-holds', file: 'architecture.png' },
   'actors-2-turns': { page: 'dapr-actors/2-loading-frenzy', file: 'turns.png' },
