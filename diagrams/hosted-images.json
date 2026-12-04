@@ -353,5 +353,30 @@
     "repoPath": "dapr-workflow/9-combined-patterns/images/dapr-uni-wf-combined-patterns-demo-v1.png",
     "version": 1,
     "sha256": "feddc67c99c332fbe2f8a84eb600273a738c52993405aa5c887f5afaecdece12"
+  },
+  {
+    "repoPath": "dapr-workflows-actors/1-thing-and-process/images/thing-and-process.png",
+    "version": 1,
+    "sha256": "6d5cb85de47a49c84d9cbfae2e6f3ee7ab9ea603c74b29ee916fa84e495cfb52"
+  },
+  {
+    "repoPath": "dapr-workflows-actors/2-crash-halfway/images/crash.png",
+    "version": 1,
+    "sha256": "aae0b97c10c5a68422ef1d22eedbcb27abd6ffc183bb56953ac652a10f1f252b"
+  },
+  {
+    "repoPath": "dapr-workflows-actors/3-telemetry-firehose/images/keys.png",
+    "version": 1,
+    "sha256": "f3e58d012bf758d40fc9fdc17efd82bebf73a9e91d1272e14a29eb8bb2455000"
+  },
+  {
+    "repoPath": "dapr-workflows-actors/4-waiting/images/waiting.png",
+    "version": 1,
+    "sha256": "11c8adf072a822ac912e83b10818b553b8dc9b84bee127f62ef86a94d93e71fc"
+  },
+  {
+    "repoPath": "dapr-workflows-actors/5-better-together/images/loop.png",
+    "version": 1,
+    "sha256": "e70444cdac48fc5f3a0f6f4359b7ebfcb4c9de9931eb5222634020b837279662"
   }
 ]

@@ -158,5 +158,25 @@
   "workflow-aspire-4-resume": [
     0,
     -0.09
+  ],
+  "workflows-actors-1-thing-process": [
+    0,
+    0
+  ],
+  "workflows-actors-2-crash": [
+    0,
+    0
+  ],
+  "workflows-actors-3-keys": [
+    0,
+    0
+  ],
+  "workflows-actors-4-waiting": [
+    0,
+    0
+  ],
+  "workflows-actors-5-loop": [
+    0,
+    -1.19
   ]
 }

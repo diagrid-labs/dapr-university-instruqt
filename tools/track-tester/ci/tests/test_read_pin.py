@@ -123,6 +123,7 @@ REAL_PINS = {
     "dapr-workflow-101/versions.hcl": ["dapr_runtime_version", "tracks_src_ref"],
     "dapr-actors/versions.hcl": ["dapr_runtime_version", "tracks_src_ref"],
     "dapr-agents/versions.hcl": ["dapr_runtime_version", "tracks_src_ref"],
+    "dapr-workflows-actors/versions.hcl": ["dapr_runtime_version", "tracks_src_ref"],
     "dapr-workflow-aspire/versions.hcl": ["dapr_runtime_version", "tracks_src_ref", "aspire_cli_version"],
 }
 
@@ -156,7 +157,7 @@ def test_render_image_script_inlines_pins():
 
 @pytest.mark.parametrize(
     "lab",
-    ["dapr-secrets", "dapr-pubsub", "dapr-101", "dapr-bindings", "dapr-workflow-101", "dapr-workflow-aspire", "dapr-actors", "dapr-agents"],
+    ["dapr-secrets", "dapr-pubsub", "dapr-101", "dapr-bindings", "dapr-workflow-101", "dapr-workflow-aspire", "dapr-actors", "dapr-agents", "dapr-workflows-actors"],
 )
 def test_prewarm_runtime_pin_matches_lab_runtime_pin(lab):
     module_pin = read_pin(
