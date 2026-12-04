@@ -39,6 +39,22 @@
     1,
     7.71
   ],
+  "agents-1-conversation": [
+    1.4,
+    -1.58
+  ],
+  "agents-2-loop": [
+    0,
+    1.41
+  ],
+  "agents-2-resume": [
+    0,
+    0
+  ],
+  "agents-5-children": [
+    0,
+    0
+  ],
   "bindings-1-cron": [
     -0.29,
     1.47

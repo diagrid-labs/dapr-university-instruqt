@@ -85,7 +85,27 @@
     "sha256": "c53518103d049c24ebbb94f15f96b3a892bf9a5ffb17e4ca0dffbfa2348c48df"
   },
   {
-    "repoPath": "dapr-agents/6-workflow-agents/Diagrid-Dapr-Uni-Agents_x500.png",
+    "repoPath": "dapr-agents/1-llm-client/images/conversation.png",
+    "version": 1,
+    "sha256": "2c04266772a136de940d49a3eb49b9014ee891b01e15be84e716c0296685b646"
+  },
+  {
+    "repoPath": "dapr-agents/2-durable-agent-http/images/loop.png",
+    "version": 1,
+    "sha256": "1dbf01ee1bff2088dc10f94fd5c834154a1915f8dca005bf9fb315f1f3bc6e61"
+  },
+  {
+    "repoPath": "dapr-agents/2-durable-agent-http/images/resume.png",
+    "version": 1,
+    "sha256": "888c43b39c46c7383c76ca9277edf31fdb39dd855d59040f63f16cb9290ba794"
+  },
+  {
+    "repoPath": "dapr-agents/5-workflow-agents/images/children.png",
+    "version": 1,
+    "sha256": "7eedab590720aedd13ab47617f9922e816c6e26486db09730f15cc51288198fd"
+  },
+  {
+    "repoPath": "dapr-agents/5-workflow-agents/images/Diagrid-Dapr-Uni-Agents_x500.png",
     "version": 1,
     "sha256": "2fb9f713ca66eb087f03db402f2cd5b295f7e17f1f55d9cae2cc119995e93717"
   },

@@ -23,7 +23,7 @@ The tracks are not intended to be run locally — they are hosted on Instruqt an
 - `dapr-workflow/` — Dapr Workflow track (durable execution, task chaining, fan-out/fan-in, monitor, external events, child workflows, resiliency, workflow management).
 - `dapr-workflow-aspire/` — Dapr Workflow with .NET Aspire track: build a Dapr Workflow app from scratch with Aspire 17, a single-file AppHost, a Redis state store and the Dev Dashboard (.NET).
 - `dapr-dotnet-aspire/` — Dapr + .NET Aspire integration track.
-- `dapr-agents/` — Dapr Agents track.
+- `dapr-agents/` — Dapr Agents track: LLM calls through Dapr, durable agents (HTTP and pub/sub), an LLM workflow and a workflow of agents, with Python demos.
 - `dapr-agents-web-context/` — Dapr Agents Advanced track: build a Chainlit-powered expert agent that uses a `before_llm_call` hook to inject fresh Tavily web-search results into every prompt.
 - `ai-agents-deepagents/` — Make a [DeepAgents](https://docs.langchain.com/oss/python/deepagents) app durable with Dapr Workflow (Python): crash it mid-investigation and watch it resume from durable state without re-running completed LLM calls.
 - `ai-agents-maf/` — Make Microsoft Agent Framework (MAF) agents reliable with Dapr Workflow (.NET Aspire): crash a multi-agent app mid-run and watch it resume from durable state.
@@ -36,13 +36,13 @@ The newer Instruqt 2.0 tracks share one sci-fi story. Learners work on board the
 
 ## Testing
 
-Because the runnable tracks depend on upstream code (e.g. `dapr/quickstarts`, and `diagrid-labs/university-labs` for `dapr-101`, `dapr-secrets`, `dapr-pubsub`, `dapr-bindings`, `dapr-workflow-101`, `dapr-actors` and `dapr-workflow-aspire`), the assignment instructions can silently drift out of sync with the commands and output learners actually see. To catch this, `tools/track-tester/` holds an end-to-end test harness built on [Robot Framework](https://robotframework.org/): it runs the *actual* commands from each challenge's `assignment.md` and asserts on their output.
+Because the runnable tracks depend on upstream code (e.g. `dapr/quickstarts`, and `diagrid-labs/university-labs` for `dapr-101`, `dapr-secrets`, `dapr-pubsub`, `dapr-bindings`, `dapr-workflow-101`, `dapr-actors`, `dapr-agents` and `dapr-workflow-aspire`), the assignment instructions can silently drift out of sync with the commands and output learners actually see. To catch this, `tools/track-tester/` holds an end-to-end test harness built on [Robot Framework](https://robotframework.org/): it runs the *actual* commands from each challenge's `assignment.md` and asserts on their output.
 
 Each runnable challenge has a suite next to its assignment, e.g. `dapr-workflow/3-task-chaining/tests/challenge.robot`, with tests tagged per language (`dotnet` / `java` / `python` / `javascript` / `typescript`). A [doc-sync](tools/track-tester/README.md) checker additionally verifies every runnable command in an `assignment.md` is covered by its suite. See [`tools/track-tester/README.md`](tools/track-tester/README.md) for how to run the suites locally.
 
 ### GitHub workflows
 
-Eight workflows in [`.github/workflows/`](.github/workflows/) run the suites automatically. Each triggers on a daily schedule, on `workflow_dispatch`, and on pull requests that touch the track, the harness, or the workflow file. When a run fails, the `report` job opens (or updates) a `drift-report` issue linking the failing run and the downloadable Robot report.
+Nine workflows in [`.github/workflows/`](.github/workflows/) run the suites automatically. Each triggers on a schedule (daily, except `dapr-agents`, which is weekly because every run calls the OpenAI API), on `workflow_dispatch`, and on pull requests that touch the track, the harness, or the workflow file. When a run fails, the `report` job opens (or updates) a `drift-report` issue linking the failing run and the downloadable Robot report.
 
 | Workflow | Track | Schedule (UTC) | Languages / notes |
 | --- | --- | --- | --- |
@@ -54,6 +54,7 @@ Eight workflows in [`.github/workflows/`](.github/workflows/) run the suites aut
 | [`test-dapr-bindings.yml`](.github/workflows/test-dapr-bindings.yml) | `dapr-bindings` | 07:15 daily | dotnet, java, python + a language-agnostic `shared` leg (doc-sync + per-language matrix, Postgres started by the setup script) |
 | [`test-dapr-workflow-101.yml`](.github/workflows/test-dapr-workflow-101.yml) | `dapr-workflow-101` | 07:30 daily | dotnet, java, python, typescript + a language-agnostic `shared` leg (doc-sync + per-language matrix) |
 | [`test-dapr-actors.yml`](.github/workflows/test-dapr-actors.yml) | `dapr-actors` | 07:45 daily | dotnet, java, python, typescript + a language-agnostic `shared` leg (doc-sync + per-language matrix; the setup starts the Dev Dashboard, whose Actor data every page checks) |
+| [`test-dapr-agents.yml`](.github/workflows/test-dapr-agents.yml) | `dapr-agents` | 07:45 Mondays | one `python` job (doc-sync + the challenges; needs the `OPENAI_API_KEY` repo secret, skipped with a notice when it is absent) |
 
 ## Contributing
 
