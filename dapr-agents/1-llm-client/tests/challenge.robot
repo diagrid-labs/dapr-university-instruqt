@@ -2,8 +2,7 @@
 Name              Ch1 LLM Client
 Documentation     Drift test for dapr-agents page 1: demo 1 runs `llm-client`, a script that sends one
 ...               prompt to the `llm-provider` conversation component through the Dapr Conversation
-...               API and prints the answer after `Response:`. The suite runs the page's key-marker
-...               check, starts the demo as the learner does (`dapr run -f .` in the demo folder),
+...               API and prints the answer after `Response:`. The suite starts the demo as the learner does (`dapr run -f .` in the demo folder),
 ...               waits for the `Response:` line and checks that the Dev Dashboard lists the two
 ...               components the page names for `llm-client`.
 ...
@@ -15,12 +14,6 @@ Suite Teardown    Terminate All Processes    kill=True
 
 *** Variables ***
 ${APP_LOG}                ${TEMPDIR}/dapr-agents-ch1.log
-# The page's "Before you start" check: `ls` of secrets.json, which the sandbox setup (and the CI
-# setup) writes only when an OpenAI key was provisioned. The page runs
-# ls /root/university-labs/agents/python/secrets.json
-# and the suite lists the same file under ${AGENTS_BASE}, wherever the checkout is.
-${KEY_FILE}           ${AGENTS_BASE}/secrets.json
-${KEY_CHECK}          ls ${KEY_FILE}
 
 *** Test Cases ***
 Ports Are Free Before The App Starts
@@ -32,10 +25,6 @@ LLM Client Answers Through The Conversation API
     [Tags]    python
     [Setup]    Wait For The Agent Ports To Be Free
     [Teardown]    Stop Agent Demo
-    # Before you start: the page's key check prints the path of secrets.json when the key is there.
-    ${ready}=    Capture Command Output    ${KEY_CHECK}
-    Should Be Equal    ${ready}    ${KEY_FILE}
-
     # Run the demo as the page shows it. The script exits after its answer; the sidecar stays up.
     Start Agent Demo    ${DEMO1}    log=${APP_LOG}
     Wait Until Log Contains    ${APP_LOG}    Response:    120s

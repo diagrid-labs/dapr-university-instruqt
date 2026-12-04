@@ -2,21 +2,6 @@
 
 In this lab, you'll call a large language model (LLM) from a Python script that has no LLM provider code: the script talks to its Dapr sidecar, and the sidecar talks to OpenAI. This hands-on lab takes about 7 minutes to complete.
 
-## Before you start
-
-The terminals, and the applications running in them, stay as they are when you move between labs. If an application is still running in the **Dapr CLI** window, stop it by pressing `Ctrl+C`, and wait until the prompt is back.
-
-An OpenAI API key has already been provisioned for this sandbox, so you don't need to bring your own. Use the **Dapr CLI** window to check that it is there:
-
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
-```bash,run
-ls /root/university-labs/agents/python/secrets.json
-```
-
-The key is ready when the output is the path of `secrets.json`, the file the demos read the key from. If the output says `No such file or directory`, the key was not provisioned: restart this track from Dapr University. If the file is still missing after that, send me [an email](mailto:marc@diagrid.io) and we'll figure it out together.
-
 ## 1. What is Dapr Agents?
 
 Dapr Agents is a Python framework for building AI agents that keep working when things go wrong. It is built on Dapr, the open source runtime for distributed applications, and it uses Dapr features you may know from other labs:
@@ -108,6 +93,9 @@ print("Response: ", response.get_message().content)
 
 ## 4. Run the demo
 
+> [!IMPORTANT]
+> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
+
 Use the **Dapr CLI** window to go to the demo folder:
 
 ```bash,run
@@ -133,9 +121,6 @@ It takes a few seconds for the answer to appear, because the call goes all the w
 ```
 
 The words of the answer will differ. The model has no tools in this lab, so it can't look up the weather and usually says so. What matters is that the `Response:` line is there: your script called an LLM through Dapr.
-
-> [!NOTE]
-> If the **Dapr CLI** window shows an error with `401` instead of a `Response:` line, the OpenAI API key isn't valid. Restart this track from Dapr University. If it still happens after that, send me [an email](mailto:marc@diagrid.io).
 
 After the answer, the script ends with `Exited App successfully`. The app has stopped, but its Dapr sidecar keeps running until you press `Ctrl+C`.
 
