@@ -232,7 +232,7 @@ The six devices, taken from `dapr-workflows-actors`:
 | 2 | *Ship's log, ISV Meridian.* opener, 2 to 3 sentences, in italics | top of each `assignment.md`, in its own paragraph above "In this lab, you'll…" |
 | 3 | Story-closing line | first line after the `---`, before the concept summary, or merged into it |
 | 4 | "What's next" that is also a story beat | the `## What's next?` section |
-| 5 | Final recap under a story heading, keeping the technical content | the last page, replacing "Here is what you did in this track" |
+| 5 | Final recap under a story heading, keeping the technical content | the last page, a story `##` heading above "Here is what you did in this track:" |
 | 6 | A named officer supplying the motive | inside devices 1 to 4 |
 
 The start-page order for the `main.hcl` description:

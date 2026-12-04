@@ -14,8 +14,8 @@ they record why a setting is the way it is.
 
 The `lab` resource. Change `title`, the `description`, the chapter name and title, and the page
 entries. The description has this shape, in this order (the start-page order in `AGENTS.md` → The
-ISV Meridian story). Items 1 to 4 are what the learner skims before clicking Start; items 5 to 7
-are what they read while the sandbox boots:
+ISV Meridian story → Story arcs). Item 5 (the story brief) is present only where the track
+has a frame:
 
 ```
 *To begin, click the **Start** button. Setting up your sandbox takes around 2-3 minutes. Meanwhile, click the full screen icon in the top right to give the lab more space.*
@@ -43,8 +43,7 @@ Enjoy some cellular automata art while the sandbox is being prepared.
 `<N>` is the sum of the per-page estimates rounded down to a multiple of 5; `<limit>` matches `timelimit.duration`.
 The badge line and image exist only when a badge exists (see Images and badges). The story brief is
 the one place a themed track sets up its story; a track without a frame (motive sentences only)
-leaves it out. Keep the story above the badge and the iframe, which both push content down, and
-add no new raw HTML. Keep `settings` as in
+leaves it out. Add no raw HTML beyond the badge image and the art iframe in the template. Keep `settings` as in
 `dapr-secrets` (30m / extend 10m / `show_timer`, idle 10m / `show_warning`) unless the user approved
 more. `layout = resource.layout.main`. Each page gets a `page "<snake_name>" { reference =
 resource.page.<snake_name> }` entry, in order. A page that needs another layout sets
@@ -165,7 +164,7 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
    present-tense sentences, starting *Ship's log, ISV Meridian.* and naming the officer who gives the
    learner the job. It sits in its own paragraph directly above the intro. Never put story and
    concept in the same paragraph here: the top of the page is where the learner hunts for the
-   instruction. A track with motive sentences only has no opener; it puts one motive sentence in
+   instruction. A track with motive sentences only has no opener; it usually puts one motive sentence in
    the intro paragraph. See `AGENTS.md` → The ISV Meridian story → Story arcs.
 3. **Intro**: "In this lab, you'll <what>. This hands-on lab takes about <N> minutes to complete."
 4. **Opening for pages after page 1**, one of:
@@ -263,8 +262,8 @@ In a track with a full arc, two things change (the closing rule in `AGENTS.md` �
   sentence only with a badge).
 - After the last section: `---`, a paragraph on what the learner proved, "Here is what you did in
   this track:" and a numbered list with one `**<Page title>:** <what you did>` line per page.
-- In a track with a full arc, the recap sits under a story `##` heading (`dapr-workflows-actors`:
-  `## Your report to the captain`). The list keeps one item per page and keeps the technical
+- In a track with a full arc, a story `##` heading goes above the recap (`dapr-workflows-actors`:
+  `## Your report to the captain`), and "Here is what you did in this track:" stays under it. The list keeps one item per page and keeps the technical
   content: each item names the Dapr concept and adds what happened in the story. The checklist,
   next steps, badge and feedback below it stay as they are.
 - `## Collect your badge & provide feedback` (or `## Feedback and further learning` without a badge),
