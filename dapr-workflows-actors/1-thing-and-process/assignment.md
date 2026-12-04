@@ -1,6 +1,6 @@
 # A thing and a process
 
-*Ship's log, ISV Meridian.* Hours into the Tessaly Drift, the hull sensors in section A disagree with each other, and Captain Ilsa Varn won't take the ship any deeper until engineering can trust them. Lieutenant Commander Dayo Okafor, the chief engineer, hands the problem to you: "Bring the grid back up, check `node-a1` and run the standard self-test."
+*Ship's log, ISV Meridian.* Okafor's order is short: "Bring the grid back up, check `node-a1` and run the standard self-test."
 
 In this lab, you'll run a hull sensor as a Dapr actor and its self-test as a Dapr workflow, side by side, and see what each one keeps after it's done. This hands-on lab takes about 7 minutes to complete.
 

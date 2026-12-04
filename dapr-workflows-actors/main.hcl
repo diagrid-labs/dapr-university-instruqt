@@ -14,11 +14,11 @@ resource "lab" "main" {
 
     The sandbox is available for 45 minutes in total, and you can extend that time by 10 minutes. If you are inactive for 10 minutes, the sandbox times out. After a timeout, you need to restart the track.
 
-    Hours into the Tessaly Drift, a micrometeorite field, the hull sensors in section A of the starship *ISV Meridian* disagree with each other. Captain Ilsa Varn won't take the ship any deeper until engineering can trust the hull readings.
+    New to Dapr workflows or actors? Complete the Dapr Workflow 101 and Dapr Actors tracks first. They help, but you don't need them.
+
+    *Ship's log, ISV Meridian.* Hours into the Tessaly Drift, a micrometeorite field, the hull sensors in section A of the starship *ISV Meridian* disagree with each other. Captain Ilsa Varn won't take the ship any deeper until engineering can trust the hull readings.
 
     Lieutenant Commander Dayo Okafor, the chief engineer, has put you on it. You'll bring the sensor grid back up and find out why section A can't agree, and you'll pick the right Dapr tool for each job on the way.
-
-    New to Dapr workflows or actors? Complete the Dapr Workflow 101 and Dapr Actors tracks first. They help, but you don't need them.
 
     Enjoy some cellular automata art while the sandbox is being prepared.
 
