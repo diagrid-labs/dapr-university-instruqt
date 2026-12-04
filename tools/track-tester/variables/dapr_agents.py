@@ -19,9 +19,3 @@ DEMO5 = "demo5-workflow-agents"
 AGENT_URL = "http://localhost:5501"
 # The Dev Dashboard the suites check (libraries/dev_dashboard.py reads the same variable).
 DEV_DASHBOARD_URL = os.environ.get("DEV_DASHBOARD_URL") or "http://localhost:9090"
-# The clean start pages 2, 3 and 5 run first, in the Dapr CLI window: it deletes the agents'
-# entries from the agent-registry store (Redis keys agents:*), so agents of an earlier demo are not
-# loaded as tools. Kept here verbatim so the suites run exactly what the pages show.
-CLEAN_START_REGISTRY = (
-    "docker exec dapr_redis sh -c \"redis-cli --scan --pattern 'agents:*' | xargs -r redis-cli DEL\""
-)

@@ -2,8 +2,8 @@
 Name              Ch5 Workflow Agents
 Documentation     Drift test for dapr-agents page 5: demo 5 runs three apps, `triage-agent`,
 ...               `expert-agent` and `workflow`. The `workflow` app (no app port) starts
-...               `support_workflow`, which calls the two agents as child workflows. The suite runs the
-...               page's clean start, starts the demo as the learner does (`dapr run -f .` in the demo
+...               `support_workflow`, which calls the two agents as child workflows. The suite starts
+...               the demo as the learner does (`dapr run -f .` in the demo
 ...               folder), waits for the final log line and checks the log markers
 ...               (`get_customer_info`, `Triage result`, `Recommendation`), that the Dev Dashboard
 ...               lists the parent as COMPLETED and exactly two agent child workflows, and that the
@@ -28,7 +28,6 @@ Workflow Calls Two Agents As Child Workflows
     [Tags]    python
     [Setup]    Wait For The Agent Ports To Be Free
     [Teardown]    Stop Agent Demo
-    Run The Agents Clean Start
     # The `workflow` app has no app port: its health dot is green before it runs anything, so the
     # suite waits for the log, not for that app.
     Start Agent Demo    ${DEMO5}    app_ids=${AGENT_APPS}    log=${APP_LOG}
@@ -52,7 +51,6 @@ Workflow Calls Two Agents As Child Workflows
 
 *** Keywords ***
 # doc-sync coverage (the commands are run above through keywords that build them from the
-# demo folder and the clean-start variable):
-#   docker exec dapr_redis sh -c "redis-cli --scan --pattern 'agents:*' | xargs -r redis-cli DEL"
+# demo folder):
 #   cd /root/university-labs/agents/python/demo5-workflow-agents
 #   dapr run -f .

@@ -276,7 +276,7 @@ tools/track-tester/
     dapr_workflow_101.py TRACKS_SRC_DIR + WF101_BASE, APP_URL, DAPR_HTTP_PORT and the per-language
                          demo folders (DEMO1 to DEMO6) for dapr-workflow-101
     dapr_agents.py       TRACKS_SRC_DIR + AGENTS_BASE (agents/python), DEMO1 to DEMO5, AGENT_URL,
-                         DEV_DASHBOARD_URL and CLEAN_START_REGISTRY for dapr-agents
+                         and DEV_DASHBOARD_URL for dapr-agents
     dapr_actors.py       TRACKS_SRC_DIR + ACTORS_BASE, APP_URL, the Dapr ports, DEV_DASHBOARD_URL,
                          the clean-start commands, the per-language demo folders (DEMO1 to DEMO4)
                          and GET_CRATES_METHOD for dapr-actors
@@ -388,8 +388,7 @@ fails when the Dashboard stops showing what a page tells learners to look at.
 
 ### `resources/agents.resource` and the workflow functions of `libraries/dev_dashboard.py` — dapr-agents
 
-`agents.resource` imports `dapr.resource`, `dev_dashboard.py` and `dapr_agents.py`. Keywords: `Run The Agents Clean Start`
-(deletes the `agents:*` registry keys, as the pages show), `Start Agent Demo` / `Stop Agent Demo` (`dapr run -f .`
+`agents.resource` imports `dapr.resource`, `dev_dashboard.py` and `dapr_agents.py`. Keywords: `Start Agent Demo` / `Stop Agent Demo` (`dapr run -f .`
 in a demo folder, ready when the Dashboard lists each app as healthy), `Start Agent Task` (POST `/agent/run`, returns
 the instance ID), `Wait Until Agent Instance Completed`, and the Dashboard keywords `Dashboard Workflow Status`,
 `Dashboard Workflow Activities`, `Dashboard Workflow Instances`, `Dashboard Child Workflows` and `Dashboard App Components`.

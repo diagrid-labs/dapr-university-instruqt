@@ -6,17 +6,6 @@ In this lab, you'll run a `DurableAgent` with a weather tool behind an HTTP endp
 
 The terminals, and the applications running in them, stay as they are when you move between labs. If an application is still running in the **Dapr CLI** window, stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
-Agents register themselves in a Dapr state store, and that registry survives restarts. An agent from an earlier lab would show up as a tool for the agent in this lab, so clear the registry first. Use the **Dapr CLI** window:
-
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
-```bash,run
-docker exec dapr_redis sh -c "redis-cli --scan --pattern 'agents:*' | xargs -r redis-cli DEL"
-```
-
-The command prints the number of registry entries it deleted. It prints nothing if there were none, and that is fine. Agents register again when they start.
-
 ## 1. What is a durable agent?
 
 A `DurableAgent` runs every task as a Dapr workflow. The agent loop is split into steps, and each step is a workflow activity: a call to the LLM, a call to a tool, saving the tool result. After each activity Dapr saves the progress in a state store. If the process stops, the workflow can continue from the last saved step instead of starting over.

@@ -1,7 +1,7 @@
 # Reusable keywords for the dapr-agents suites. Imports the generic Dapr process and assertion
 # keywords from dapr.resource and the Dev Dashboard keywords from libraries/dev_dashboard.py, and
 # adds what the agent pages share: starting and stopping a demo the way the learner does (`dapr run
-# -f .` from the demo folder), the agent's HTTP endpoints, and the registry clean start.
+# -f .` from the demo folder), and the agent's HTTP endpoints.
 #
 # The suites never assert on LLM wording, only on structure: log markers, statuses, activity names.
 
@@ -34,12 +34,6 @@ Wait For The Agent Ports To Be Free
     FOR    ${port}    IN    5501    5502    3550    3551    3552
         Wait Until Keyword Succeeds    30s    1s    Agent Port Should Be Free    ${port}
     END
-
-Run The Agents Clean Start
-    # The page's clean start, as the page shows it: deletes the agent registry entries from Redis.
-    Run And Expect RC Zero    ${CLEAN_START_REGISTRY}
-    ${left}=    Capture Command Output    docker exec dapr_redis redis-cli --scan --pattern 'agents:*'
-    Should Be Empty    ${left}    msg=The clean start left registry keys: ${left}
 
 Start Agent Demo
     # `dapr run -f .` in the demo folder, as the page's run section. ${dir} is the demo folder name

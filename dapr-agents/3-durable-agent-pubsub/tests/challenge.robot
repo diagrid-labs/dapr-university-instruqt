@@ -2,8 +2,8 @@
 Name              Ch3 Durable Agent Pubsub
 Documentation     Drift test for dapr-agents page 3: demo 3 runs `durable-agent-subscriber`, the same
 ...               DurableAgent as page 2 but subscribed to the topic `weather.requests` (no HTTP
-...               endpoint, no app port). The suite runs the page's clean start, starts the demo as the
-...               learner does (`dapr run -f .` in the demo folder), waits until the Dashboard's
+...               endpoint, no app port). The suite starts the demo as the learner
+...               does (`dapr run -f .` in the demo folder), waits until the Dashboard's
 ...               Subscriptions page lists `weather.requests` for the app, publishes a message with the page's
 ...               `dapr publish` command and checks that the log shows the `slow_weather_func` call and
 ...               a final `WeatherAgent(assistant)` message after the tool result, and that the Dev
@@ -33,7 +33,6 @@ Durable Agent Runs A Task From A Published Message
     [Tags]    python
     [Setup]    Wait For The Agent Ports To Be Free
     [Teardown]    Stop Agent Demo
-    Run The Agents Clean Start
     Start Agent Demo    ${DEMO3}    app_ids=${DEMO_APPS}    log=${APP_LOG}
     # Ready signal: the Dashboard's Subscriptions page lists the topic (the app has subscribed).
     Wait Until The Agent Subscribes    ${DEMO_APP}    ${TOPIC}
@@ -70,8 +69,7 @@ Log Has A Final Agent Message After The Tool Result
     Should Match Regexp    ${log}    (?s)slow_weather_func\\(tool\\).*WeatherAgent\\(assistant\\):\\s*\\n\\s*\\S
 
 # doc-sync coverage (the commands are run above through keywords that build them from the
-# demo folder, the clean-start variable and ${PUBLISH}):
-#   docker exec dapr_redis sh -c "redis-cli --scan --pattern 'agents:*' | xargs -r redis-cli DEL"
+# demo folder and ${PUBLISH}):
 #   cd /root/university-labs/agents/python/demo3-durable-agent-pubsub
 #   dapr run -f .
 #   dapr publish --publish-app-id durable-agent-subscriber --pubsub agent-pubsub --topic weather.requests --data '{"task": "What is the weather in London?"}'

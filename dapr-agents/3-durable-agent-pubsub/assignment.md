@@ -6,17 +6,6 @@ In this lab, you'll run the same `DurableAgent` as in the previous lab, but with
 
 If an application is still running in the **Dapr CLI** window, stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
-As in the previous lab, clear the agent registry first, so that an agent from an earlier lab doesn't show up as a tool for the agent in this lab. Use the **Dapr CLI** window:
-
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
-```bash,run
-docker exec dapr_redis sh -c "redis-cli --scan --pattern 'agents:*' | xargs -r redis-cli DEL"
-```
-
-The command prints the number of registry entries it deleted. It prints nothing if there were none, and that is fine. Agents register again when they start.
-
 ## 1. How this differs from the previous lab
 
 The agent is the same: the same `WeatherAgent`, the same `slow_weather_func` tool, the same memory and workflow state stores. Two things change:

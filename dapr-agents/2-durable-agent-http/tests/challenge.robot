@@ -1,8 +1,8 @@
 *** Settings ***
 Name              Ch2 Durable Agent HTTP
 Documentation     Drift test for dapr-agents page 2: demo 2 runs `durable-agent`, a DurableAgent served
-...               over HTTP by AgentRunner on port 5501. The suite runs the page's clean start, starts
-...               the demo as the learner does (`dapr run -f .` in the demo folder), starts a task with
+...               over HTTP by AgentRunner on port 5501. The suite starts the demo
+...                as the learner does (`dapr run -f .` in the demo folder), starts a task with
 ...               `curl` and checks that an instance ID comes back, that the instance reaches COMPLETED
 ...               (status endpoint and Dev Dashboard), that the log shows the `slow_weather_func` call
 ...               and that the Dashboard history has the activities the page names.
@@ -43,7 +43,7 @@ Durable Agent Completes A Task First Attempt
     Set Suite Variable    ${FIRST_ID}    ${id}
 
 Durable Agent Completes A Task Second Attempt
-    [Documentation]    A second attempt after a stop and a clean start: a new instance, listed next to
+    [Documentation]    A second attempt after a stop: a new instance, listed next to
     ...    the first one, and the same activities.
     [Tags]    python
     [Setup]    Wait For The Agent Ports To Be Free
@@ -60,7 +60,6 @@ Durable Agent Resumes After A Restart
     [Tags]    python
     [Setup]    Wait For The Agent Ports To Be Free
     [Teardown]    Stop Agent Demo
-    Run The Agents Clean Start
     Start Agent Demo    ${DEMO2}    app_ids=${DEMO_APPS}    log=${APP_LOG}
     ${id}=    Start Agent Task
     # Press Ctrl+C while the log shows the tool call.
@@ -81,9 +80,8 @@ Durable Agent Resumes After A Restart
 
 *** Keywords ***
 The Page Flow Completes One Task
-    [Documentation]    Before you start (clean start), run the demo, start a task, read its status and
+    [Documentation]    Run the demo, start a task, read its status and
     ...    check the Dashboard. Returns the instance ID.
-    Run The Agents Clean Start
     Start Agent Demo    ${DEMO2}    app_ids=${DEMO_APPS}    log=${APP_LOG}
     ${id}=    Start Agent Task
     Should Match Regexp    ${id}    ^[0-9a-f]{32}$
@@ -103,8 +101,7 @@ The Page Flow Completes One Task
     RETURN    ${id}
 
 # doc-sync coverage (the commands are run above through keywords that build them from the
-# demo folder, the clean-start variable and ${START_TASK} / ${READ_STATUS}):
-#   docker exec dapr_redis sh -c "redis-cli --scan --pattern 'agents:*' | xargs -r redis-cli DEL"
+# demo folder and ${START_TASK} / ${READ_STATUS}):
 #   cd /root/university-labs/agents/python/demo2-durable-agent-http
 #   dapr run -f .
 #   INSTANCE_ID=$(curl -s -X POST localhost:5501/agent/run -H "Content-Type: application/json" -d '{"task": "What is the weather in London?"}' | jq -r '.instance_id')

@@ -6,17 +6,6 @@ In this final lab, you'll run a workflow that calls two agents as child workflow
 
 If an application is still running in the **Dapr CLI** window, stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
-As in the earlier agent labs, clear the agent registry first. An agent from an earlier lab would otherwise show up as a tool for the agents in this lab. Use the **Dapr CLI** window:
-
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
-```bash,run
-docker exec dapr_redis sh -c "redis-cli --scan --pattern 'agents:*' | xargs -r redis-cli DEL"
-```
-
-The command prints the number of registry entries it deleted. It prints nothing if there were none, and that is fine. Agents register again when they start.
-
 ## 1. Multi-agent systems
 
 A multi-agent system has several specialized agents that work on a problem together. Each agent has its own role, instructions and tools, and something coordinates them. In Dapr Agents, that coordinator can be a Dapr workflow:
