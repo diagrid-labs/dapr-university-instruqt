@@ -4,4 +4,4 @@ In this 30-minute lab you'll use Dapr actors from .NET, Python, Java, or TypeScr
 
 Next you'll send 100 loads to one hold at the same time, once through the actor and once without it, and see why turn-based concurrency matters and what it costs. Then a quartermaster actor moves crates between holds, calling other actors, and you'll call an actor straight from the Dev Dashboard. Finally, you'll give life support a timer and a reminder, restart the app, and see which one survives.
 
-You'll finish knowing what a virtual actor is, when actors are the right tool, and how timers and reminders differ.
+You'll finish knowing what a virtual actor is, when actors are the right tool, and how timers and reminders differ. Complete the track to collect the Dapr University Dapr Actors badge.
