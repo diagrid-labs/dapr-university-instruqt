@@ -1,6 +1,6 @@
 # Timers and reminders
 
-In this final lab, you'll give life support on deck 7 a timer and a reminder, restart the app, and see on the Dev Dashboard which of the two survives. This hands-on lab takes about 7 minutes to complete.
+In this final lab, you'll give life support on deck 7 a timer and a reminder, restart the app, and see on the Dev Dashboard which of the two survives. This hands-on lab takes about 7 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
 
 ## Before you start
 
@@ -300,7 +300,7 @@ Here is what you did in this track:
 3. **Actors calling actors:** the quartermaster moved crates by calling the hold actors, a refusal came back as a result value, and you called a hold from the Dev Dashboard.
 4. **Timers and reminders:** a timer and a reminder counted on deck 7, and only the reminder survived a restart.
 
-## Feedback and further learning
+## Collect your badge & provide feedback
 
 Congratulations! 🎉 You've completed the Dapr University Dapr Actors learning track!
 
@@ -320,9 +320,15 @@ We have more opportunities for you to learn and share knowledge:
 - Join the [Dapr Discord](https://diagrid.ws/dapr-discord) where thousands of developers share knowledge about Dapr. There are dedicated *#workflow*, *#agents* and language channels.
 - Register for one of [our webinars](https://www.diagrid.io/webinars) to learn more about building reliable applications.
 
+### Collect the badge
+
+Collect the Dapr University badge for this track by following [this link to the Holopin platform](https://holopin.io/collect/cmx8nki8w0001kw08gx3hnqwg). You'll need a GitHub account to claim the badge. Then come back to this page, rate the track below, and click **Finish & Exit** to finish the lab.
+
+<a href="https://holopin.io/collect/cmx8nki8w0001kw08gx3hnqwg"><img src="https://www.diagrid.io/university-images/dapr-actors/4-life-support/Diagrid-Dapr-Uni-badge-actors_x300-v1.png" alt="Dapr University Dapr Actors badge" width="384" height="384"></a>
+
 ### Rate this track
 
-Please rate this track so we can keep improving it, then click **Finish & Exit** to finish the lab 🚀.
+Please rate this track so we can keep improving it 🚀.
 
 <instruqt-feedback id="dapr-actors-feedback"></instruqt-feedback>
 

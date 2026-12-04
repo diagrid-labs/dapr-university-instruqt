@@ -75,6 +75,11 @@
     "sha256": "86a87cdda97685fd6387700fcd29d037f44de586eb387a1d12a847318987c674"
   },
   {
+    "repoPath": "dapr-actors/4-life-support/images/Diagrid-Dapr-Uni-badge-actors_x300.png",
+    "version": 1,
+    "sha256": "c327cd6f5753ac5845422abdfbb6f844d5031bbbf9407b0c913c993601dcecc2"
+  },
+  {
     "repoPath": "dapr-actors/4-life-support/images/restart.png",
     "version": 1,
     "sha256": "0db1d4a6ba6268178512d9c923dc54f788a82e936a90196b0ae40933c8d4e6c0"
