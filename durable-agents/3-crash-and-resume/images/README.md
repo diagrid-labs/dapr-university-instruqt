@@ -46,15 +46,21 @@ so the rest is listed here rather than written into the page.
 Settle these while the capture is being taken, and amend the page with what they say:
 
 1. **Does the resumed run's graph have the same node count as a clean run of the same framework**
-   — 9 for CrewAI, 13 for LangGraph, 11 for Strands? The page says the shape is the same one. If a
-   re-executed activity shows up as an extra node, section 7's "one step per tool" reading needs
-   rewording (the arithmetic itself doesn't change; it comes from the logs).
+   — 9 for CrewAI, 13 for LangGraph, 11 for Strands? Section 7 says the steps are the previous
+   lab's, in the same order, with the same names, which follows from their coming from the same
+   history — and a `NOTE:` under it tells the learner outright that a trace of the second delivery
+   (an extra node, a retry marker, a longer duration) has not been measured either way. Settle it
+   and the note can go, or become a sentence that points at what the Console does show.
 2. **What does the Executions list show for an unfinished run whose worker is gone?** The page
-   says "it has not completed" and avoids quoting a status word, because none was ever recorded
-   from the Console. The CLI's own word is `running`, which the page quotes from
-   `diagrid workflow list --id damage-control` and which *was* measured.
+   says `fault-4471` is "in that list" and that it has not completed, and quotes no status word
+   and no sort order, because neither was ever recorded from the Console. The CLI's own word is
+   `running`, which the page quotes from `diagrid workflow list --id damage-control` and which
+   *was* measured. If the list does sort newest first, section 5 can say so.
 3. **Is the partial step graph drawn at all before the restart**, and does it stop at the slow
-   tool? Section 5 says it does. It follows from the history, but it has not been seen.
+   tool? Section 5 deliberately doesn't say — it tells the learner to look and leans on the CLI
+   listing for the fact that must hold either way, because a learner who opens a blank panel at
+   "the part a local Redis can't show you" is stranded at the page's best moment. This is the
+   question whose answer most improves the page.
 4. **Does the slow step's duration span the downtime** — the crash, the time the app was down and
    the ten seconds of the second attempt — or does it show only the second attempt? The page says
    nothing about this on purpose. Whichever it is, it is worth a sentence in section 7, because it

@@ -157,9 +157,9 @@ damage-control    fault-4471     dapr.langgraph.DamageControl.workflow    2026-1
 
 A start time, no end time, and a status of `running` — for a run whose worker died a minute ago. Nothing is executing it; it is simply unfinished, and it will stay unfinished until something connects that can carry on.
 
-Now open the **Diagrid Console** tab, go to **Agents**, select `damage-control` and open **Executions**. `fault-4471` is at the top, and it has not completed. Select it and the step graph is drawn as far as the run got: the steps that finished are there with their timings, and the run stops at the slow tool.
+Now open the **Diagrid Console** tab, go to **Agents**, select `damage-control` and open **Executions**. `fault-4471` is in that list, and it has not completed. Select it to see what the project recorded before the app died — how much of the run is drawn there while it is still unfinished is something you'll find out by looking, and the listing above is the same fact in a form that is certain either way.
 
-**This is the part a local Redis can't show you.** A crashed agent on a developer machine leaves you with a terminal that stopped and a store you'd have to read by hand to find out whether anything survived. Here the unfinished run is a thing you can look at, by the name you gave it, from a browser tab, while nothing at all is running.
+**This is the part a local Redis can't show you.** A crashed agent on a developer machine leaves you with a terminal that stopped and a store you'd have to read by hand to find out whether anything survived. Here the unfinished run is a thing you can look at, by the name you gave it, while nothing at all is running — and section 7 comes back to this same execution once it has finished.
 
 ## 6. Restart the app
 
@@ -179,7 +179,7 @@ diagrid dev run -f dev-crash-recovery.yaml --approve
 
 The second `TOOL 2` line reads differently from the first because nothing is armed this time. The value you sent lived in the memory of the process that died, so the restarted app read none and armed nothing — and the tool offers you the manual crash instead.
 
-**That is the lesson, and it's arithmetic.** Count the `TOOL` lines across both terminals, the one that died and the one that finished:
+**That is the lesson, and it's arithmetic.** Count the `TOOL` lines across both runs, the one that died and the one that finished. Both are in the **Diagrid CLI** window — the first app's lines and the second's are in the same scrollback, one after the other:
 
 | Tool | Times it ran | Why |
 | --- | --- | --- |
@@ -190,7 +190,7 @@ The second `TOOL 2` line reads differently from the first because nothing is arm
 Nothing finished was repeated, nothing was lost, and no model call was paid for twice.
 
 > [!NOTE]
-> **You're counting out of a scrolling terminal, and it has other things in it.** Diagrid probes the app with `GET /` every few seconds, no demo in this track serves a `/` route, and so a 404 line lands between the `TOOL` lines often enough that at least one usually falls right in the middle of them. The log is where you *see* this happen, immediately and where you already are. Section 7 is where the count is settled.
+> **You're counting out of a scrolling terminal, and it has other things in it.** Diagrid probes the app with `GET /` every few seconds, no demo in this track serves a `/` route, and so each probe answers with a 404 line. Neither log above happens to carry one — a process that is killed partway through a run sees fewer probes than one that runs to the end — but yours may, in among the `TOOL` lines, and where they fall isn't up to you. Read past them. The log is where you *see* the replay happen, immediately and where you already are; section 7 is where its shape is settled.
 
 <details>
    <summary><b>Strands: the warning that lands in a different place</b></summary>
@@ -227,9 +227,12 @@ CrewAI and Strands can't show this, whatever the model asks for: their runners i
 
 ## 7. Read the step graph
 
-Open the **Diagrid Console** tab again and the same execution, `fault-4471`. This is where the count stops depending on a terminal that scrolls.
+Open the **Diagrid Console** tab again and the same execution, `fault-4471`. This is where the shape of what happened stops depending on a terminal that scrolls.
 
-The graph is drawn from the workflow's history — the record the crash couldn't touch, because it was never in the app. It has the **same shape as the clean run you read on the previous lab**: the same step names, the same number of them, one continuous run from `start` to `end`. The crash did not add a step, restart the graph, or begin a second execution. There is one execution here and it is the one you started before the app died.
+The graph is drawn from the workflow's history — the record the crash couldn't touch, because it was never in the app. Everything below follows from that. There is **one execution** here, under the ID you chose, running from `start` to `end`: the crash didn't start a second one, and the restarted app joined the run rather than replacing it. And the steps are the ones you read on the previous lab, in the same order, with the same names, because they come from the same history.
+
+> [!NOTE]
+> Whether a step that was handed out twice leaves any trace of it in the Console — a second node, a retry marker, a longer duration on that one step — isn't something this track has measured. If your graph has a step more than the previous lab's did, that's what you've found, and the counting below is unaffected: it is read from your logs, not from the picture.
 
 Find your framework's shape:
 
@@ -277,7 +280,11 @@ The crash landed in the **second `strands_execute_tool`**. One `strands_execute_
 
 </details>
 
-**One step per tool, and three tool steps for three tools.** That is the reading the page turns on, and it is what the terminal could not quite settle for you. `read_sensor_log` is one step and it was done once. `order_repair` is one step and it was done once. And the extra `TOOL 2` line in your log is not an extra step in this graph: it is **one step that was executed twice**.
+**The graph settles the shape. The log settles the counts.** Each is better at one of them, and the lesson needs both.
+
+Here, at rest and in one frame, is the shape: three tools, **one step each**, inside a single execution that went from `start` to `end`. That is what a scrolling terminal is bad at holding still — and it is the part the arithmetic in section 6 quietly assumed.
+
+How many times each of those steps was *executed* is the log's answer, and it was once, twice, once. Put the two together and the extra `TOOL 2` line stops being a loose end: `check_power_routing` is **one step that was executed twice**, not two pieces of work. One step, two executions.
 
 That distinction is the whole of the next section.
 
@@ -293,7 +300,7 @@ deck3-coolant       →  RO-0984
 deck9-sensor-array  →  RO-1736
 ```
 
-`order_id_for` takes a SHA-256 digest of the fault ID and reduces it to four digits. The same fault always files the same repair order, so a second call produces the first call's answer and a replay changes nothing. (It uses `hashlib` rather than Python's built-in `hash()` on purpose: `hash()` is salted per process, so it would have handed the restarted app a different answer than the one that crashed — the very bug it guards against.)
+`order_id_for` is in `damage-control/tools.py`, beside the `app.py` you opened on the previous lab — demo 2 has its own copy of the same three tools. It takes a SHA-256 digest of the fault ID and reduces it to four digits. The same fault always files the same repair order, so a second call produces the first call's answer and a replay changes nothing. (It uses `hashlib` rather than Python's built-in `hash()` on purpose: `hash()` is salted per process, so it would have handed the restarted app a different answer than the one that crashed — the very bug it guards against.)
 
 The crash in this lab landed in `check_power_routing`, which only reads, so the tool that visibly ran twice was the safe one. That was luck, not design. `order_repair` is one step away from where the app died, and a crash three seconds later would have landed in it. **Write the tool so it doesn't matter which one the crash picks**, or the ship ends up with two repair orders for one crack in the hull.
 
@@ -302,20 +309,18 @@ The crash in this lab landed in `check_power_routing`, which only reads, so the 
 The run finished, but the request that was waiting for its answer died with the first process. So ask again, from the **curl** window — same ID, and no `kill_after_seconds` this time:
 
 ```bash,run
-curl -s -X POST localhost:5601/crash/run -H "Content-Type: application/json" -d '{"id": "fault-4471", "prompt": "Hull plating alarm on deck 7"}' | jq
+curl -s -X POST localhost:5601/crash/run -H "Content-Type: application/json" -d '{"id": "fault-4471", "prompt": "Hull plating alarm on deck 7"}'
 ```
 
-This does not start a second run. The app finds `fault-4471` already there, attaches to it, and hands back the answer that run recorded — saying exactly that, so a recorded answer can never be read as a fresh one. This is a CrewAI answer, with the assessment cut short:
+This does not start a second run. The app finds `fault-4471` already there, attaches to it, and hands back the answer that run recorded — saying exactly that, so a recorded answer can never be read as a fresh one:
 
 ```json,nocopy
-{
-  "id": "fault-4471",
-  "result": "The hull plating on deck 7 shows 0.42 kPa of stress above nominal at frame 12 ... Repair order RO-6812 has been filed.",
-  "message": "run fault-4471 already exists and is WorkflowStatus.COMPLETED; this is the answer it recorded, not a new run"
-}
+{"id":"fault-4471","result":{...},"message":"run fault-4471 already exists and is WorkflowStatus.COMPLETED; this is the answer it recorded, not a new run"}
 ```
 
-**`result` is the officer's answer in your framework's own shape**, not this track's — CrewAI and Strands hand back a string, LangGraph the whole message history, as the previous lab's table describes. What doesn't vary is the repair order: the assessment names **`RO-6812`**, the same order an uncrashed run would have filed, from a run that was killed halfway through.
+Three fields, always. `message` is where this endpoint says where the answer came from, and it carries the run's status in full — `WorkflowStatus.COMPLETED`, the stringified Dapr enum, rather than a bare `COMPLETED`.
+
+**`result` is an object, shown collapsed above**, and it is your framework's own shape rather than this track's: it is the answer the previous lab's agent handed back, nested one level down. So the fields that lab's table names — the one holding the officer's assessment, and the counts beside it — are inside `result` here. What doesn't vary is the repair order. The assessment in there names **`RO-6812`**: the same order an uncrashed run would have filed, from a run that was killed halfway through.
 
 ## 10. Leave the app running
 
