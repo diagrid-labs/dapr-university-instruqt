@@ -222,7 +222,11 @@ curl -s localhost:5601/agent/run/$(jq -r '.instance_id' /tmp/deck7-run.json) | j
 
 Open the **Diagrid Console** tab. Your project `meridian-repair` should be selected; if it isn't, pick it from the project list.
 
-Go to **Agents**. There is one row, `damage-control`, and next to it a **Type** column naming the framework you picked. Diagrid learned that from the app that connected, and it's the same list, the same project and the same commands whichever of the three you chose. That column is the whole "any agent framework" claim, in one word.
+Go to **Agents**. There is one row, `damage-control`, and next to it a **Type** column naming the framework you picked.
+
+That column had nothing to show until a few minutes ago. `diagrid agent create` on the first lab registered an identity, and an identity has no framework; the framework is something the app says about itself when it connects, which is what `diagrid dev run` did in section 3. So if you looked at this list between the two labs and found the row without a type, nothing was broken — the officer simply hadn't reported for duty yet.
+
+The list, the project and the commands are the same whichever of the three you chose. This column is the one place the choice shows, and it is the whole "any agent framework" claim in one word.
 
 Select `damage-control` and the agent's detail page opens. This is the registration read back to you from Diagrid's side rather than from your code: the three tools the officer can call (`read_sensor_log`, `check_power_routing`, `order_repair`), the model behind it (`gpt-4o-mini`), and the instructions it was registered with.
 

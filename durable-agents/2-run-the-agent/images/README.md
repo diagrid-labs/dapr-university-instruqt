@@ -26,20 +26,37 @@ rather than something CI or a drift test can produce.
 point the page makes with them, so a single screenshot reused in all three blocks would contradict
 the text it sits next to.
 
-## Capture one piece of evidence as well
-
-While each framework's agent is registered, run this and keep the output with the screenshot:
-
-```bash
-diagrid agent get damage-control -o json
-```
+## Capture two pieces of evidence as well
 
 The page says the **Type** column names the framework, which is the claim the whole track's "any
 agent framework" line rests on — but **the exact strings that column shows were never recorded.**
 Part A measured the step graphs from the Console and not this list, and it found the spec wrong
 about Console specifics twice. So the page deliberately does not quote "CrewAI", "LangGraph" or
-"Strands" as literal values. Three JSON captures settle it, and they would also make a cheap suite
-assertion later, which a screenshot never can.
+"Strands" as literal values. Settle them here. A JSON capture also makes a cheap suite assertion
+later, which a screenshot never can.
+
+While each framework's app is **still running and connected**, run both of these and keep the
+output beside the screenshot:
+
+```bash
+diagrid agent list
+```
+
+```bash
+diagrid agent get damage-control -o json
+```
+
+**The two show different things, and that is the point.** `diagrid agent create` makes an *agent
+resource*, and a resource carries no framework at all — its only type-ish field classifies the
+identity (`app`, `agent`, `mcpserver`), not the framework. The framework lives on the *runtime
+registration* the app makes when it connects, which is what the list surfaces and what the Console
+column is drawn from. So the `get` is the capture that shows the type is absent from the resource,
+and the list is the capture that shows the value the page is describing.
+
+Capture while the app is still connected rather than after Ctrl+C. Whether the runtime record
+outlives the process is not something anyone has measured, and a capture taken with the app up
+cannot be wrong either way. Before the app has ever connected there is certainly nothing: that is
+the state the page tells the learner not to read as a broken Console.
 
 ## Two things to get right
 
