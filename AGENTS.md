@@ -200,9 +200,10 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 | Hull sensor nodes (`node-a1`, `node-a2`, `node-a3`) | One `HullSensor` actor per node in hull section A, with a last reading and a firmware version. The text never calls them "sensor arrays", which are the route scanners of `dapr-workflow-101`. | `dapr-workflows-actors` pages 1 to 5 |
 | Sensor hub (`hub-a`) | The `SensorHub` actor, the old rollout tool: it pushes firmware to the nodes itself. Deliberately the wrong tool. | `dapr-workflows-actors` page 2 |
 | Hull repair (`repair-001`) | The `HullRepair` actor, the old repair system: a reminder state machine, one actor per repair. Deliberately the wrong tool. | `dapr-workflows-actors` page 4 |
+| Damage control (`damage-control`) | The damage-control officer, run as an AI agent: it reads the sensor log, checks power routing and orders the repair, in that order. The agent is the same in all three frameworks; only the code around it differs. Log lines are `TOOL 1 read_sensor_log`, `TOOL 2 check_power_routing`, `TOOL 3 order_repair`. Distinct from the `HullRepair` actor of `dapr-workflows-actors`, which is a repair state machine rather than an officer, and the text never calls this one a repair system. | `durable-agents` |
 | Engineering workflows | `DiagnoseSensorWorkflow` (the self-test), `FirmwareRolloutWorkflow`, `RecordReadingWorkflow` and `HullRepairWorkflow`, run by the `engineering` console. Instance IDs start with `diag-`, `rollout-`, `reading-` and `repair-`. | `dapr-workflows-actors` |
 
-**Places.** Vesper Reach is the default jump destination. Calder Station is the second destination used in the examples. The Tessaly Drift is a micrometeorite field the ship crosses, and hull section A is the part of the hull where the `HullSensor` nodes sit (`dapr-workflows-actors`).
+**Places.** Vesper Reach is the default jump destination. Calder Station is the second destination used in the examples. The Tessaly Drift is a micrometeorite field the ship crosses, and hull section A is the part of the hull where the `HullSensor` nodes sit (`dapr-workflows-actors`). Deck 7 is the deck the cargo holds sit on (`dapr-actors`) and the deck whose hull plating faults in `durable-agents`, where the fault is `deck7-plating`.
 
 **Naming rules.**
 

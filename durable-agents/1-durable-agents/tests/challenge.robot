@@ -1,0 +1,85 @@
+*** Settings ***
+Name              Ch1 Durable Agents Setup
+Documentation     Drift test for durable-agents page 1, the account-and-setup page. The page has four
+...               Run blocks: `diagrid login --no-browser`, `diagrid whoami`,
+...               `diagrid project create meridian-repair --wait --use` and
+...               `diagrid agent create damage-control --wait`. This suite runs the two that CI can
+...               run, and checks the state the other two are supposed to leave behind.
+...
+...               **This suite cannot test the sign-up flow, and nothing here pretends it does.** The
+...               page's first two steps are a human creating a Diagrid account in a browser and
+...               confirming a device code in a second browser tab. CI authenticates with an API key
+...               (`diagrid login --api-key`, in ci/setup-durable-agents.sh), which is a different code
+...               path from `diagrid login --no-browser` and skips the account creation entirely. So
+...               `diagrid login --no-browser` appears only in the doc-sync coverage block at the
+...               bottom: it is listed, not exercised. Review Focus 1 (the account-failure fallback on
+...               the page) is for the same reason untestable and is a human review item.
+...
+...               `diagrid project create meridian-repair --wait --use` is also listed rather than run.
+...               CI creates its own project per matrix leg (`ci-durable-agents-<run id>-<framework>`,
+...               see the track design spec section 8.2) in an org shared with colleagues, so a suite
+...               that ran the page's literal create would leave a stray `meridian-repair` behind that
+...               the teardown is forbidden to delete. What the suite checks instead is the property
+...               the page's command exists to produce: a project is selected, and it holds the agent.
+...
+...               Framework-independent: page 1 is the same in CrewAI, LangGraph and Strands, so every
+...               test carries all three tags and runs in whichever leg CI selects. It is also the
+...               suite that creates `damage-control` for the leg, so run it before the page 2 to 4
+...               suites.
+Resource          ../../../tools/track-tester/resources/dapr.resource
+# The track-wide literals (APP_ID, DA_BASE, the per-framework demo folders). Keyed by framework,
+# not by language, unlike every other variables file in that directory.
+Variables         ../../../tools/track-tester/variables/durable_agents.py
+
+*** Test Cases ***
+The CLI Is Logged In
+    [Documentation]    The page's `diagrid whoami`, run exactly as the page prints it. The page
+    ...    quotes its output, so the `Organization:` line is asserted as well as the exit code.
+    ...    `User:` is not: CI authenticates with an API key, which has no user behind it.
+    [Tags]    crewai    langgraph    strands
+    Assert Command Output Contains    diagrid whoami    Organization:
+
+A Project Is Selected
+    [Documentation]    The property `diagrid project create meridian-repair --wait --use` exists to
+    ...    produce. `--use` makes the new project the default, and a `diagrid` command that takes no
+    ...    `--project` flag fails without one -- the CLI answers "Set the default project using:
+    ...    diagrid project list / diagrid project use <project>" and exits non-zero. So an
+    ...    unqualified `diagrid agent list` that exits 0 is the check: a project is selected and it
+    ...    exists. Asserting the name `meridian-repair` would be wrong here, because CI's project is
+    ...    named for its run (spec section 8.2).
+    [Tags]    crewai    langgraph    strands
+    Run And Expect RC Zero    diagrid project list
+    Run And Expect RC Zero    diagrid agent list
+
+The Agent Exists
+    [Documentation]    The page's `diagrid agent create damage-control --wait`, and then the agent
+    ...    in `diagrid agent list`. Pages 2 to 4 all connect as this app ID.
+    [Tags]    crewai    langgraph    strands
+    Create The Agent If It Is Missing
+    Assert Command Output Contains    diagrid agent list    ${APP_ID}
+
+The Three Framework Folders The Page Names Are There
+    [Documentation]    Page 1 step 6 sends the learner to the Editor to pick between the `crewai`,
+    ...    `langgraph` and `strands` folders of the demo repo. A rename upstream would leave the page
+    ...    pointing at folders that are not there, which is exactly the drift this harness exists for.
+    [Tags]    crewai    langgraph    strands
+    FOR    ${framework}    IN    crewai    langgraph    strands
+        Directory Should Exist    ${DA_BASE}/${DEMO1}[${framework}]
+    END
+
+*** Keywords ***
+Create The Agent If It Is Missing
+    # The page's command, run literally -- but only when the agent is not already registered.
+    # `agent create` on an existing agent fails, and this suite has to be re-runnable against a
+    # project that a previous leg (or a previous local run) already set up. The usual case in CI is
+    # a fresh per-run project, where the branch below runs the page's command as written.
+    ${list}=    Run Process    diagrid agent list    shell=True    stderr=STDOUT
+    ${exists}=    Run Keyword And Return Status    Should Contain    ${list.stdout}    ${APP_ID}
+    IF    not ${exists}
+        Run And Expect RC Zero    diagrid agent create damage-control --wait
+    END
+
+# doc-sync coverage. The two commands below are the page's; neither is run by this suite, for the
+# reasons in the suite documentation above.
+#   diagrid login --no-browser
+#   diagrid project create meridian-repair --wait --use
