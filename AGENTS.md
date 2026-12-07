@@ -196,7 +196,7 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 | Operations console (`operations`) | Runs the cargo holds, the quartermaster and life support. Log lines start with `operations`, for example `operations CargoHold hold-a activated`. | `dapr-actors` |
 | Cargo holds (`hold-a`, `hold-b`) | One `CargoHold` actor per hold, with a crate count. | `dapr-actors` pages 1 to 3 |
 | Quartermaster (`meridian`) | The `Quartermaster` actor that moves crates between holds. In the story the quartermaster is also the officer who runs the loading. | `dapr-actors` page 3; start screen and pages 1 to 3 (story) |
-| Life support (`deck-7`) | A `LifeSupport` actor per deck: an `AirCheck` timer and a `ScrubberCycle` reminder. Deck 7 is the deck the cargo holds are on. | `dapr-actors` page 4 |
+| Life support (`deck-7`) | A `LifeSupport` actor per deck: an `AirCheck` timer and a `ScrubberCycle` reminder. Deck 7 is the deck the cargo holds are on. | `dapr-actors` page 4; start screen (story) |
 | Hull sensor grid (`sensor-grid`) | The sensors on the hull, run as actors. Log lines start with `sensor-grid`, for example `sensor-grid HullSensor node-a1 ...`. | `dapr-workflows-actors` |
 | Hull sensor nodes (`node-a1`, `node-a2`, `node-a3`) | One `HullSensor` actor per node in hull section A, with a last reading and a firmware version. The text never calls them "sensor arrays", which are the route scanners of `dapr-workflow-101`. | `dapr-workflows-actors` pages 1 to 5 |
 | Sensor hub (`hub-a`) | The `SensorHub` actor, the old rollout tool: it pushes firmware to the nodes itself. Deliberately the wrong tool. | `dapr-workflows-actors` page 2 |
