@@ -185,7 +185,7 @@ that follow (README.md config, `_setup/`, `tabs.md`) describe the other, still-1
 
 ### The Meridian story
 
-New 2.0 tracks share one sci-fi story, so a learner who moves from one track to the next stays in the same world. `dapr-bindings`, `dapr-workflow-101`, `dapr-actors` and `dapr-workflows-actors` use it, and so does the 2.0 version of `dapr-workflow-aspire`. `dapr-101`, `dapr-secrets` and `dapr-pubsub` came before the story and don't use it. `dapr-agents` is the exception: it keeps the upstream Dapr Agents quickstart content (the weather in London, the blog post, customer Alice) by Marc's decision, so it matches the Dapr Agents docs. Use the story for every other new 2.0 track.
+New 2.0 tracks share one sci-fi story, so a learner who moves from one track to the next stays in the same world. `dapr-bindings`, `dapr-workflow-101`, `dapr-actors`, `dapr-workflows-actors` and `durable-agents` use it, and so does the 2.0 version of `dapr-workflow-aspire`. `dapr-101`, `dapr-secrets` and `dapr-pubsub` came before the story and don't use it. `dapr-agents` is the exception: it keeps the upstream Dapr Agents quickstart content (the weather in London, the blog post, customer Alice) by Marc's decision, so it matches the Dapr Agents docs. Use the story for every other new 2.0 track.
 
 **The ship.** The starship *Meridian*. The bridge gives the orders, and the ship's systems carry them out. Each demo app is one of those systems, and its Dapr app ID is the system's name.
 
@@ -597,6 +597,26 @@ bash tools/track-tester/ci/setup-dapr-workflows-actors.sh  # dapr-workflows-acto
 bash tools/track-tester/ci/setup-dapr-workflow-aspire.sh  # dapr-workflow-aspire (as dapr-pubsub, plus the
                                                     # Aspire CLI and the Dapr Dev Dashboard in ~/.aspire-lab/bin;
                                                     # put that folder first on PATH)
+
+# durable-agents is the odd one out and does NOT belong in the list above: it runs no Dapr, takes
+# an argument, needs $DIAGRID_API_KEY, and CREATES A REAL DIAGRID PROJECT in a shared org.
+export DIAGRID_API_KEY=...   # CI's key, or your own: diagrid login first if you prefer
+export OPENAI_API_KEY=...    # pages 2 to 4 call the model
+# The teardown learns which project to delete from $DURABLE_AGENTS_CI_PROJECT, which the setup
+# half writes to $GITHUB_ENV. Outside CI there is no $GITHUB_ENV, so the name is only printed --
+# and a teardown run as a separate command then finds an empty variable, says "nothing to delete",
+# exits 0 and LEAVES THE PROJECT IN THE SHARED ORG. Give the script a $GITHUB_ENV of your own and
+# source it, so the two halves are one shell:
+envfile=$(mktemp)
+GITHUB_ENV="$envfile" bash tools/track-tester/ci/setup-durable-agents.sh setup langgraph
+set -a; . "$envfile"; set +a      # TRACKS_SRC_DIR, DURABLE_AGENTS_CI_PROJECT, ...
+(cd tools/track-tester && uv run robot --include langgraph \
+  ../../durable-agents/1-durable-agents/tests/challenge.robot)
+bash tools/track-tester/ci/setup-durable-agents.sh teardown    # deletes that one project
+rm -f "$envfile"
+# Or, if a run died and left one behind, delete it by its exact name -- never by pattern:
+#   diagrid project list | grep ci-durable-agents-   # read, then delete one at a time
+#   diagrid project delete ci-durable-agents-<n>-<framework> --yes --wait
 
 # Optional: point the suites at an existing demo-repo checkout instead of ~/university-labs.
 export TRACKS_SRC_DIR="$HOME/dev/diagrid-labs/university-labs"

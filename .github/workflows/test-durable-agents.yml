@@ -213,7 +213,22 @@ jobs:
           repository: diagrid-labs/university-labs
           ref: ${{ steps.pin.outputs.ref }}
           path: university-labs
+      # The uv cache is enabled here and nowhere else in this repo, because this is the one track
+      # whose runner starts colder than the lab does. The sandbox image pre-warms all six demo
+      # folders (modules/dapr-sandbox/scripts/prewarm.sh); a GitHub runner has nothing, and each
+      # leg does at least two agent-framework `uv sync`es INSIDE the 600s readiness window
+      # (CrewAI's is the heaviest). An overrun there surfaces as "the readiness line never
+      # appeared", which reads like a product bug rather than a slow download.
+      #
+      # It does nothing for the first run on a new key, and makes every run after it cheap. The key
+      # covers both the demo lockfiles (checked out above, so hashFiles can see them) and the
+      # harness's own, so a bumped `tracks_src_ref` invalidates it exactly when it should.
       - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            university-labs/durable-agents/**/uv.lock
+            tools/track-tester/uv.lock
       # Installs the Diagrid CLI at the sandbox image's pin, logs in with the API key, creates
       # `ci-durable-agents-<run id>-<framework>` with page 1's own `--wait --use` flags, and proves
       # that `diagrid workflow list` and `diagrid dev run` both resolve that project with no
@@ -333,6 +348,11 @@ jobs:
       # Here, as the LAST action of the leg, it costs nothing: the project is about to be deleted
       # anyway. Not `if: always()` -- on a leg that already failed there may be no agent to delete,
       # and a second error would only bury the first.
+      #
+      # The command is spelled out twice, here and in the `# doc-sync coverage` comment at the
+      # bottom of durable-agents/2-run-the-agent/tests/challenge.robot, and nothing checks that the
+      # two agree. If the page's flags change, change both -- the suite comment is the one that
+      # tracks the page.
       - name: Exercise page 2's framework-switch delete
         shell: bash
         run: |
@@ -352,8 +372,13 @@ jobs:
         run: |
           mkdir -p tools/track-tester/results
           f=tools/track-tester/results/failed-${{ matrix.framework }}.txt
-          [ -s "$f" ] || echo "${{ matrix.framework }}: timed-out: the leg exceeded its time budget" > "$f"
-          echo "::error::${{ matrix.framework }} leg exceeded its time budget"
+          # Name the likeliest cause rather than only the symptom. A cold uv cache is the first
+          # thing to suspect: each page's app start runs `uv sync` of an agent framework inside a
+          # 600s readiness window, and an overrun there looks like "the readiness line never
+          # appeared" rather than like a slow download. Check whether the cache was restored
+          # before reading this as the app or Diagrid being at fault.
+          [ -s "$f" ] || echo "${{ matrix.framework }}: timed-out: the leg exceeded its time budget (suspect a cold uv cache first: each app start syncs an agent framework inside the 600s readiness window)" > "$f"
+          echo "::error::${{ matrix.framework }} leg exceeded its time budget. First thing to check: was the uv cache restored? A cold 'uv sync' of an agent framework can outlast the 600s readiness window, which presents as the readiness line never appearing."
       # The Robot logs and the setup log never contain either key: the setup script prints only
       # whether DIAGRID_API_KEY is empty, and no suite reads OPENAI_API_KEY.
       - uses: actions/upload-artifact@v4

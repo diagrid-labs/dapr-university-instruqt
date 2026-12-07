@@ -43,7 +43,7 @@ Each runnable challenge has a suite next to its assignment, e.g. `dapr-workflow-
 
 ### GitHub workflows
 
-Ten workflows in [`.github/workflows/`](.github/workflows/) run the suites automatically. Each triggers on a schedule (daily, except `dapr-agents`, which is weekly because every run calls the OpenAI API), on `workflow_dispatch`, and on pull requests that touch the track, the harness, or the workflow file. When a run fails, the `report` job opens (or updates) a `drift-report` issue linking the failing run and the downloadable Robot report.
+Ten workflows in [`.github/workflows/`](.github/workflows/) run the suites automatically. Each triggers on a schedule, on `workflow_dispatch`, and on pull requests that touch the track, the harness, or the workflow file. Most run daily; `dapr-agents` runs weekly, to keep its OpenAI usage down. `durable-agents` also calls OpenAI but runs daily, because it is the drift test for a track whose demos can break from the Diagrid side as well as from the demo repo — its per-run cost is a fraction of a cent. When a run fails, the `report` job opens (or updates) a `drift-report` issue linking the failing run and the downloadable Robot report.
 
 | Workflow | Track | Schedule (UTC) | Languages / notes |
 | --- | --- | --- | --- |

@@ -62,7 +62,10 @@ teardown_project() {
   fi
   echo "Deleting the project this run created, by its exact name: $name"
   if ! diagrid project delete "$name" --yes --wait; then
-    echo "::warning::could not delete $name -- delete it by hand (diagrid project delete $name --yes --wait)"
+    # The name is written to the environment BEFORE `project create` runs, so a failure here can
+    # equally mean the project was never created (the create itself failed, or the leg died
+    # between the two). Check before assuming something is leaked.
+    echo "::warning::could not delete $name. Either it was never created (the setup step failed before or during 'project create'), or it is leaked: check with 'diagrid project get $name' and, if it exists, delete it by hand with 'diagrid project delete $name --yes --wait'."
     return 0
   fi
 }
@@ -202,20 +205,23 @@ fi
 # product bug. Both commands below NAME the project they resolved, so the check is that the name
 # they print is this leg's, not merely that they exited 0.
 #
-#   * `diagrid workflow list --id damage-control` is pages 3 and 4's command, verbatim. The agent
-#     does not exist yet -- page 1's suite creates it with the page's own command, and that is the
-#     only pass on which that command is tested -- so this is expected to find nothing. Finding
-#     nothing is not an error: the CLI answers `No workflow executions found in project "<name>"`
-#     and exits 0, and that line carries the project name.
+#   * `diagrid workflow list`, the command pages 3 and 4 build on. **Without `--id`**: `--id` is an
+#     optional filter, and the agent does not exist yet -- page 1's suite creates it with the
+#     page's own command, and that is the only pass on which that command is tested. Whether an
+#     unknown `--id` takes the empty-list path or errors is not something this probe should be
+#     betting the whole run on, and it does not need to: the plain form prints the same line. So
+#     this is expected to find nothing, and finding nothing is not an error -- the CLI answers
+#     `No workflow executions found in project "<name>"` and exits 0, and that line carries the
+#     project name, which is the only thing being checked here.
 #   * `diagrid dev run -f dev-damage-control.yaml --dry-run` is page 2's start command with
 #     `--dry-run` in place of `--approve`: it resolves the run file against the selected project,
-#     prints `Simulating resource creation for existing project: <name>` and changes nothing. The
-#     real `diagrid dev run` is what the suites do next.
+#     names it (`... project: <name>`) and changes nothing. The real `diagrid dev run` is what the
+#     suites do next.
 echo "Confirming the selected project is honoured by the commands the pages run unqualified:"
 diagrid project get "$PROJECT" >/dev/null
 
-list_out="$(diagrid workflow list --id damage-control 2>&1)" || {
-  echo "ERROR: 'diagrid workflow list --id damage-control' failed with no --project flag, so the selected project is not being honoured." >&2
+list_out="$(diagrid workflow list </dev/null 2>&1)" || {
+  echo "ERROR: 'diagrid workflow list' failed with no --project flag, so the selected project is not being honoured." >&2
   echo "$list_out" >&2
   exit 1
 }
@@ -224,8 +230,11 @@ case "$list_out" in
   *) echo "ERROR: 'diagrid workflow list' did not resolve $PROJECT. It said:" >&2; echo "$list_out" >&2; exit 1 ;;
 esac
 
+# `</dev/null` because a GitHub runner has no TTY. This was measured in Git Bash, which has one;
+# if the command ever asks a question, a runner would block on it or die on EOF with nothing to
+# say why. Costs nothing, and removes the whole class.
 dry_out="$(cd "$TRACKS_SRC_DIR/durable-agents/$FRAMEWORK/demo1-damage-control" &&
-  diagrid dev run -f dev-damage-control.yaml --dry-run 2>&1)" || {
+  diagrid dev run -f dev-damage-control.yaml --dry-run </dev/null 2>&1)" || {
   echo "ERROR: 'diagrid dev run -f dev-damage-control.yaml --dry-run' failed with no --project flag, so the selected project is not being honoured." >&2
   echo "$dry_out" >&2
   exit 1

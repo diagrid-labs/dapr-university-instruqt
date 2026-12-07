@@ -54,12 +54,19 @@ A Project Is Selected
     ...    selection filters`, which page 4 quotes and which exits 0 on an empty list. So the
     ...    selected project is read back from the CLI rather than assumed. Locally the variable is
     ...    unset and the rc-0 inference is all there is, which is why both are here.
+    ...
+    ...    **Without `--id`, deliberately**, where pages 3 and 4 pass `--id damage-control`. `--id`
+    ...    is an optional filter, and this test runs BEFORE `The Agent Exists` (Robot runs tests in
+    ...    file order), so `damage-control` is not registered yet. Whether an unknown `--id` takes
+    ...    the empty-list path or errors is not established, and this test does not need to find
+    ...    out: the plain form prints the same line with the same project name in it. The `--id`
+    ...    form is covered where the agent does exist, on pages 3 and 4.
     [Tags]    crewai    langgraph    strands
     Run And Expect RC Zero    diagrid project list
     Run And Expect RC Zero    diagrid agent list
     ${expected}=    Get Environment Variable    DURABLE_AGENTS_CI_PROJECT    ${EMPTY}
     IF    '${expected}' != '${EMPTY}'
-        ${listing}=    Run Process    diagrid workflow list --id ${APP_ID}    shell=True
+        ${listing}=    Run Process    diagrid workflow list    shell=True
         ...    stderr=STDOUT
         Should Contain    ${listing.stdout}    ${expected}
         ...    msg=The selected project is not ${expected}. A command with no --project flag would run against the wrong project, so every later page would act somewhere this run does not own.
