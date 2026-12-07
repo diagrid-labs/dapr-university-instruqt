@@ -90,6 +90,7 @@ paths nor `data:` URIs. The images stay in this repo, in the page's `images/` fo
 | `dapr-actors/` | Dapr Actors: actor identity, state and the activation lifecycle, turn-based concurrency (100 concurrent updates with and without an actor), actors calling actors, and timers vs reminders, each checked on the Dapr Dev Dashboard's Actor pages (.NET with `Dapr.Actors.Next`/Python/Java/TypeScript; demo apps live in `diagrid-labs/university-labs` under `actors/`). A 2.0 lab of 4 pages / 30 minutes. |
 | `dapr-workflows-actors/` | Dapr Workflows and Actors: when to use which and how they work together, over five pages: a thing and a process (actor state vs workflow history), a crash halfway through a multi-step operation, the telemetry firehose (what a workflow's durability costs), waiting on a timer and a person, and an actor that starts a workflow (.NET with `Dapr.Actors.Next`/Python/Java/TypeScript; demo apps live in `diagrid-labs/university-labs` under `workflows-actors/`, two apps per demo). A 2.0 lab of 5 pages / 35 minutes (45-minute time limit), checked on the Dapr Dev Dashboard's Actors and Workflows pages. |
 | `dapr-workflow-aspire/` | Dapr Workflow with .NET Aspire: the learner builds one app from scratch with Aspire 17 (`aspire new`, a single-file `apphost.cs`), writes the workflow and its activities, runs it with `aspire run` (Dapr sidecar, a Redis state store component on `dapr_redis`, the Dapr Dev Dashboard as a resource) and restarts it mid-run (.NET only; the workspace is `workflow-aspire/` in `diagrid-labs/university-labs`, nearly empty). A 2.0 lab of 4 pages / 30 minutes, and the one 2.0 lab with page checks. |
+| `durable-agents/` | Durable Agents: durable execution for AI agents on Diagrid, over four pages: a Diagrid account, project and agent from the CLI; the damage-control agent run end to end with `diagrid dev run`; a crash halfway through its tools and the resume that follows (`TOOL 1` once, `TOOL 2` twice, `TOOL 3` once); and finding, terminating, rerunning and purging a run from the CLI and the Diagrid Console. The learner picks **CrewAI, LangGraph or Strands** on page 1 — the framework is what varies here, where other tracks vary the language, and all three are Python (demo apps live in `diagrid-labs/university-labs` under `durable-agents/`, two demos per framework). A 2.0 lab of 4 pages / 30 minutes, the first in the sandbox module's `diagrid` mode: no local Dapr, no sidecar and no `dapr_runtime_version`. |
 | `dapr-dotnet-aspire/` | Dapr + .NET Aspire integration. |
 | `dapr-agents/` | Dapr Agents: calling an LLM through the Conversation API, a durable agent behind an HTTP endpoint (with a restart mid-run), a durable agent triggered by pub/sub, an LLM workflow, and a workflow of agents (Python only; demo apps live in `diagrid-labs/university-labs` under `agents/`, run with `dapr run -f .`, and need the `OPENAI_API_KEY` team secret). A 2.0 lab of 5 pages / 40 minutes, a user-approved exception to the 30-minute default. |
 | `dapr-agents-web-context/` | Dapr Agents Advanced: a Chainlit-powered agent using a `before_llm_call` hook to inject Tavily web-search results. |
@@ -97,18 +98,18 @@ paths nor `data:` URIs. The images stay in this repo, in the page's `images/` fo
 | `ai-agents-maf/` | Making Microsoft Agent Framework (MAF) agents reliable with Dapr Workflow (.NET Aspire). |
 | `catalyst-101/` | Introductory Diagrid track. |
 
-`dapr-101`, `dapr-secrets`, `dapr-pubsub`, `dapr-bindings`, `dapr-workflow-101`, `dapr-workflow-aspire`, `dapr-actors`, `dapr-agents` and `dapr-workflows-actors` are **Instruqt 2.0 labs** (HCL config, shared sandbox module); every
+`dapr-101`, `dapr-secrets`, `dapr-pubsub`, `dapr-bindings`, `dapr-workflow-101`, `dapr-workflow-aspire`, `dapr-actors`, `dapr-agents`, `dapr-workflows-actors` and `durable-agents` are **Instruqt 2.0 labs** (HCL config, shared sandbox module); every
 other track is a legacy 1.0 track. See "Instruqt 2.0 labs" below.
 
 Only `dapr-101`, `dapr-workflow-aspire`, `dapr-secrets`, `dapr-pubsub`,
-`dapr-bindings`, `dapr-workflow-101`, `dapr-actors`, `dapr-agents` and `dapr-workflows-actors` currently have `track-tester` suites and CI workflows.
+`dapr-bindings`, `dapr-workflow-101`, `dapr-actors`, `dapr-agents`, `dapr-workflows-actors` and `durable-agents` currently have `track-tester` suites and CI workflows.
 
 ## Instruqt 2.0 labs
 
 New tracks are 2.0 labs; `dapr-101`, `dapr-secrets` and `dapr-pubsub` are the references. The legacy sections
 that follow (README.md config, `_setup/`, `tabs.md`) describe the other, still-1.0 tracks.
 
-- **Lab layout.** A lab root (`dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/`, `dapr-workflow-101/`, `dapr-workflow-aspire/`, `dapr-actors/`, `dapr-agents/`, `dapr-workflows-actors/`) holds HCL instead of README config:
+- **Lab layout.** A lab root (`dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/`, `dapr-workflow-101/`, `dapr-workflow-aspire/`, `dapr-actors/`, `dapr-agents/`, `dapr-workflows-actors/`, `durable-agents/`) holds HCL instead of README config:
   `main.hcl` (the `lab` resource: title, description, timeouts, chapters/pages), `versions.hcl`,
   `layouts.hcl`, `tabs.hcl`, `pages.hcl`, plus `scripts/` (`lab-setup.sh` with the lab's own steps
   only, and helpers such as `seed-vault.sh`) and `<n>-<slug>/` challenge folders with
@@ -122,10 +123,13 @@ that follow (README.md config, `_setup/`, `tabs.md`) describe the other, still-1
   one VM from a pre-built image with the toolchain installed. It owns the shared boot setup
   (`scripts/sandbox-setup.sh`, installed in the image: Docker/DNS wait, demo clone, Editor, Dev
   Dashboard, `dapr init`), which the lab startup script sources from the image, configured by the
-  inputs `dapr_runtime_version`, `demo_repo_ref`, `editor_folder` (and `demo_repo_url`). It then
+  inputs `dapr_runtime_version`, `demo_repo_ref`, `editor_folder` (and `demo_repo_url`). The
+  input `mode` chooses between `dapr` (the default: Docker wait, Dapr Dev Dashboard, `dapr init`)
+  and `diagrid` (none of those, plus `DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK` in the learner's
+  `.bashrc`); `durable-agents` is the only lab in `diagrid` mode so far. It then
   inlines the lab's `lab_startup_script` into the VM startup (the lab's own files are not on the
   VM). A lab's `lab-setup.sh` holds only its own steps (Vault seeding for `dapr-secrets`, the demo
-  pre-build for `dapr-pubsub`, `dapr-101`, `dapr-workflow-101`, `dapr-actors`, `dapr-workflows-actors` and `dapr-agents` (which also writes `secrets.json` from the `OPENAI_API_KEY` team secret), the pre-build and starting PostgreSQL for `dapr-bindings`, stopping the module's Dapr Dev Dashboard, installing the Aspire CLI and a background warm-up for `dapr-workflow-aspire`) and can use the helpers `log`, `die`, `bounded`, `wait_for_docker`
+  pre-build for `dapr-pubsub`, `dapr-101`, `dapr-workflow-101`, `dapr-actors`, `dapr-workflows-actors` and `dapr-agents` (which also writes `secrets.json` from the `OPENAI_API_KEY` team secret), the pre-build and starting PostgreSQL for `dapr-bindings`, stopping the module's Dapr Dev Dashboard, installing the Aspire CLI and a background warm-up for `dapr-workflow-aspire`, and the OpenAI key plus a six-folder `uv sync` pre-build for `durable-agents`) and can use the helpers `log`, `die`, `bounded`, `wait_for_docker`
   and `TRACKS_SRC_DIR`. The module owns the ready marker
   `/var/lib/lab-setup/ready`. Instruqt waits for the
   startup script to finish before the sandbox is ready; the module has no VM health check. A change
@@ -134,13 +138,17 @@ that follow (README.md config, `_setup/`, `tabs.md`) describe the other, still-1
 - **Two `versions.hcl` files, one pin each.** Toolchain, `image_ref` and
   `prewarm_dapr_runtime_version` live in `modules/dapr-sandbox/versions.hcl`. The lab pins
   (`dapr_runtime_version`, `tracks_src_ref`) and the exact module version live in each lab's
-  `versions.hcl` (`dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/`, `dapr-workflow-101/`, `dapr-workflow-aspire/`, `dapr-actors/`, `dapr-agents/`, `dapr-workflows-actors/`). No pin appears in a second file.
+  `versions.hcl` (`dapr-101/`, `dapr-secrets/`, `dapr-pubsub/`, `dapr-bindings/`, `dapr-workflow-101/`, `dapr-workflow-aspire/`, `dapr-actors/`, `dapr-agents/`, `dapr-workflows-actors/`, `durable-agents/`). No pin appears in a second file.
+  `durable-agents/versions.hcl` is the one lab with **no** `dapr_runtime_version`: it sets the
+  module's `mode = "diagrid"`, so the lab runs no local Dapr at all. `RUNTIME_PIN_LABS` in
+  `tools/track-tester/ci/tests/test_read_pin.py` leaves it out, and a test there keeps that
+  omission deliberate.
   `dapr-workflow-aspire/versions.hcl` also pins `aspire_cli_version`, which reaches its `lab-setup.sh`
   as `$LAB_ASPIRE_CLI_VERSION` through the module's `lab_environment` input. CI and scripts
   read pins with `tools/track-tester/ci/read_pin.py <file.hcl> <name>`, so keep each pin a plain
   `variable "<name>" { default = "<value>" }` block.
 - **Deploy = merge to `main`.** The Instruqt lab is connected to branch `main`, root directory the
-  lab's folder (`dapr-101`, `dapr-secrets`, `dapr-pubsub`, `dapr-bindings`, `dapr-workflow-101`, `dapr-workflow-aspire`, `dapr-actors`, `dapr-agents` or `dapr-workflows-actors`, one Instruqt lab each). There is no CLI publish.
+  lab's folder (`dapr-101`, `dapr-secrets`, `dapr-pubsub`, `dapr-bindings`, `dapr-workflow-101`, `dapr-workflow-aspire`, `dapr-actors`, `dapr-agents`, `dapr-workflows-actors` or `durable-agents`, one Instruqt lab each). There is no CLI publish.
   The module is imported and versioned in the Instruqt UI. The owner steps are in
   `docs/instruqt-2-runbook.md`; schema facts are in `docs/instruqt-2-spike-checklist.md`.
 - **`lab-validate` job** (`.github/workflows/lab-validate.yml`, every PR, no path filter): HCL
@@ -162,9 +170,18 @@ that follow (README.md config, `_setup/`, `tabs.md`) describe the other, still-1
   `dapr-actors-result` (`test-dapr-actors.yml`) once `dapr-actors` merges, and
   `dapr-agents-result` (`test-dapr-agents.yml`) once `dapr-agents` merges, and
   `dapr-workflows-actors-result` (`test-dapr-workflows-actors.yml`) once `dapr-workflows-actors`
-  merges. `dapr-agents` also needs
+  merges, and `durable-agents-result` (`test-durable-agents.yml`) once `durable-agents` merges.
+  `dapr-agents` also needs
   the repository secret `OPENAI_API_KEY` (owner step): without it the challenges are skipped with
-  a notice. Do not require the individual matrix legs.
+  a notice. `durable-agents` needs `OPENAI_API_KEY` **and** `DIAGRID_API_KEY` (CI's own key, in
+  Diagrid's internal org); without either, its legs are skipped with a notice and the aggregate
+  says so in words. Do not require the individual matrix legs.
+- **`durable-agents` creates and deletes a real Diagrid project per leg**, named
+  `ci-durable-agents-<run id>-<framework>`, in an organisation shared with colleagues. The
+  teardown deletes that one name and nothing else. Never add a delete by pattern or prefix to
+  `test-durable-agents.yml` or `tools/track-tester/ci/setup-durable-agents.sh`; a sweeper for
+  projects leaked by a dead runner is a separate, scheduled job and is the only place a wildcard
+  belongs.
 
 ### The Meridian story
 
@@ -312,6 +329,10 @@ tools/track-tester/
     dapr.resource        generic Dapr process lifecycle + assertions
     workflow.resource    workflow-specific keywords (imports dapr.resource)
     aspire.resource      `aspire run` lifecycle and resource queries (imports dapr.resource)
+    durable_agents.resource  starting the damage-control app with `diagrid dev run` and waiting for
+                         its own readiness line, stopping it with the page's Ctrl+C, and the port
+                         5601 checks that keep two apps of that track apart (imports dapr.resource;
+                         no Dapr, the track runs against Diagrid)
     tests/smoke.robot    a smoke suite for the resources themselves
   variables/             shared Python-valued variables imported by suites
     dapr_101.py          TRACKS_SRC_DIR + DAPR101_BASE (demo repo's dapr-101/ folder), demo folder
@@ -334,6 +355,9 @@ tools/track-tester/
     dapr_actors.py       TRACKS_SRC_DIR + ACTORS_BASE, APP_URL, the Dapr ports, DEV_DASHBOARD_URL,
                          the clean-start commands, the per-language demo folders (DEMO1 to DEMO4)
                          and GET_CRATES_METHOD for dapr-actors
+    durable_agents.py    TRACKS_SRC_DIR + DA_BASE, APP_URL, APP_ID, READY_LINE, INSTANCE_ID,
+                         FAULT_ID, ORDER_ID and the demo folders for durable-agents. The folder
+                         dicts are keyed by FRAMEWORK (crewai/langgraph/strands), not by language
   libraries/             Python keyword libraries
     assignment_blocks.py parses ,copy/,run fenced blocks (used by dapr-workflow-aspire,
                          which builds the app from the assignments, and by dapr-bindings page 2,
@@ -357,6 +381,11 @@ tools/track-tester/
     setup-dapr-actors.sh (as setup-dapr-pubsub.sh, then the Dapr Dev Dashboard at the module's pin)
     setup-dapr-agents.sh (as setup-dapr-actors.sh, plus secrets.json from $OPENAI_API_KEY and `uv sync` per demo app)
     setup-dapr-workflows-actors.sh (as setup-dapr-actors.sh, with the dapr-workflows-actors pins)
+    setup-durable-agents.sh (the odd one out: no Dapr and no runtime pin. Installs the Diagrid CLI at
+                         the module's pin, logs in with $DIAGRID_API_KEY, creates and selects one
+                         project per leg with page 1's `--wait --use`, and exports its name as
+                         DURABLE_AGENTS_CI_PROJECT. `setup-durable-agents.sh teardown` deletes that
+                         one project, by its exact name, never by pattern)
     read_pin.py, validate-lab.sh, check_lab_paths.py   2.0 lab helpers; tests in ci/tests/
                          (test_read_pin, test_validate_lab, test_check_lab_paths, test_sandbox_setup,
                          test_pubsub_lab_setup, test_pubsub_pins, test_dapr101_pages,
@@ -602,7 +631,7 @@ Homebrew-vs-`/usr/local/bin` Dapr shadowing, per-language runtime notes), and li
 
 ## CI workflows
 
-Eleven workflows in `.github/workflows/`: the nine track workflows below run the suites, plus
+Twelve workflows in `.github/workflows/`: the ten track workflows below run the suites, plus
 `lab-validate.yml` and `image-links.yml`, which run on every PR (see "Instruqt 2.0 labs"). Each triggers on a
 **daily schedule**, on **`workflow_dispatch`**, and on **pull requests** touching the track,
 the harness (`tools/track-tester/**`), or the workflow file. On a failed schedule or manual run
@@ -622,6 +651,7 @@ titles its `report` job uses, so every track workflow closes its own issue once 
 | `test-dapr-actors.yml` | `dapr-actors` | 07:45 daily | `changes` (path filter); gated doc-sync and per-language matrix: dotnet, java, python, typescript, shared; aggregate `dapr-actors-result`; the setup script also starts the Dapr Dev Dashboard |
 | `test-dapr-agents.yml` | `dapr-agents` | 07:45 Mondays | `changes` (path filter); gated doc-sync, a `guard` job (skips with a notice when the `OPENAI_API_KEY` secret is empty) and one `python` job; aggregate `dapr-agents-result` |
 | `test-dapr-workflows-actors.yml` | `dapr-workflows-actors` | 08:00 daily | `changes` (path filter); gated doc-sync and per-language matrix: dotnet, java, python, typescript, shared; aggregate `dapr-workflows-actors-result`; the setup script also starts the Dapr Dev Dashboard |
+| `test-durable-agents.yml` | `durable-agents` | 08:15 daily | `changes` (path filter); gated doc-sync, a `guard` job (skips with a notice when `DIAGRID_API_KEY` or `OPENAI_API_KEY` is empty) and a per-**framework** matrix: crewai, langgraph, strands, no `shared` leg; aggregate `durable-agents-result`. The only workflow with a `concurrency` group, and the only one that creates and deletes a real Diagrid project |
 
 Details worth knowing when editing CI:
 
@@ -678,6 +708,24 @@ Details worth knowing when editing CI:
   `aspire_cli_version` (read with `read_pin.py`) and the Dapr Dev Dashboard binary at the module's
   `dev_dashboard_version` into `~/.aspire-lab/bin`, first on PATH. The job collects
   `~/.aspire/logs` into the artifact.
+- The durable-agents workflow is the odd one out, and in four ways. **Its matrix is per
+  framework, not per language** (`crewai`, `langgraph`, `strands`): the track is Python only and
+  what the learner picks on page 1 is the agent framework. **There is no `shared` leg**, because
+  every test carries a framework tag — page 1's carry all three, pages 2 to 4's one each — so the
+  three legs already run every test and an inverse filter would select nothing. **Each leg runs
+  the four page suites in one job, in page order**, because they share a project, the
+  `damage-control` registration and each other's state: page 1 registers the agent, page 3 leaves
+  the `fault-4471` run behind and page 4 reads it and then purges it. **And each leg creates its
+  own Diagrid project**, `ci-durable-agents-<run id>-<framework>`, with page 1's own
+  `--wait --use` flags, selected so the pages' commands carry no `--project`; a project per
+  framework is what keeps the fixed instance ID `fault-4471` unambiguous across the three.
+  `ci/setup-durable-agents.sh` does the login, the create and the proof that `diagrid workflow
+  list` and `diagrid dev run` resolve that project unqualified; `setup-durable-agents.sh teardown`,
+  run `if: always()`, deletes that one project by its exact name. It does **not** create the agent:
+  `diagrid agent create damage-control --wait` is page 1's command and page 1's suite is where it
+  is tested. `diagrid agent delete damage-control --wait --yes` — page 2's framework-switch
+  command, which no suite can run — is exercised as the last action of a leg, after page 4.
+  There is no `dapr init` and no runtime guard: the lab runs no local Dapr.
 - Each per-language leg runs **every** challenge even if an earlier one fails (the `if !`
   guard is exempt from `set -e`), writes a `failed-<leg>.txt` summary, merges per-challenge
   results with `rebot`, and uploads a `robot-<lang>` artifact.

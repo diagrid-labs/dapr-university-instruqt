@@ -1,0 +1,521 @@
+name: Test durable-agents track
+
+# Required checks for the branch ruleset: exactly `lab-validate` (lab-validate.yml) and
+# `durable-agents-result` (the aggregate job below). Do NOT require `docsync`, `guard` or
+# `frameworks (<framework>)`: they are skipped on irrelevant pull requests and when the secrets
+# are absent (a fork's PR), and a matrix job skipped by a job-level `if` is never expanded, so its
+# per-framework check names would never be reported and the merge would wait forever.
+#
+# Needs two repository secrets, and nothing else reads them:
+#   DIAGRID_API_KEY  CI's own key, in Diagrid's internal org. Used by the setup script to log in
+#                    and by the teardown to delete the project it created.
+#   OPENAI_API_KEY   The agents call gpt-4o-mini. Reaches the apps as an ordinary environment
+#                    variable, which is the only mechanism that works: the demo apps read
+#                    os.environ directly and none of them imports python-dotenv, so an `.env` file
+#                    beside the app does nothing at all (measured in DEV-1032).
+# Without either, `guard` ends with a notice and the `frameworks` legs are Skipped.
+#
+# THE ORG IS SHARED WITH COLLEAGUES. Each leg creates one project named
+# `ci-durable-agents-<run id>-<framework>` and the teardown deletes THAT ONE NAME. There is no
+# delete by pattern or prefix anywhere in this workflow or in the setup script; see the
+# "Deleting" comment in tools/track-tester/ci/setup-durable-agents.sh.
+#
+# Cost: one full run makes roughly five agent runs per framework against gpt-4o-mini -- three
+# short tool-calling turns each, with prompts of a few hundred tokens -- so about fifteen runs a
+# day, well under a cent. Small, but not zero, and it is on a daily schedule as well as a path
+# gate. (`test-dapr-agents.yml` is weekly for the same reason; this one is daily because the
+# track design spec, section 8.3, asks for daily. Change both together if that is revisited.)
+
+on:
+  schedule:
+    - cron: '15 8 * * *'  # Daily 08:15 UTC (staggered after dapr-101 06:00, dapr-workflow-aspire 06:30, dapr-secrets 06:45, dapr-pubsub 07:00, dapr-bindings 07:15, dapr-workflow-101 07:30, dapr-actors 07:45, dapr-workflows-actors 08:00)
+  workflow_dispatch:
+  # No `paths` filter: the required check comes from this workflow, and a required check from a
+  # workflow that never started (path filter) blocks the merge. Instead the `changes` job decides,
+  # and the jobs it gates are reported as Skipped, which satisfies a required check.
+  pull_request:
+
+# The one workflow in this repo with a concurrency group, and it is not about runner minutes: a
+# branch pushed twice in a minute would otherwise leave two sets of live Diagrid projects in a
+# shared org. Keyed on the ref, so different pull requests still run at the same time -- the org
+# has the headroom and the legs are independent. A cancelled run still tears its projects down:
+# the teardown step is `if: always()`, and cancellation runs it.
+concurrency:
+  group: durable-agents-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # paths-filter lists the PR's files through the API; the workflow default is contents: read only.
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      relevant: ${{ steps.filter.outputs.relevant }}
+    steps:
+      # On pull_request, dorny/paths-filter asks the API for the changed files, so no checkout.
+      # If it errors, treat the change as relevant: running the tests is safe, skipping them is not.
+      - uses: dorny/paths-filter@v3
+        id: filter
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        with:
+          filters: |
+            relevant:
+              - 'durable-agents/**'
+              - 'modules/dapr-sandbox/**'
+              - 'tools/track-tester/**'
+              - '.github/workflows/test-durable-agents.yml'
+
+  docsync:
+    needs: changes
+    # Skipped (not pending) on pull requests that touch nothing relevant; always runs for
+    # schedule and workflow_dispatch. `!= 'false'` (not `== 'true'`) so an empty output, e.g. the
+    # filter step erroring, runs the check rather than skipping it.
+    if: github.event_name != 'pull_request' || needs.changes.outputs.relevant != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Sync harness
+        run: (cd tools/track-tester && uv sync)
+      - name: Check doc-sync for all runnable challenges
+        run: |
+          cd tools/track-tester
+          mkdir -p results
+          # Check every page even if an earlier one drifts, so one report shows all drift (the
+          # `if !` guard is exempt from `set -e`, so the loop continues).
+          # --require-anchored-cd: a 2.0 lab's terminals keep their folder across pages, so a page
+          # must go to the lab folder (absolute `cd`) before any relative `cd` in a Run block.
+          failed=""
+          for ch in 1-durable-agents 2-run-the-agent 3-crash-and-resume 4-operate-the-run; do
+            if ! uv run python docsync/check_doc_sync.py --require-anchored-cd \
+              ../../durable-agents/$ch/assignment.md \
+              ../../durable-agents/$ch/tests/challenge.robot; then
+              failed="$failed $ch"
+            fi
+          done
+          if [ -n "$failed" ]; then
+            # Record for the aggregate issue, then fail the job.
+            echo "docsync:$failed" > results/failed-docsync.txt
+            echo "::error::doc-sync drift in:$failed"
+            exit 1
+          fi
+      - name: Upload doc-sync failure summary
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: failures-docsync
+          path: tools/track-tester/results/failed-docsync.txt
+          if-no-files-found: ignore
+
+  # Without the secrets (a fork's pull request, or a repository that has not set them) nothing in
+  # this track can run: there is no Diagrid project to run against and no model to call. This job
+  # ends successfully with a notice naming what is missing, `frameworks` is Skipped, and the
+  # aggregate says so in words -- a skipped leg reads as a skip, never as a pass. The secrets
+  # themselves are never printed; only whether they are empty.
+  guard:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.relevant != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      have_keys: ${{ steps.keys.outputs.have_keys }}
+      missing: ${{ steps.keys.outputs.missing }}
+    steps:
+      - name: Check the DIAGRID_API_KEY and OPENAI_API_KEY secrets
+        id: keys
+        env:
+          DIAGRID_API_KEY: ${{ secrets.DIAGRID_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          missing=""
+          [ -n "$DIAGRID_API_KEY" ] || missing="$missing DIAGRID_API_KEY"
+          [ -n "$OPENAI_API_KEY" ] || missing="$missing OPENAI_API_KEY"
+          missing="${missing# }"
+          echo "missing=$missing" >> "$GITHUB_OUTPUT"
+          if [ -z "$missing" ]; then
+            echo "have_keys=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "have_keys=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$missing is not available to this run (a fork's pull request, or the secret is not set), so the durable-agents legs were SKIPPED and nothing was tested against Diagrid. The doc-sync check still ran."
+          fi
+
+  # One job per FRAMEWORK, each looping the four page suites in order. Two decisions worth stating.
+  #
+  # **A leg per framework, not per page.** The four suites share one Diagrid project, one agent
+  # registration and the state they leave each other: page 1's suite registers `damage-control`,
+  # which pages 2 to 4 connect as, and page 4's suite reads the `fault-4471` run that page 3's
+  # suite left behind before purging it. Separate jobs share no runner and no project, so a job
+  # per page would have to create a project per page and rebuild that state -- and then it would
+  # not be testing the pages a learner walks.
+  #
+  # **Matrix, not one serialized job.** A leg is roughly fifteen to twenty minutes: two cold
+  # `uv sync`es of an agent framework, four app starts behind the readiness probe, and on page 3 a
+  # crash plus a resume that sleeps the interrupted ten-second tool again. Serialized, three
+  # frameworks would be three quarters of an hour to an hour on every relevant pull request. In
+  # parallel it is one leg's wall clock. The legs are independent because each has its own project
+  # (below), so there is nothing to serialize them for.
+  #
+  # **No `shared` leg.** Every other 2.0 lab's matrix has one, to pick up the tests that carry no
+  # language tag. This track has none: page 1's tests are tagged with all three frameworks and
+  # pages 2 to 4's with exactly one each, so the three legs together already run every test. An
+  # inverse-filter `shared` leg would select nothing, and the test-count guard below would
+  # correctly fail it.
+  frameworks:
+    needs: [changes, guard]
+    if: (github.event_name != 'pull_request' || needs.changes.outputs.relevant != 'false') && needs.guard.outputs.have_keys == 'true'
+    runs-on: ubuntu-latest
+    # Bounds a hung app start or a resume that never arrives, so a stuck leg costs an hour of
+    # runner time rather than the 6-hour default -- and, more to the point, gives its Diagrid
+    # project back an hour after things go wrong rather than six. A timeout that still fires is
+    # recorded by `Record timeout` below, and the teardown runs on cancellation.
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: [crewai, langgraph, strands]
+    env:
+      # The demo repo is checked out INSIDE the workspace (next step) rather than cloned to $HOME
+      # by the setup script; ci/setup-durable-agents.sh skips its own clone when this directory
+      # already holds a checkout. The suites read TRACKS_SRC_DIR too (variables/durable_agents.py).
+      TRACKS_SRC_DIR: ${{ github.workspace }}/university-labs
+      # The setup script logs in with this and the teardown deletes with it. Masked explicitly in
+      # the first step, in addition to the automatic masking of secrets.
+      DIAGRID_API_KEY: ${{ secrets.DIAGRID_API_KEY }}
+      # Inherited by `diagrid dev run` and so by `uv run python app.py`. This is the whole
+      # mechanism: the apps call os.environ.get("OPENAI_API_KEY") and no demo imports
+      # python-dotenv, so writing an .env file beside the app would do nothing.
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - name: Mask the keys
+        run: |
+          echo "::add-mask::$DIAGRID_API_KEY"
+          echo "::add-mask::$OPENAI_API_KEY"
+      - uses: actions/checkout@v4
+      # The demo is pinned: the lab (durable-agents/versions.hcl, `tracks_src_ref`) and this CI
+      # check out the SAME commit, so what CI tests is what learners get. Demo changes arrive by
+      # bumping `tracks_src_ref` in a PR, which then runs these suites against the new commit.
+      # The pin lives only in versions.hcl; it is read here, never repeated.
+      - name: Read demo pin
+        id: pin
+        run: echo "ref=$(python3 tools/track-tester/ci/read_pin.py durable-agents/versions.hcl tracks_src_ref)" >> "$GITHUB_OUTPUT"
+      # The demo repo is public, so the default GITHUB_TOKEN is sufficient; no PAT is needed.
+      - uses: actions/checkout@v4
+        with:
+          repository: diagrid-labs/university-labs
+          ref: ${{ steps.pin.outputs.ref }}
+          path: university-labs
+      - uses: astral-sh/setup-uv@v5
+      # Installs the Diagrid CLI at the sandbox image's pin, logs in with the API key, creates
+      # `ci-durable-agents-<run id>-<framework>` with page 1's own `--wait --use` flags, and proves
+      # that `diagrid workflow list` and `diagrid dev run` both resolve that project with no
+      # --project flag. It deliberately does NOT create the agent: that is page 1's command and
+      # page 1's suite runs it for real. Output is teed to a log so the failing reason can be
+      # recorded. There is no `dapr init` and no runtime guard -- this lab runs no local Dapr.
+      - name: Set up the Diagrid project for this leg
+        id: setup
+        shell: bash
+        run: |
+          mkdir -p tools/track-tester/results
+          bash tools/track-tester/ci/setup-durable-agents.sh setup ${{ matrix.framework }} 2>&1 \
+            | tee tools/track-tester/results/setup.log
+      - name: Sync harness
+        id: sync
+        run: (cd tools/track-tester && uv sync)
+      # Any failure BEFORE the run step (the setup script, `uv sync`) writes no
+      # failed-<framework>.txt, so the report job would open an issue with no cause in it. Record
+      # one here, on failure() || cancelled() so a step killed by a timeout is recorded too. It
+      # sits before the run step, so it cannot fire for an ordinary test failure.
+      - name: Record pre-test failure
+        if: failure() || cancelled()
+        shell: bash
+        env:
+          OUTCOMES: >-
+            Set-up-the-Diagrid-project=${{ steps.setup.outcome }}
+            Sync-harness=${{ steps.sync.outcome }}
+        run: |
+          mkdir -p tools/track-tester/results
+          step=""
+          for o in $OUTCOMES; do
+            case "${o#*=}" in success|skipped|"") ;; *) step="${o%%=*}"; break ;; esac
+          done
+          step="${step//-/ }"
+          reason=""
+          if [ "$step" = "Set up the Diagrid project" ]; then
+            # The script's first `ERROR:` line; for a refused create it names the project and says
+            # to look at the org's cap rather than at this workflow.
+            reason="$(grep -m1 '^ERROR:' tools/track-tester/results/setup.log 2>/dev/null || true)"
+          fi
+          [ -n "$reason" ] || reason="step '${step:-unknown}' did not succeed; see its log"
+          # Reasons are rendered inside backticks in the issue; neutralise any backtick.
+          reason="${reason//\`/\'}"
+          echo "${{ matrix.framework }}: setup-failed: $reason" > tools/track-tester/results/failed-${{ matrix.framework }}.txt
+          echo "::error::Pre-test failure (${{ matrix.framework }}): $reason"
+      - name: Run the durable-agents pages in order for ${{ matrix.framework }}
+        run: |
+          cd tools/track-tester
+          mkdir -p results
+          # THE ORDER BELOW IS LOAD-BEARING, and it is spelled out here rather than left to a
+          # glob's filename sort:
+          #   1 registers `damage-control`, which every later page's app connects as;
+          #   2 runs demo 1 end to end;
+          #   3 leaves the crashed-and-resumed `fault-4471` run in the project;
+          #   4 reads that run, then PURGES it -- so running 4 before 3 would delete what 3
+          #     asserts on, and running 3 twice in one project would attach to the finished run
+          #     instead of crashing a fresh one.
+          # Every leg has its own project, which is what keeps `fault-4471` unambiguous across the
+          # three frameworks (they all use the same instance ID, app ID and port on purpose).
+          #
+          # Run every page even if an earlier one fails, so one run reports all failing pages (the
+          # `if !` guard is exempt from `set -e`, so the loop keeps going). Fail the job at the end
+          # if any page failed.
+          failed=""
+          # One list drives both the run loop and the dry run below, in that one order.
+          pages="1-durable-agents:ch1 2-run-the-agent:ch2 3-crash-and-resume:ch3 4-operate-the-run:ch4"
+          for ch in $pages; do
+            dir="${ch%%:*}"; out="${ch##*:}"
+            if ! uv run robot --outputdir "results/$out" --include ${{ matrix.framework }} \
+              "../../durable-agents/$dir/tests/challenge.robot"; then
+              failed="$failed $dir"
+            fi
+          done
+          # Merge the per-page results into one indexed report. `|| true` because rebot's exit code
+          # reflects test failures too.
+          uv run rebot --outputdir results --output output.xml --name "durable-agents (${{ matrix.framework }})" \
+            results/ch*/output.xml || true
+          # READ THE SUMMARY, NOT THE EXIT CODE. A leg that skipped everything exits 0 just like a
+          # leg that passed everything, so an exit code alone would report green for a track that
+          # never ran. A dry run of the same suites and the same --include filter gives the number
+          # of tests this leg is supposed to contain; the merged result must contain exactly that
+          # many, and none of them skipped. Test FAILURES are not judged here -- robot's own exit
+          # code in the loop above already failed the leg for those.
+          #
+          # It does NOT prove the filter selects every test in the suite: the dry run applies the
+          # same filter. Here that coverage comes from the matrix itself -- page 1's tests carry
+          # all three framework tags and pages 2 to 4's carry one each, so the three legs between
+          # them run every test and there is nothing left for a `shared` leg to pick up.
+          suites=""
+          for ch in $pages; do suites="$suites ../../durable-agents/${ch%%:*}/tests/challenge.robot"; done
+          # shellcheck disable=SC2086
+          uv run robot --dryrun --include ${{ matrix.framework }} --output results/expected.xml \
+            --log NONE --report NONE $suites > /dev/null || true
+          if ! uv run python - results/expected.xml results/output.xml <<'PY'
+          import sys
+          from robot.api import ExecutionResult
+          exp = ExecutionResult(sys.argv[1]).statistics.total
+          got = ExecutionResult(sys.argv[2]).statistics.total
+          print(f"expected {exp.total} tests, merged result has {got.total} (passed {got.passed}, failed {got.failed}, skipped {got.skipped})")
+          ok = exp.total > 0 and got.total == exp.total and got.skipped == 0
+          sys.exit(0 if ok else 1)
+          PY
+          then
+            echo "::error::Test count mismatch for ${{ matrix.framework }}: no tests ran, the count differs from the dry run, or a test was skipped (a filter that matches nothing, a suite that crashed, a Skip)"
+            failed="$failed count-mismatch"
+          fi
+          if [ -n "$failed" ]; then
+            # Record for the aggregate issue, then fail the job.
+            echo "${{ matrix.framework }}:$failed" > results/failed-${{ matrix.framework }}.txt
+            echo "::error::Failed pages (${{ matrix.framework }}):$failed"
+            exit 1
+          fi
+      # `diagrid agent delete damage-control --wait --yes` is page 2's framework-switch command,
+      # and it is exercised nowhere else: page 2's suite deliberately leaves it alone, because
+      # deleting the agent takes the leg's workflow runs with it and pages 3 and 4 need them. So a
+      # rename of `--wait` or `--yes` would break that block of page 2 with nothing going red.
+      # Here, as the LAST action of the leg, it costs nothing: the project is about to be deleted
+      # anyway. Not `if: always()` -- on a leg that already failed there may be no agent to delete,
+      # and a second error would only bury the first.
+      - name: Exercise page 2's framework-switch delete
+        shell: bash
+        run: |
+          mkdir -p tools/track-tester/results
+          if ! diagrid agent delete damage-control --wait --yes; then
+            echo "${{ matrix.framework }}: agent-delete-failed: page 2's 'diagrid agent delete damage-control --wait --yes' did not succeed" \
+              > tools/track-tester/results/failed-${{ matrix.framework }}.txt
+            echo "::error::page 2's 'diagrid agent delete damage-control --wait --yes' failed (${{ matrix.framework }})"
+            exit 1
+          fi
+      # The run step is the one that hits the job timeout, and `Record pre-test failure` above has
+      # already been evaluated (and skipped) by then. cancelled() is true for a timed-out job, and
+      # for nothing else here since fail-fast is off. Do not overwrite a record another step wrote.
+      - name: Record timeout
+        if: cancelled()
+        shell: bash
+        run: |
+          mkdir -p tools/track-tester/results
+          f=tools/track-tester/results/failed-${{ matrix.framework }}.txt
+          [ -s "$f" ] || echo "${{ matrix.framework }}: timed-out: the leg exceeded its time budget" > "$f"
+          echo "::error::${{ matrix.framework }} leg exceeded its time budget"
+      # The Robot logs and the setup log never contain either key: the setup script prints only
+      # whether DIAGRID_API_KEY is empty, and no suite reads OPENAI_API_KEY.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: robot-${{ matrix.framework }}
+          path: tools/track-tester/results/
+          if-no-files-found: ignore
+      # Gives the project back however the leg ended, cancellation included. It deletes exactly
+      # $DURABLE_AGENTS_CI_PROJECT -- the one name the setup step created and wrote to the
+      # environment -- and refuses anything that is empty or not of that shape. THE ORG IS SHARED
+      # WITH COLLEAGUES: there is no pattern, prefix or wildcard delete here or in the script.
+      - name: Delete the project this leg created
+        if: always()
+        shell: bash
+        run: bash tools/track-tester/ci/setup-durable-agents.sh teardown
+
+  # Single, non-matrix result for the required check. Succeeds when the gated jobs passed or were
+  # skipped (an irrelevant PR, or a fork's PR with no secrets); fails on any failure or
+  # cancellation. It also says in words when the legs were skipped, so a skip is never read as
+  # "the track passed". Not a dependency of `report`.
+  durable-agents-result:
+    needs: [changes, guard, docsync, frameworks]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Say whether the legs actually ran
+        env:
+          HAVE_KEYS: ${{ needs.guard.outputs.have_keys }}
+          MISSING: ${{ needs.guard.outputs.missing }}
+          FRAMEWORKS: ${{ needs.frameworks.result }}
+        run: |
+          if [ "$FRAMEWORKS" = "skipped" ]; then
+            if [ "$HAVE_KEYS" = "false" ]; then
+              echo "::notice::SKIPPED, not passed: the durable-agents legs did not run because $MISSING is unavailable. Nothing was tested against Diagrid."
+            else
+              echo "::notice::SKIPPED: this pull request touches nothing in durable-agents, the sandbox module, the harness or this workflow."
+            fi
+          fi
+      - name: Fail if any gated job failed or was cancelled
+        env:
+          RESULTS: ${{ needs.changes.result }} ${{ needs.guard.result }} ${{ needs.docsync.result }} ${{ needs.frameworks.result }}
+        run: |
+          echo "changes/guard/docsync/frameworks: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in failure|cancelled) echo "::error::a durable-agents job ended as $r"; exit 1 ;; esac
+          done
+
+  report:
+    needs: [docsync, frameworks]
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download failure summaries
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          path: artifacts
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            // Each failing leg wrote a `failed-<leg>.txt` (e.g. "langgraph: 3-crash-and-resume")
+            // into its artifact; gather them so the issue names the exact failures.
+            const lines = [];
+            const root = 'artifacts';
+            const walk = (dir) => {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const p = path.join(dir, entry.name);
+                if (entry.isDirectory()) walk(p);
+                else if (/^failed-.*\.txt$/.test(entry.name)) {
+                  const txt = fs.readFileSync(p, 'utf8').trim();
+                  if (txt) lines.push(txt);
+                }
+              }
+            };
+            if (fs.existsSync(root)) walk(root);
+            lines.sort();
+            const details = lines.length
+              ? lines.map(l => `  - \`${l.replace(/`/g, "'")}\``).join('\n')
+              : '  - (no per-page detail captured — check the failing job logs)';
+            // One `gh run download` line per failing leg that produced a robot report (docsync
+            // uploads only a text summary). Each downloads into its own ./report-<leg> folder.
+            const reportLegs = [...new Set(lines.map(l => l.split(':')[0].trim()))]
+              .filter(leg => leg && leg !== 'docsync');
+            const downloadCmds = reportLegs.length
+              ? reportLegs.map(leg => `gh run download ${context.runId} -n robot-${leg} -D ./report-${leg}`).join('\n')
+              : '# doc-sync failure only: no robot report; see the docsync job log';
+            // A setup failure (the login, the project create, a refused org) is not drift in the
+            // assignments; give it its own title and intro so a maintainer can tell them apart.
+            const setupLines = lines.filter(l => l.includes('setup-failed'));
+            const setupOnly = lines.length > 0 && setupLines.length === lines.length;
+            const title = setupOnly
+              ? 'Durable Agents track setup failed'
+              : 'Durable Agents track drift detected';
+            const intro = setupOnly
+              ? `The durable-agents leg(s) **failed before any page ran**, so nothing was tested. The assignments may be fine: this is the environment. Check, in order, that the \`DIAGRID_API_KEY\` repository secret is still valid, that Diagrid's internal org is not at its project cap (leaked \`ci-durable-agents-*\` projects are the usual cause — they are removed by hand or by the sweeper, never from the test job), and that \`diagrid_cli_version\` in \`modules/dapr-sandbox/versions.hcl\` is still a published release.`
+              : `The durable-agents drift test **failed**.${setupLines.length ? ' (At least one leg also failed during setup; see the entries marked \`setup-failed\`.)' : ''} If the failing assertion is LangGraph\'s \`TOOL 1\` count on page 3, read that suite\'s documentation first: the model is free to ask for two tools in one turn, LangGraph runs both in one activity, and a crash inside the second replays the first. The fix is the system prompt in the demo\'s app.py, never the expected number.`;
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              intro,
+              ``,
+              `**Failing legs (\`leg: page …\`):**`,
+              details,
+              ``,
+              `- Run: ${runUrl}`,
+              `- For a per-framework index, download the \`robot-<framework>\` artifact and open \`report.html\` (every page listed; failures in red) or \`log.html\`.`,
+              ``,
+              `Download and open the report(s) for the failing leg(s):`,
+              '```bash',
+              downloadCmds,
+              '```',
+              ``,
+              `_This issue is updated automatically each run._`,
+            ].join('\n');
+            const existing = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: 'open', labels: 'drift-report',
+            });
+            const match = existing.data.find(i => i.title === title);
+            if (match) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: match.number, body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner, repo: context.repo.repo,
+                title, body, labels: ['drift-report'],
+              });
+            }
+
+  # The other half of `report`: a scheduled or manual run on main where every gated job passed
+  # closes the issue `report` opened, so a fixed drift does not leave a stale issue behind. PR runs
+  # never close it: a PR branch passing says nothing about main. Matches the two exact titles
+  # `report` uses, so other tracks' drift-report issues are left alone.
+  close-report:
+    needs: [docsync, frameworks]
+    if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const titles = ['Durable Agents track drift detected', 'Durable Agents track setup failed'];
+            const open = await github.paginate(github.rest.issues.listForRepo, {
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: 'open', labels: 'drift-report',
+            });
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            for (const issue of open.filter(i => titles.includes(i.title))) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number,
+                body: `Closing automatically: the durable-agents drift test passed on \`main\` in ${runUrl}.`,
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number,
+                state: 'closed', state_reason: 'completed',
+              });
+              core.info(`Closed #${issue.number} (${issue.title})`);
+            }
