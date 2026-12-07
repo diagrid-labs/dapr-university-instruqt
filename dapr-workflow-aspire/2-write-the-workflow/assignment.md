@@ -1,5 +1,7 @@
 # Write the workflow
 
+*Ship's log, ISV Meridian.* Okafor describes the check he wants: the warp core, life support and the shields at the same time, then a pause while the sensors settle, then one verdict for the lot. The bridge is woken only when that verdict is urgent.
+
 In this lab, you'll write the diagnostics workflow and its three activities, and register them in the `Engineering` app. This hands-on lab takes about 8 minutes to complete.
 
 ## 1. The diagnostics workflow
@@ -203,8 +205,8 @@ The check below looks for the workflow in `DiagnosticsWorkflow.cs`, the three ac
 
 ---
 
-You wrote the diagnostics workflow and its three activities, registered them in the `Engineering` app, and added the endpoints that start a diagnostics run and read its status.
+You wrote the diagnostics workflow and its three activities, registered them in the `Engineering` app, and added the endpoints that start a diagnostics run and read its status. Okafor's check is code now, and nobody has run it: the app has no sidecar to schedule its activities and nowhere to keep a history.
 
 ## What's next?
 
-In the next lab you'll describe the app in the AppHost, with the state store, the `engineering` project and its Dapr sidecar, and the Dev Dashboard, and start it all with `aspire run`.
+In the next lab you'll describe the app in the AppHost, with the state store, the `engineering` project and its Dapr sidecar, and the Dev Dashboard, and start it all with `aspire run`. That is the first time the console comes up.
