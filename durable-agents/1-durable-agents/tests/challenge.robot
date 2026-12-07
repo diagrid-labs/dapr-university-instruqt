@@ -47,9 +47,25 @@ A Project Is Selected
     ...    unqualified `diagrid agent list` that exits 0 is the check: a project is selected and it
     ...    exists. Asserting the name `meridian-repair` would be wrong here, because CI's project is
     ...    named for its run (spec section 8.2).
+    ...
+    ...    Under CI that inference is tightened into a name check. setup-durable-agents.sh exports
+    ...    DURABLE_AGENTS_CI_PROJECT, and `diagrid workflow list` names the project it resolved in
+    ...    its own output -- `No workflow executions found in project "<name>" that match the
+    ...    selection filters`, which page 4 quotes and which exits 0 on an empty list. So the
+    ...    selected project is read back from the CLI rather than assumed. Locally the variable is
+    ...    unset and the rc-0 inference is all there is, which is why both are here.
     [Tags]    crewai    langgraph    strands
     Run And Expect RC Zero    diagrid project list
     Run And Expect RC Zero    diagrid agent list
+    ${expected}=    Get Environment Variable    DURABLE_AGENTS_CI_PROJECT    ${EMPTY}
+    IF    '${expected}' != '${EMPTY}'
+        ${listing}=    Run Process    diagrid workflow list --id ${APP_ID}    shell=True
+        ...    stderr=STDOUT
+        Should Contain    ${listing.stdout}    ${expected}
+        ...    msg=The selected project is not ${expected}. A command with no --project flag would run against the wrong project, so every later page would act somewhere this run does not own.
+    ELSE
+        Log    DURABLE_AGENTS_CI_PROJECT is unset, so selection is inferred from rc 0 only. Under CI the name is checked.    INFO
+    END
 
 The Agent Exists
     [Documentation]    The page's `diagrid agent create damage-control --wait`, and then the agent
