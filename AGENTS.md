@@ -361,8 +361,10 @@ tools/track-tester/
                          test_dapr101_pins, test_dapr_init, test_bindings_lab_setup,
                          test_bindings_pins, test_workflow_aspire_lab_setup,
                          test_workflow_aspire_pins, test_workflows_actors_lab_setup)
-    dapr-init.sh         sourced by setup-dapr-101/secrets/pubsub/bindings/workflow-101/workflow-aspire.sh: `dapr init`, retried in CI
-                         when a container's host port is briefly taken on the runner
+    dapr-init.sh         sourced by setup-dapr-101/secrets/pubsub/bindings/workflow-101/workflow-aspire.sh: `dapr init`.
+                         In CI it first reserves the host ports Dapr publishes that sit in the kernel's ephemeral
+                         range (sysctl net.ipv4.ip_local_reserved_ports), so an outgoing connection cannot be
+                         given one, and it retries when a port was taken before that
   results/               (gitignored) output dirs from local/CI runs
 ```
 

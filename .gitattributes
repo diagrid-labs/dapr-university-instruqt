@@ -1,0 +1,20 @@
+# Everything in this repo is read on Linux: the CI runners, the Instruqt sandbox VM, and the
+# track-tester's own tests, which source the ci/*.sh helpers and run the labs' scripts. A file
+# checked out with CRLF breaks there - bash reports `$'\r': command not found` and the script
+# exits 127 - so text files are written out with LF whatever `core.autocrlf` is set to locally.
+# Git decides what counts as text; this only fixes the line ending it uses.
+#
+# diagrams/.gitattributes keeps its own rules for the exporter's output.
+* text=auto eol=lf
+
+# Binary files, so git neither converts line endings in them nor tries to diff them as text.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ico  binary
+*.woff binary
+*.woff2 binary
+*.zip  binary
+*.pdf  binary
