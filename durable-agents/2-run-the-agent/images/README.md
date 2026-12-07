@@ -26,6 +26,21 @@ rather than something CI or a drift test can produce.
 point the page makes with them, so a single screenshot reused in all three blocks would contradict
 the text it sits next to.
 
+## Capture one piece of evidence as well
+
+While each framework's agent is registered, run this and keep the output with the screenshot:
+
+```bash
+diagrid agent get damage-control -o json
+```
+
+The page says the **Type** column names the framework, which is the claim the whole track's "any
+agent framework" line rests on — but **the exact strings that column shows were never recorded.**
+Part A measured the step graphs from the Console and not this list, and it found the spec wrong
+about Console specifics twice. So the page deliberately does not quote "CrewAI", "LangGraph" or
+"Strands" as literal values. Three JSON captures settle it, and they would also make a cheap suite
+assertion later, which a screenshot never can.
+
 ## Two things to get right
 
 **Export them while the project is alive.** A Diagrid project takes its workflow runs with it when

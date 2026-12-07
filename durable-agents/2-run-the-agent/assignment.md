@@ -85,8 +85,6 @@ Then start your framework's demo.
 <details>
    <summary><b>CrewAI</b></summary>
 
-Use the **Diagrid CLI** window to run the commands.
-
 Navigate to the *crewai/demo1-damage-control* folder:
 
 ```bash,run
@@ -103,8 +101,6 @@ diagrid dev run -f dev-damage-control.yaml --approve
 
 <details>
    <summary><b>LangGraph</b></summary>
-
-Use the **Diagrid CLI** window to run the commands.
 
 Navigate to the *langgraph/demo1-damage-control* folder:
 
@@ -123,8 +119,6 @@ diagrid dev run -f dev-damage-control.yaml --approve
 <details>
    <summary><b>Strands</b></summary>
 
-Use the **Diagrid CLI** window to run the commands.
-
 Navigate to the *strands/demo1-damage-control* folder:
 
 ```bash,run
@@ -139,7 +133,7 @@ diagrid dev run -f dev-damage-control.yaml --approve
 
 </details>
 
-`diagrid dev run` starts the app here in the sandbox and connects it to your project as `damage-control`. The run file next to the demo folder says how: `uv run python app.py` from the app folder, on port 5601. The sandbox installed the dependencies in the background while you were reading the first lab, so this is usually quick; if you got here fast, the first start waits for that to finish.
+`diagrid dev run` starts the app here in the sandbox and connects it to your project as `damage-control`. The run file in the demo folder says how: `uv run python app.py` from the `damage-control/` app folder beside it, on port 5601. The sandbox installed the dependencies in the background while you were reading the first lab, so this is usually quick; if you got here fast, the first start waits for that to finish.
 
 **Wait for this line before you post anything:**
 
@@ -151,9 +145,18 @@ diagrid dev run -f dev-damage-control.yaml --approve
 > `Uvicorn running on http://0.0.0.0:5601` appears earlier and means less. The port is open a few seconds before Diagrid has finished wiring the app connection, and a run posted into that gap comes back `HTTP 500 failed to create workflow instance: context canceled`. The app prints `READY:` once a run will really be accepted, so that's the line to wait for.
 
 > [!NOTE]
-> **This window is noisier than you'd expect, and most of it is nothing.** Once the app is connected, Diagrid probes it every few seconds with `GET /`, and no demo in this track serves a `/` route, so each probe answers with a 404 line. There's a single `GET /dapr/config` 404 at startup too. Both are normal. Read past them and look for the `TOOL` lines.
+> **This window is noisier than you'd expect, and some of it is nothing.** Once the app is connected, Diagrid probes it every few seconds with `GET /`, and no demo in this track serves a `/` route, so each probe answers with a 404 line. There's a single `GET /dapr/config` 404 at startup too. Both are normal. Read past them and look for the `TOOL` lines.
 >
 > On Strands you'll also see one `No state store configured for runner 'damage-control'` warning. It's true, and it's about the agent's memory of *earlier* runs rather than about this run. The next lab comes back to it.
+
+On LangGraph, some of it is not nothing. Its runner prints a pair of lines per graph node, so about a dozen of them across a run, in among the 404s:
+
+```text,nocopy
+== APP - damage-control ==   [WORKFLOW] Step 3, pending_nodes=['tools']
+== APP - damage-control ==   [ACTIVITY] Executing node 'tools' as Dapr activity
+```
+
+That is the graph being walked one node at a time, and those nodes are the durable steps you'll see drawn in the Console in section 5. CrewAI and Strands print nothing of their own between the `TOOL` lines.
 
 ## 4. Report the fault
 
@@ -176,7 +179,7 @@ While you wait, watch the **Diagrid CLI** window. The whole story is there:
 == APP - damage-control == INFO:     127.0.0.1:60176 - "POST /agent/run HTTP/1.1" 200 OK
 ```
 
-Three tools, once each, in the order the prompt asked for, with one of those probe 404s landing in the middle of them. The run above is the LangGraph one: the workflow name carries the framework, so yours reads `dapr.crewai.…`, `dapr.langgraph.…` or `dapr.strands.…`. That `🔁` line is also a link straight into the Console, which is where section 5 goes.
+Three tools, once each, in the order the prompt asked for, with one of those probe 404s landing in the middle of them. The run above is a LangGraph one, with its `[WORKFLOW]` and `[ACTIVITY]` pairs left out to keep the shape visible: the workflow name carries the framework, so yours reads `dapr.crewai.…`, `dapr.langgraph.…` or `dapr.strands.…`. That `🔁` line is a link straight to the run in the Console, but clicking it opens a tab in your own browser, outside this lab. Section 5 gets to the same place through the **Diagrid Console** tab.
 
 The answer is JSON, and **its shape belongs to the framework, not to this track.** All three carry `instance_id`, `workflow_id` and `type`, and then:
 
@@ -186,7 +189,7 @@ The answer is JSON, and **its shape belongs to the framework, not to this track.
 | LangGraph | `graph-…` | `output.messages[-1].content` | `steps` (7 on a clean run), `status` |
 | Strands | `strands-…` | `result` | `tool_calls`, one entry per tool call with its arguments |
 
-This is a CrewAI answer, with the assessment cut short:
+This is a CrewAI answer, from a different run than the log above, with the assessment cut short:
 
 ```json,nocopy
 {"instance_id":"crewai-b5d0b23c-eb78a6b5","type":"workflow_completed","workflow_id":"crewai-b5d0b23c-eb78a6b5","final_response":"The recent sensor readings for deck 7's hull plating indicate a hull stress of 0.42 kPa above nominal at frame 12 ... A repair order has been successfully filed, with the ID RO-6812.","iterations":4,"status":"completed"}
@@ -194,7 +197,7 @@ This is a CrewAI answer, with the assessment cut short:
 
 The prose changes from run to run. The repair order doesn't: `deck7-plating` always files `RO-6812`, because `order_repair` derives the ID from the fault instead of generating one. That is not decoration, and the next lab is where it pays off.
 
-Ask the app for the run's status, by the ID it just handed back:
+Ask the app for the run's status, by the ID it just handed back. The answer below belongs to the LangGraph run from the terminal log, so its ID is that one's and not the CrewAI body's:
 
 ```bash,run
 curl -s localhost:5601/agent/run/$(jq -r '.instance_id' /tmp/deck7-run.json) | jq
@@ -219,9 +222,11 @@ curl -s localhost:5601/agent/run/$(jq -r '.instance_id' /tmp/deck7-run.json) | j
 
 Open the **Diagrid Console** tab. Your project `meridian-repair` should be selected; if it isn't, pick it from the project list.
 
-Go to **Agents**. There is one row, `damage-control`, and next to it a **Type** column naming the framework you picked: CrewAI, LangGraph or Strands. Diagrid learned that from the app that connected, and it's the same list, the same project and the same commands whichever of the three you chose. That column is the whole "any agent framework" claim, in one word.
+Go to **Agents**. There is one row, `damage-control`, and next to it a **Type** column naming the framework you picked. Diagrid learned that from the app that connected, and it's the same list, the same project and the same commands whichever of the three you chose. That column is the whole "any agent framework" claim, in one word.
 
-Select `damage-control` and the agent's detail page opens: its goal and system instructions, the tools it has available (`read_sensor_log`, `check_power_routing`, `order_repair`) and the model it's configured with (`gpt-4o-mini`). This is the registration, read back to you from Diagrid's side rather than from your code.
+Select `damage-control` and the agent's detail page opens. This is the registration read back to you from Diagrid's side rather than from your code: the three tools the officer can call (`read_sensor_log`, `check_power_routing`, `order_repair`), the model behind it (`gpt-4o-mini`), and the instructions it was registered with.
+
+What those instructions look like is your framework's doing, not Diagrid's. CrewAI registers a role, a goal and a backstory, and lets CrewAI build the prompt out of them. Strands registers one system prompt. LangGraph registers a compiled graph, and the prompt lives inside the `officer` node rather than beside it.
 
 Now open **Executions**. The run you just made is at the top, marked completed, with its duration: 15 to 20 seconds, most of which is the ten-second routing check. Select it, and the **step graph** is drawn below: the agent loop, one node per checkpoint, start to end, with the timings on each step. The ten-second tool is the one you can spot without reading the labels.
 
@@ -298,7 +303,7 @@ Go back to the **Diagrid CLI** window and press `Ctrl+C` to stop the app. Wait u
 
 ### Trying a second framework?
 
-Only if you want to run this lab again with another one. All three register as `damage-control` on purpose, so a second `diagrid dev run` fails while the first framework still owns that registration.
+Only if you want to run this lab again with another one. All three register as `damage-control` on purpose, so the next framework would connect as an identity the last one has already registered under its own name. Delete the agent and create it again, so the one you switch to starts from a clean registration.
 
 > [!IMPORTANT]
 > **Deleting the agent takes its workflow runs with it**, so the Console has nothing left to show for the framework you were on. Read the run you care about before you switch, not after.

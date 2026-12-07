@@ -114,7 +114,6 @@ The Answer Carries An Instance ID
     ${id}=    Capture Command Output    jq -r '.instance_id' ${RUN_RESPONSE}
     Should Not Be Empty    ${id}
     Should Not Be Equal    ${id}    null    msg=POST /agent/run returned no instance_id
-    RETURN    ${id}
 
 The Three Tools Ran Once Each In Order
     [Documentation]    The three `TOOL` lines the page prints, in the page's order. The lines are
@@ -124,9 +123,14 @@ The Three Tools Ran Once Each In Order
     ...    TOOL 3 is asserted with its fault and repair-order IDs: `RO-6812` is derived from
     ...    `deck7-plating` rather than generated, which is what makes a replayed `order_repair`
     ...    harmless and is the fact page 3's lesson rests on.
+    ...
+    ...    TOOL 2 is asserted with its `(10s)` as well, because the ten seconds are not decoration
+    ...    either: the page states them twice, and page 3 kills the app four seconds into that
+    ...    tool. If `SLOW_TOOL_SECONDS` in the demo's tools.py ever dropped below that, two pages
+    ...    would be wrong and nothing else here would notice.
     [Arguments]    ${log}
     Wait Until Log Contains    ${log}    TOOL 1 read_sensor_log fault_id=${FAULT_ID}    ${RUN_TIMEOUT}
-    Wait Until Log Contains    ${log}    TOOL 2 check_power_routing fault_id=${FAULT_ID}    ${RUN_TIMEOUT}
+    Wait Until Log Contains    ${log}    TOOL 2 check_power_routing fault_id=${FAULT_ID} (10s)    ${RUN_TIMEOUT}
     Wait Until Log Contains    ${log}    TOOL 3 order_repair fault_id=${FAULT_ID} order_id=${ORDER_ID}    ${RUN_TIMEOUT}
     ${content}=    Get File    ${log}
     ${first}=    Evaluate    $content.index("TOOL 1 read_sensor_log")
