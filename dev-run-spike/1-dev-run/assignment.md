@@ -41,7 +41,13 @@ If that fails, stop and record it — the install in `scripts/lab-setup.sh` did 
 diagrid login --no-browser
 ```
 
-It prints a URL and a device code. Open the URL in the **Diagrid Console** tab and paste the code — Ctrl+V works there, which the [DEV-1031](https://linear.app/diagrid/issue/DEV-1031) spike confirmed.
+It prints a URL and a device code. The flow leaves the lab and comes back:
+
+1. **Click the URL in the terminal.** It opens a tab in your own browser, outside Instruqt — not the Console tab.
+2. Confirm the code and sign in there.
+3. **Come back to the Instruqt tab** and acknowledge the code in the terminal.
+
+The Console tab is not used for this. Record anything that differs from the above, because page 1 of the real lab is written from it.
 
 Then:
 
@@ -60,7 +66,33 @@ diagrid agent create damage-control --wait
 
 No `--deploy-managed-kv` and no `--deploy-managed-pubsub`. The managed workflow store is on by default and is all this needs.
 
-## 4. The actual test
+## 4. Confirm the root override is in place
+
+The first run of this spike failed here, and it is worth knowing why before you hit it.
+
+`diagrid dev run` builds a tunnel listener, and Dapr's security provider refuses to do that as UID 0:
+
+```
+error creating diagrid security provider: current user UID(0) is root.
+Dapr must be run as a non-root user in Kubernetes environments.
+```
+
+The sandbox gives you a root shell. The check is aimed at containers in Kubernetes, which this is not, so `scripts/lab-setup.sh` now sets the documented override for every shell on the VM.
+
+Check it arrived:
+
+```bash
+echo "$DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK"
+```
+
+- **Prints `true`:** carry on.
+- **Prints nothing:** `/etc/profile.d` did not reach this shell. Record that — it changes where the real lab has to set it — then set it by hand and continue:
+
+  ```bash
+  export DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true
+  ```
+
+## 5. The actual test
 
 ```bash
 cd /root/university-labs/durable-agents
@@ -85,7 +117,7 @@ The app prints a `STILL WAITING:` line every 30 seconds with the last error on i
 
 Leave it running for a few minutes before concluding. Then stop with a single `Ctrl+C` and let the 10-second grace period finish.
 
-## 5. Optional: a real run
+## 6. Optional: a real run
 
 Only if you have an OpenAI key to hand. It proves the whole path rather than just the connection.
 
@@ -108,7 +140,7 @@ curl -s -X POST http://localhost:5601/agent/run \
 
 Expect `TOOL 1`, `TOOL 2`, `TOOL 3` in the app window and a repair order in the answer.
 
-## 6. Clean up
+## 7. Clean up
 
 ```bash
 diagrid project delete spike-dev-run
@@ -116,7 +148,7 @@ diagrid project delete spike-dev-run
 
 Delete only the project you created. The org is shared.
 
-## 7. The other half of this spike
+## 8. The other half of this spike
 
 The issue also asks for the same proof on a **GitHub-hosted runner**, with `diagrid login --api-key`.
 
@@ -125,6 +157,7 @@ The issue also asks for the same proof on a **GitHub-hosted runner**, with `diag
 ## What to record on DEV-1032
 
 - Did `diagrid version` work after an unattended install?
+- Did `DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK` reach the shell on its own, or did you have to export it?
 - Did READY appear, and how long after the uvicorn line?
 - If not, the `STILL WAITING:` error verbatim.
 - Whether the optional real run completed.
