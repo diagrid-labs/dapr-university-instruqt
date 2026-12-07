@@ -1,0 +1,51 @@
+# Screenshots this page still needs
+
+The page is written to work without them: every command, its output and what the Console shows are
+in the text, because page 1 promises a learner who could not create an account that they can follow
+the track by reading it. The four images below are an improvement on that, not a repair of it.
+
+**Nothing on the page links to an image yet, and nothing should until these are live.** The
+`image-links` CI job fetches every `www.diagrid.io/university-images` URL a lab links to and fails
+unless it answers 200 `image/png`, so a link added before the file is published turns that job red.
+See [Lab images](../../../AGENTS.md#lab-images) for the two-PR order: the `diagridio/v0-website` PR
+with the files merges first, the lab PR links them afterwards.
+
+Capturing them needs a live Diagrid Console, a real run and an OpenAI key, so it is an owner task
+rather than something CI or a drift test can produce.
+
+## Capture these four
+
+| File | What it shows | Where it goes on the page |
+| --- | --- | --- |
+| `agents-list-type.png` | The Console's **Agents** list with the `damage-control` row and the **Type** column reading the framework. | Section 5, under the paragraph about the Type column. |
+| `step-graph-crewai.png` | One completed execution's step graph, CrewAI: 9 steps, `call_llm_activity` and `execute_tool_activity`. | Section 5, inside the CrewAI `<details>`. |
+| `step-graph-langgraph.png` | One completed execution's step graph, LangGraph: 13 steps, `officer`, `evaluate_condition_activity`, `tools`. | Section 5, inside the LangGraph `<details>`. |
+| `step-graph-strands.png` | One completed execution's step graph, Strands: 11 steps, `strands_load_history`, `strands_call_model`, `strands_execute_tool`, `strands_save_history`. | Section 5, inside the Strands `<details>`. |
+
+**Three step graphs, not one.** The three frameworks genuinely draw different graphs, which is the
+point the page makes with them, so a single screenshot reused in all three blocks would contradict
+the text it sits next to.
+
+## Two things to get right
+
+**Export them while the project is alive.** A Diagrid project takes its workflow runs with it when
+it is deleted, and so does `diagrid agent delete damage-control`. Part A lost a task's Console
+evidence exactly this way and could not re-verify it afterwards. Capture the screenshot in the same
+session as the run, before tearing anything down.
+
+**The Type column is the shot that matters most.** It is where the track's "any agent framework"
+claim stops being a sentence and becomes something the learner can see, and it is the one image the
+page's own words cannot fully replace.
+
+## Capturing them
+
+1. Run the page end to end on one framework: sections 3 to 5, through to the finished execution.
+2. Screenshot the Agents list (only needed once, but check the Type column reads the framework you
+   actually ran).
+3. Open the execution and screenshot the step graph, with the whole graph in frame and the step
+   names legible.
+4. `diagrid agent delete damage-control --wait --yes` and `diagrid agent create damage-control
+   --wait`, then repeat from step 1 with the next framework.
+5. Save the files here with the names in the table above, then sync them:
+   `node diagrams/sync-hosted-images.mjs --website <v0-website worktree>` (`--dry-run` first).
+   The sync adds the `-v<N>` suffix and records the hash in `diagrams/hosted-images.json`.
