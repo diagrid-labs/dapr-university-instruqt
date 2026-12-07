@@ -28,7 +28,7 @@ point the page makes with them, so a single screenshot reused in all three block
 the text it sits next to.
 
 **The detail page has never been seen either.** The page says what the registration holds — the
-three tools, `gpt-4o-mini`, the instructions — because that is what the app registers, and it stops
+three tools, `gpt-4.1-mini`, the instructions — because that is what the app registers, and it stops
 short of saying how the Console lays it out, or even which of those it shows. `agent-detail.png`
 and the `diagrid agent get` capture below settle that together: the one shows the screen, the other
 shows what was available to put on it.

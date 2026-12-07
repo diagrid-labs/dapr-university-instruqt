@@ -33,7 +33,7 @@ Every version registers the same agent name, listens on the same port, serves th
 
 `crewai/demo1-damage-control/damage-control/app.py`.
 
-CrewAI drives the agent loop itself, so there's no graph to build. The agent is a `role`, a `goal`, a `backstory` and its three tools, and `LLM(model="gpt-4o-mini")` is the model behind it. CrewAI builds the system prompt out of those three text fields, which is why the words the other two frameworks keep in one prompt are split across three here.
+CrewAI drives the agent loop itself, so there's no graph to build. The agent is a `role`, a `goal`, a `backstory` and its three tools, and `LLM(model="gpt-4.1-mini")` is the model behind it. CrewAI builds the system prompt out of those three text fields, which is why the words the other two frameworks keep in one prompt are split across three here.
 
 `DaprWorkflowAgentRunner(agent=agent, name="damage-control")` is what makes it durable, and `runner.serve(port=...)` puts it behind HTTP.
 
@@ -59,7 +59,7 @@ This one is an explicit graph: a node called `officer` that asks the model what 
 
 `strands/demo1-damage-control/damage-control/app.py`.
 
-Strands drives the loop itself as well, so the agent is a model, a system prompt and three tools. The model object is built by hand here (`OpenAIModel(model_id="gpt-4o-mini", ...)`) because Strands defaults to Amazon Bedrock rather than OpenAI. That's the one piece of setup that is genuinely different from the other two.
+Strands drives the loop itself as well, so the agent is a model, a system prompt and three tools. The model object is built by hand here (`OpenAIModel(model_id="gpt-4.1-mini", ...)`) because Strands defaults to Amazon Bedrock rather than OpenAI. That's the one piece of setup that is genuinely different from the other two.
 
 `DaprWorkflowAgentRunner(agent=agent, name="damage-control")` is what makes it durable, and `runner.serve(port=...)` puts it behind HTTP.
 
@@ -228,7 +228,7 @@ Diagrid had nothing to say about the framework until a few minutes ago. `diagrid
 
 How the Console labels it — the heading over that value, and the exact word it prints for your framework — is one thing this track leaves you to read rather than quoting in advance. The list, the project and the commands are the same whichever of the three you chose. This row is the one place the choice shows, and it is the whole "any agent framework" claim in one word.
 
-Select `damage-control` and the agent's detail page opens. What it has to draw on is the registration your app made rather than the file you read in section 2: the three tools the officer can call (`read_sensor_log`, `check_power_routing`, `order_repair`), the model behind it (`gpt-4o-mini`) and the instructions it was registered with. Which of those this page puts on screen, and how, is worth the look — none of it was typed into the Console by anyone.
+Select `damage-control` and the agent's detail page opens. What it has to draw on is the registration your app made rather than the file you read in section 2: the three tools the officer can call (`read_sensor_log`, `check_power_routing`, `order_repair`), the model behind it (`gpt-4.1-mini`) and the instructions it was registered with. Which of those this page puts on screen, and how, is worth the look — none of it was typed into the Console by anyone.
 
 What those instructions are is your framework's doing, not Diagrid's. CrewAI registers a role, a goal and a backstory, and lets CrewAI build the prompt out of them. Strands registers one system prompt. LangGraph registers a compiled graph, and the prompt lives inside the `officer` node rather than beside it.
 
