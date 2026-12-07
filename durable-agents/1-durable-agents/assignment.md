@@ -30,7 +30,7 @@ Open the **Diagrid Console** tab.
 
 The free plan is permanent, and a project with no activity for 7 days is deleted on its own, so there's nothing to clean up after this track.
 
-Once you're signed in, the Console shows your organization. A new account has no projects in it yet; you'll create one in step 4.
+Once you're signed in, the Console shows your organization. A new account has no projects in it yet; you'll create one in *4. Create a project*, below.
 
 > [!NOTE]
 > The **Diagrid Console** tab is a browser running inside this sandbox. If you'd rather use your own browser, open [https://catalyst.diagrid.io](https://catalyst.diagrid.io) in another tab and sign in there. Everything this track asks you to look at works the same way.
@@ -67,12 +67,12 @@ Code confirmed? (Y/N)
 This part leaves the lab and comes back, so read all four steps before you start:
 
 1. Click the link in the terminal. It opens a tab in **your own browser, outside this lab**, not in the **Diagrid Console** tab.
-2. Sign in there if you aren't already, with the account from step 2.
+2. Sign in there if you aren't already, with the account you used in *2. Sign in to Diagrid*.
 3. Check that the code shown in the browser matches the code in the terminal, and click *Confirm*.
 4. **Come back to this lab tab**, click in the **Diagrid CLI** window, and press `Y` followed by `Enter`.
 
 > [!IMPORTANT]
-> Step 4 is the one people miss. The browser says you're confirmed, the terminal doesn't notice on its own, and a terminal that looks stuck is usually a terminal that is still asking. Come back here and answer it.
+> The last one of those four, coming back here, is the one people miss. The browser says you're confirmed, the terminal doesn't notice on its own, and a terminal that looks stuck is usually a terminal that is still asking. Come back here and answer it.
 
 Once you've answered, the CLI reports:
 

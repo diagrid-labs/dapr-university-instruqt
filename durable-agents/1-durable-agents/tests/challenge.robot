@@ -59,12 +59,18 @@ The Agent Exists
     Assert Command Output Contains    diagrid agent list    ${APP_ID}
 
 The Three Framework Folders The Page Names Are There
-    [Documentation]    Page 1 step 6 sends the learner to the Editor to pick between the `crewai`,
-    ...    `langgraph` and `strands` folders of the demo repo. A rename upstream would leave the page
-    ...    pointing at folders that are not there, which is exactly the drift this harness exists for.
+    [Documentation]    Section 6 of the page sends the learner to the Editor to pick between the
+    ...    top-level `crewai`, `langgraph` and `strands` folders of the demo repo, and those are
+    ...    exactly what this test checks. The demo folders inside them (`demo1-damage-control` and
+    ...    the rest) are page 2's and page 3's to name, and their suites' to check.
+    ...
+    ...    Each framework name is also its folder name, so the loop below doubles as a check that
+    ...    the shared variables file still knows all three: a framework renamed upstream would
+    ...    break the page's folder list and the DEMO1 lookup together.
     [Tags]    crewai    langgraph    strands
     FOR    ${framework}    IN    crewai    langgraph    strands
-        Directory Should Exist    ${DA_BASE}/${DEMO1}[${framework}]
+        Directory Should Exist    ${DA_BASE}/${framework}
+        Dictionary Should Contain Key    ${DEMO1}    ${framework}
     END
 
 *** Keywords ***
@@ -73,10 +79,17 @@ Create The Agent If It Is Missing
     # `agent create` on an existing agent fails, and this suite has to be re-runnable against a
     # project that a previous leg (or a previous local run) already set up. The usual case in CI is
     # a fresh per-run project, where the branch below runs the page's command as written.
+    #
+    # Which branch ran is logged, because the two are worth very different amounts. Taking the
+    # second branch means `The Agent Exists` passed without the page's command having been run at
+    # all, and a green that proved nothing should be visible in log.html rather than inferred.
     ${list}=    Run Process    diagrid agent list    shell=True    stderr=STDOUT
     ${exists}=    Run Keyword And Return Status    Should Contain    ${list.stdout}    ${APP_ID}
     IF    not ${exists}
+        Log    ${APP_ID} is not registered, so the page's `diagrid agent create damage-control --wait` runs here for real. This is the CI case (a fresh per-run project) and the only pass on which that command is tested.    INFO
         Run And Expect RC Zero    diagrid agent create damage-control --wait
+    ELSE
+        Log    ${APP_ID} was ALREADY registered, so the page's `diagrid agent create damage-control --wait` was NOT run on this pass and is NOT covered by this result. Only the assertions that follow are.    WARN
     END
 
 # doc-sync coverage. The two commands below are the page's; neither is run by this suite, for the
