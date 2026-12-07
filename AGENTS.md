@@ -222,7 +222,7 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 4. **Length.** Two to three short, present-tense sentences per page. No jokes that depend on wordplay, because many learners read English as a second language.
 5. **Self-contained.** No page references another track. The shared world travels through naming only. The one exception is the start page's prerequisites line (start-page order item 4), which may name the tracks to take first.
 6. **Start-page order.** Every themed lab's `main.hcl` description follows the order below.
-7. **A per-track arc row** in the table below: the track, its frame, its level and its mission or question in one line. Add the row in the PR that writes the arc.
+7. **A per-track arc row** in the table below: the track, its frame, its level and its mission or question in one line. Add the row in the PR that writes the arc or the motive sentences.
 
 The six devices, taken from `dapr-workflows-actors`:
 
@@ -233,7 +233,7 @@ The six devices, taken from `dapr-workflows-actors`:
 | 3 | Story-closing line | first line after the `---`, before the concept summary, or merged into it |
 | 4 | "What's next" that is also a story beat | the `## What's next?` section |
 | 5 | Final recap under a story heading, keeping the technical content | the last page, a story `##` heading above "Here is what you did in this track:" |
-| 6 | A named officer supplying the motive | inside devices 1 to 3; device 4 may name the officer but needn't |
+| 6 | A named officer — or, in a track with no frame, the department — supplying the motive | inside devices 1 to 3; device 4 may name the officer but needn't; in a motive-sentences track, in the opening paragraph of the first numbered section |
 
 The start-page order for the `main.hcl` description:
 

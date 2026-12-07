@@ -165,8 +165,9 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
    paragraph. It names the officer who gives the learner the job. It sits in its own paragraph
    directly above the intro. Never put story and
    concept in the same paragraph here: the top of the page is where the learner hunts for the
-   instruction. A track with motive sentences only has no opener; it usually puts one motive sentence in
-   the intro paragraph. See `AGENTS.md` → The ISV Meridian story → Story arcs.
+   instruction. A track with motive sentences only has no opener; it puts one motive sentence in
+   the opening paragraph of the first numbered section, below `## Before you start`.
+   See `AGENTS.md` → The ISV Meridian story → Story arcs.
 3. **Intro**: "In this lab, you'll <what>. This hands-on lab takes about <N> minutes to complete."
 4. **Opening for pages after page 1**, one of:
    - `## Before you start` when the page starts its own apps: "The terminals, and the applications
