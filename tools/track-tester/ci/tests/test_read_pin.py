@@ -168,6 +168,16 @@ def test_prewarm_runtime_pin_matches_lab_runtime_pin(lab):
     assert module_pin == lab_pin, f"{lab}/versions.hcl dapr_runtime_version != prewarm pin"
 
 
+def test_render_image_script_installs_the_diagrid_cli():
+    # Diagrid-mode labs (modules/dapr-sandbox mode="diagrid") run `diagrid dev run`, and page 1
+    # of the Durable Agents lab assumes the CLI is already there. Pinned like every other tool
+    # in the image: the installer's own default drifts.
+    out = _render_stdout()
+    assert "export DIAGRID_CLI_VERSION=" in out
+    assert "downloads.diagrid.io/cli/install.sh" in out
+    assert 'RELEASE_VERSION="v$DIAGRID_CLI_VERSION"' in out
+
+
 def test_render_image_script_installs_sandbox_setup():
     r = subprocess.run(["bash", str(RENDER), "-"], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr

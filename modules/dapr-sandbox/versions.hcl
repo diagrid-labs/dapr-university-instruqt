@@ -27,6 +27,11 @@ variable "dapr_cli_version" {
   default     = "1.19.1"
 }
 
+variable "diagrid_cli_version" {
+  description = "Diagrid CLI version, installed from downloads.diagrid.io. 1.149.0 is the version the Durable Agents demos were measured against, and the floor their README states. Only Diagrid-mode labs use it, but it is installed in every image: one image, one toolchain."
+  default     = "1.149.0"
+}
+
 variable "code_server_version" {
   description = "code-server (VS Code in the browser) release, the labs' Editor tab. 4.145.2 is the version tested in the live dapr-secrets lab."
   default     = "4.145.2"

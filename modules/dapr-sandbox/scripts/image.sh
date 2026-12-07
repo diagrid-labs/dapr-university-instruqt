@@ -5,6 +5,7 @@ export DOTNET_SDK_CHANNEL=10.0
 export JAVA_VERSION=17
 export NODE_MAJOR=24
 export DAPR_CLI_VERSION=1.19.1
+export DIAGRID_CLI_VERSION=1.149.0
 export CODE_SERVER_VERSION=4.145.2
 export DEV_DASHBOARD_VERSION=0.0.32
 export JQ_VERSION=1.8.1
@@ -18,6 +19,8 @@ export PREWARM_DAPR_RUNTIME_VERSION=1.19.2
 #
 #   Docker Engine     `dapr init` containers and any container a lab starts itself
 #   Dapr CLI          every challenge runs `dapr run -f .`
+#   Diagrid CLI       `diagrid dev run` in Diagrid-mode labs (mode="diagrid", see main.hcl);
+#                     harmless in the others, and it keeps the image to one toolchain
 #   .NET SDK          the dotnet demos
 #   JDK + Maven       the java demos (Spring Boot, started with `mvn spring-boot:run`)
 #   Python + uv       the python demos (started with `uv run python app.py`); lab setup also
@@ -35,7 +38,7 @@ export PREWARM_DAPR_RUNTIME_VERSION=1.19.2
 set -euo pipefail
 
 missing=0
-for var in DOTNET_SDK_CHANNEL JAVA_VERSION NODE_MAJOR DAPR_CLI_VERSION CODE_SERVER_VERSION DEV_DASHBOARD_VERSION JQ_VERSION; do
+for var in DOTNET_SDK_CHANNEL JAVA_VERSION NODE_MAJOR DAPR_CLI_VERSION DIAGRID_CLI_VERSION CODE_SERVER_VERSION DEV_DASHBOARD_VERSION JQ_VERSION; do
     if [ -z "${!var:-}" ]; then
         echo "ERROR: required environment variable $var is not set" >&2
         missing=1
@@ -85,6 +88,16 @@ sudo apt-get install -y nodejs
 # Dapr CLI, pinned
 wget -q https://raw.githubusercontent.com/dapr/cli/master/install/install.sh -O - | /bin/bash -s "$DAPR_CLI_VERSION"
 
+# Diagrid CLI, pinned. The installer honours RELEASE_VERSION (it defaults to whatever is
+# current, which would drift under the lab with nothing failing) and leaves the binary in the
+# working directory, so it is moved onto the default PATH here -- the same reason the uv
+# comment above gives: a lab's terminals get the default PATH, not a shell a setup script has
+# extended. The installer verifies the checksum, and the signature when cosign is present.
+curl -fsSL -o- https://downloads.diagrid.io/cli/install.sh |
+    RELEASE_VERSION="v$DIAGRID_CLI_VERSION" bash
+sudo mv ./diagrid /usr/local/bin/diagrid
+sudo chmod 0755 /usr/local/bin/diagrid
+
 # code-server (VS Code in the browser), pinned. The standalone release unpacks into /opt; the
 # binary is linked onto the default PATH. Lab setup starts it, the image only installs it.
 cs_archive="code-server-${CODE_SERVER_VERSION}-linux-amd64"
@@ -116,7 +129,7 @@ sudo chmod 0755 /usr/local/bin/jq
 # Fail the image build loudly if anything above did not land, instead of at a learner's first
 # `dapr run`.
 echo "--- versions ---"
-for cmd in docker dapr dotnet java mvn python3 uv node npm git jq code-server diagrid-dev-dashboard; do
+for cmd in docker dapr diagrid dotnet java mvn python3 uv node npm git jq code-server diagrid-dev-dashboard; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         echo "ERROR: $cmd is not installed" >&2
         exit 1
@@ -124,6 +137,7 @@ for cmd in docker dapr dotnet java mvn python3 uv node npm git jq code-server di
 done
 docker --version
 dapr -v
+diagrid version
 dotnet --version
 java -version
 mvn --version
