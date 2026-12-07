@@ -2,7 +2,7 @@
 
 *Ship's log, Meridian.* Hull plating on deck 7 reports a fault, and the damage-control officer works the same three steps every time: read the sensor log, check power routing, order the repair. The officer is an AI agent, the power-routing check is slow, and anything from a deploy to a power cut can interrupt it halfway.
 
-In this lab you'll set up what the rest of the track runs on: a Diagrid account, the Diagrid CLI logged in, a project and an agent. Nothing runs yet: you'll start the officer on the next page. This hands-on lab takes about 7 minutes to complete.
+In this lab you'll set up what the rest of the track runs on: a Diagrid account, the Diagrid CLI logged in, a project and an agent. Nothing runs yet: you'll start the officer in the next lab. This hands-on lab takes about 7 minutes to complete.
 
 ## 1. Why an agent needs durable execution
 
@@ -17,7 +17,7 @@ Diagrid, built on Dapr, turns that loop into a durable workflow. Each model turn
 - **Secure.** The agent is a named identity inside a project, and the project is the boundary around what that identity can reach.
 
 > [!NOTE]
-> **Diagrid never runs your agent code.** Your app runs where you run it (in this sandbox, on your laptop, in your cluster) and talks to Diagrid over its APIs. That's what `diagrid dev run` does on the next page: it starts the app here and connects it to your project.
+> **Diagrid never runs your agent code.** Your app runs where you run it (in this sandbox, on your laptop, in your cluster) and talks to Diagrid over its APIs. That's what `diagrid dev run` does in the next lab: it starts the app here and connects it to your project.
 
 ## 2. Sign in to Diagrid
 
@@ -111,7 +111,7 @@ diagrid project create meridian-repair --wait --use
 diagrid agent create damage-control --wait
 ```
 
-An agent here is an identity, not a running thing, so this command starts nothing and calls no model. The code that does the work is on disk in the sandbox, and you'll start it on the next page.
+An agent here is an identity, not a running thing, so this command starts nothing and calls no model. The code that does the work is on disk in the sandbox, and you'll start it in the next lab.
 
 All three frameworks in this track register under this one name on purpose, so the commands, the port and the project are the same whichever one you pick.
 
@@ -125,7 +125,7 @@ Use the **Editor** tab to look at the folders under `durable-agents`:
 - LangGraph: `langgraph`
 - Strands: `strands`
 
-**The lesson is the same in all three. The code is not.** Durable execution doesn't belong to any one framework, so what these four pages teach holds whichever you choose. But the three don't wrap the same things, and that shows: which part of the agent loop becomes a durable step differs between them. You'll see it in the code on the next page, and in the step graph of a real run on page 3.
+**The lesson is the same in all three. The code is not.** Durable execution doesn't belong to any one framework, so what these four labs teach holds whichever you choose. But the three don't wrap the same things, and that shows: which part of the agent loop becomes a durable step differs between them. You'll see it in the code and in the step graph of a real run in the next lab.
 
 Pick the one you'd reach for in your own work. If you have no preference, LangGraph is a fine place to start.
 
