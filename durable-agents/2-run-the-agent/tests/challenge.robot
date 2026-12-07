@@ -30,14 +30,17 @@ Documentation     Drift test for durable-agents page 2, the demo 1 page. The sui
 ...               all three frameworks share the app ID `damage-control` and port 5601, so they
 ...               cannot overlap. Run the page 1 suite first -- it is what registers the agent
 ...               these apps connect as.
-Resource          ../../../tools/track-tester/resources/dapr.resource
+# The track's shared keywords: starting the app with `diagrid dev run` and waiting for
+# ${READY_LINE}, stopping it with the page's Ctrl+C, and the port checks that keep two apps of
+# this track from overlapping on 5601. It imports dapr.resource, so the generic process and
+# command keywords come through it. ${ALIAS} and ${START_TIMEOUT} live there too.
+Resource          ../../../tools/track-tester/resources/durable_agents.resource
 # The track-wide literals (APP_ID, APP_URL, DA_BASE, READY_LINE, the per-framework demo folders
 # and the fault and repair-order IDs). Keyed by framework, not by language.
 Variables         ../../../tools/track-tester/variables/durable_agents.py
 Suite Teardown    Terminate All Processes    kill=True
 
 *** Variables ***
-${ALIAS}            damagecontrol
 # `exec` makes the shell Robot starts become `diagrid dev run` itself, so the SIGINT from
 # Stop Process With SIGINT reaches the CLI as the page's Ctrl+C would. Without it, dash forks the
 # command on Linux CI and the signal never arrives. The page's command is still a substring of
@@ -52,9 +55,6 @@ ${DEV_RUN}          exec diagrid dev run -f dev-damage-control.yaml --approve
 ${RUN_RESPONSE}     /tmp/deck7-run.json
 ${POST_RUN}         curl -s -X POST localhost:5601/agent/run -H "Content-Type: application/json" -d '{"task": "Hull plating alarm on deck 7"}' | tee /tmp/deck7-run.json | jq
 ${GET_RUN}          curl -s localhost:5601/agent/run/$(jq -r '.instance_id' /tmp/deck7-run.json) | jq
-# A cold start installs the app's dependencies (`uv sync` of an agent framework) before the app
-# runs at all, which is the slow part; the readiness probe itself adds 2 to 6 seconds.
-${START_TIMEOUT}    600s
 # A clean run is 15 to 20 seconds, most of it the ten-second routing check.
 ${RUN_TIMEOUT}      180s
 
@@ -102,8 +102,7 @@ Start The App
     # file ever says another name, the page is wrong and this is where it shows.
     Should Be Equal    ${RUN_FILE_DEMO1}    dev-damage-control.yaml
     File Should Exist    ${cwd}/${RUN_FILE_DEMO1}
-    Start Background Process    ${DEV_RUN}    ${log}    ${ALIAS}    cwd=${cwd}
-    Wait Until Log Contains    ${log}    ${READY_LINE}    ${START_TIMEOUT}
+    Start The Agent App    ${cwd}    ${DEV_RUN}    ${log}
 
 The Answer Carries An Instance ID
     [Documentation]    The page's POST. The HTTP status is deliberately not asserted: this endpoint
@@ -155,20 +154,8 @@ Stop The App
     [Documentation]    Section 6 of the page: Ctrl+C in the Diagrid CLI window, then wait for the
     ...    port, because the next framework's test starts another app on 5601 under the same
     ...    app ID.
-    Stop Process With SIGINT If Running    ${ALIAS}    30s
-    Wait Until The App Port Is Free
+    Stop The Agent App
     Remove File    ${RUN_RESPONSE}
-
-Wait Until The App Port Is Free
-    [Documentation]    curl exits 7 (connection refused) only when nothing listens on 5601. A leaked
-    ...    app from an earlier test squats the port and makes the next `diagrid dev run` fail with a
-    ...    bind error that looks nothing like its cause.
-    Wait Until Keyword Succeeds    60s    2s    The App Port Should Be Free
-
-The App Port Should Be Free
-    ${result}=    Run Process    curl -s -o /dev/null --max-time 2 ${APP_URL}/    shell=True
-    Should Be Equal As Integers    ${result.rc}    7
-    ...    msg=Something is still listening on ${APP_URL}. Stop the leaked app before running this suite.
 
 # doc-sync coverage. The commands below are the page's; each is either performed by a keyword above
 # in a way that does not spell it out, or deliberately not run at all.
