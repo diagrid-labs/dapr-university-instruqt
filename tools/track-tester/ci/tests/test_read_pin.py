@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -155,10 +156,18 @@ def test_render_image_script_inlines_pins():
     assert syntax.returncode == 0, syntax.stderr
 
 
-@pytest.mark.parametrize(
-    "lab",
-    ["dapr-secrets", "dapr-pubsub", "dapr-101", "dapr-bindings", "dapr-workflow-101", "dapr-workflow-aspire", "dapr-actors", "dapr-agents", "dapr-workflows-actors"],
-)
+# Every lab that runs Dapr, and so pins dapr_runtime_version. A Diagrid-mode lab
+# (modules/dapr-sandbox mode="diagrid") runs no Dapr and pins no runtime version, so it
+# belongs nowhere in this list -- see test_diagrid_mode_labs_are_absent_from_the_runtime_pin_
+# check below, which keeps that deliberate rather than letting the next person "fix" the list
+# into a glob over every lab directory.
+RUNTIME_PIN_LABS = [
+    "dapr-secrets", "dapr-pubsub", "dapr-101", "dapr-bindings", "dapr-workflow-101",
+    "dapr-workflow-aspire", "dapr-actors", "dapr-agents", "dapr-workflows-actors",
+]
+
+
+@pytest.mark.parametrize("lab", RUNTIME_PIN_LABS)
 def test_prewarm_runtime_pin_matches_lab_runtime_pin(lab):
     module_pin = read_pin(
         str(REPO / "modules" / "dapr-sandbox" / "versions.hcl"),
@@ -166,6 +175,32 @@ def test_prewarm_runtime_pin_matches_lab_runtime_pin(lab):
     )
     lab_pin = read_pin(str(REPO / lab / "versions.hcl"), "dapr_runtime_version")
     assert module_pin == lab_pin, f"{lab}/versions.hcl dapr_runtime_version != prewarm pin"
+
+
+def test_render_image_script_installs_the_diagrid_cli():
+    # Diagrid-mode labs (modules/dapr-sandbox mode="diagrid") run `diagrid dev run`, and page 1
+    # of the Durable Agents lab assumes the CLI is already there. Pinned like every other tool
+    # in the image: the installer's own default drifts.
+    out = _render_stdout()
+    assert "export DIAGRID_CLI_VERSION=" in out
+    assert "downloads.diagrid.io/cli/install.sh" in out
+    assert 'RELEASE_VERSION="v$DIAGRID_CLI_VERSION"' in out
+
+
+def test_diagrid_mode_labs_are_absent_from_the_runtime_pin_check():
+    """A Diagrid-mode lab pins no dapr_runtime_version, so the check above must skip it.
+
+    That exemption is currently an omission from an explicit list, which is easy to undo by
+    accident. This states it, so adding a Diagrid-mode lab to the list fails here with a
+    reason instead of there with a missing-pin error.
+    """
+    for versions in sorted(REPO.glob("*/versions.hcl")):
+        if re.search(r'\bmode\s*=\s*"diagrid"', versions.read_text(encoding="utf-8")):
+            lab = versions.parent.name
+            assert lab not in RUNTIME_PIN_LABS, (
+                f"{lab} runs in diagrid mode and pins no dapr_runtime_version; "
+                "remove it from RUNTIME_PIN_LABS"
+            )
 
 
 def test_render_image_script_installs_sandbox_setup():
@@ -211,6 +246,15 @@ def _render_stdout():
     r = subprocess.run(["bash", str(RENDER), "-"], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     return r.stdout
+
+
+def test_render_image_script_warms_the_durable_agents_demos():
+    # All six folders, not three: each lab page offers the same three frameworks, so a
+    # learner who picks CrewAI must not wait longer than one who picks LangGraph.
+    out = _render_stdout()
+    for framework in ("langgraph", "strands", "crewai"):
+        assert f"durable-agents/{framework}/demo1-damage-control" in out
+        assert f"durable-agents/{framework}/demo2-crash-recovery" in out
 
 
 def test_render_image_script_writes_the_given_path(tmp_path):

@@ -356,6 +356,9 @@ team secrets for this lab (Building blocks -> Secrets stays untouched).
 **Expected:** `grep -rn "DockerPAT\|DockerUSER" dapr-secrets/scripts dapr-secrets/*.hcl modules`
 finds nothing.
 
+That is about **this** lab. `durable-agents` does need a secret, for a different reason and by a
+different route -- see [Module 3.4.0 / durable-agents](#module-340--durable-agents).
+
 ---
 
 ## 9. Import the lab
@@ -829,6 +832,68 @@ back to `3.2.0`. The image was rebuilt from the same `image.sh` as `diagrid/dapr
 (#243) and published as module `3.3.1`, with no other change. Every 2.0 lab pins `3.3.1`. `3.3.0`
 stays published but must never be pinned. Section 2 now checks for `sandbox-setup.sh` before an
 image is published.
+
+---
+
+## Module 3.4.0 / durable-agents
+
+The first lab in **`diagrid` mode** (`modules/dapr-sandbox` `mode = "diagrid"`): no `dapr init`, no
+Dev Dashboard, no Docker. Workflows run on the learner's own Diagrid project, and the Diagrid
+Console is a `virtual_browser` tab rather than a process on the VM.
+
+Build and publish exactly as for the earlier modules (Toolchain bump, steps 2 to 7). Two things are
+specific to this one.
+
+### Secrets
+
+Section 8 says the reference lab deliberately has none. **This lab has one**, and the reasoning
+there does not carry over.
+
+| Secret | Why | How it reaches the app |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | the agents call `gpt-4o-mini`; an app started without it stops immediately | the lab's `scripts/lab-setup.sh` appends an `export` to `$HOME/.bashrc` |
+
+Three things to know before creating it.
+
+**It must be an environment variable, not a file.** All six demo apps read
+`os.environ.get("OPENAI_API_KEY")` and none imports `python-dotenv`, so the `.env` pattern the 1.0
+agent tracks use does nothing here. Measured in DEV-1032, after a `.env` was written and the app
+still stopped with `OPENAI_API_KEY is not set`.
+
+**It must not go through `lab_environment`.** That input's value is written in the lab's
+`versions.hcl`, which is committed to a public repo. That is the real objection -- not that a
+learner could read it on the VM, which is true either way.
+
+**The learner has a root shell on the VM the key lands on.** That is already true of the four 1.0
+agent tracks, so it is not new, but it should be written down rather than implied: assume rate
+limiting and rotation on the key, because without the LLM proxy there is no per-project ceiling to
+fall back on.
+
+The Diagrid side needs no secret at all. Learners log in with `diagrid login --no-browser` on their
+own account and create their own project, which is the point of page 1.
+
+### The lab's `network`
+
+A Diagrid-mode lab declares its own `network` with a subnet, because the Console tab is a
+`virtual_browser` and a container with no lab network fails at launch with `virtual browser
+container has no assigned address`. `durable-agents` uses `10.42.0.0/24`.
+
+The module deliberately does not own this. `modules/dapr-sandbox/README.md` holds the subnet
+table; add a row there when a second Diagrid-mode lab appears, and move the `network` into the
+module once there are three or four.
+
+### While the sandbox is up, record the boot time
+
+This module keeps one image for both modes, and that rests on an assumption nobody has measured:
+that a fatter image costs the learner nothing at boot. A Diagrid-mode lab uses none of the Docker,
+.NET, Java or Node.js in the image.
+
+On the first play-through, note the wall-clock from launch to the lab being usable, and compare it
+with an existing `dapr-sandbox` lab launched the same way. `grep 'since start' /var/log/lab-setup.log`
+in a lab terminal separates image boot from setup work. Put both on
+[DEV-1033](https://linear.app/diagrid/issue/DEV-1033) even when they are unremarkable: if the gap
+is real, the answer is a second **image** (branch `install-tools.sh` and `prewarm.sh` at build
+time, lab passes its own `image_ref`), not a second module.
 
 ---
 

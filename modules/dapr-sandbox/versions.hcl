@@ -4,7 +4,7 @@
 
 variable "image_ref" {
   description = "VM image the sandbox boots from. Replaced by the Image Builder output (diagrid/<image-name>:<tag>) once the image is built."
-  default     = "diagrid/dapr-sandbox-8:v1"
+  default     = "diagrid/dapr-sandbox-9:v1"
 }
 
 variable "dotnet_sdk_channel" {
@@ -25,6 +25,11 @@ variable "node_major" {
 variable "dapr_cli_version" {
   description = "Dapr CLI version"
   default     = "1.19.1"
+}
+
+variable "diagrid_cli_version" {
+  description = "Diagrid CLI version, installed from downloads.diagrid.io. 1.149.0 is the version the Durable Agents demos were measured against, and the floor their README states. Only Diagrid-mode labs use it, but it is installed in every image: one image, one toolchain."
+  default     = "1.149.0"
 }
 
 variable "code_server_version" {

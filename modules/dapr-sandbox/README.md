@@ -21,12 +21,55 @@ tabs. Versions are pinned in `versions.hcl`. The module runs a shared setup firs
 | --- | --- | --- |
 | `cpu` | `4` | vCPUs |
 | `memory` | `8192` | memory in MB |
-| `dapr_runtime_version` | `""` | Dapr runtime version for `dapr init` (the lab's pin); setup fails when empty |
+| `mode` | `"dapr"` | `"dapr"` boots Dapr: it waits for Docker, starts the Dev Dashboard and runs `dapr init`. `"diagrid"` does none of those -- for labs whose workflow backend is Diagrid's managed one. See [Diagrid mode](#diagrid-mode) |
+| `dapr_runtime_version` | `""` | Dapr runtime version for `dapr init` (the lab's pin); setup fails when empty **in `dapr` mode**, and is not required in `diagrid` mode |
 | `demo_repo_url` | the `diagrid-labs/university-labs` URL | demo repo cloned to `/root/university-labs` |
 | `demo_repo_ref` | `""` | commit SHA (or ref) to check out; setup fails when empty |
 | `editor_folder` | `""` | folder in the clone the Editor tab opens, e.g. `pubsub`; setup fails when empty |
 | `lab_startup_script` | `""` | script content run on VM boot, usually `file("scripts/setup.sh")` from the lab |
 | `lab_environment` | `{}` | env vars for that script (readable by learners, never credentials) |
+
+## Diagrid mode
+
+`mode = "diagrid"` is for a lab that runs its workflows on Diagrid rather than on a local
+Dapr sidecar. It skips four things the default does, because none of them has anything to
+act on:
+
+| Skipped | Why |
+| --- | --- |
+| the Docker wait | nothing in such a lab runs in Docker, and the wait costs up to 60s of the learner's clock |
+| the Dev Dashboard | it shows local `dapr run` apps and sidecars; there are none |
+| `dapr init` | the workflow backend is Diagrid's managed one |
+| the Docker half of the DNS fallback | restarting a daemon nothing uses only adds time and a way to fail |
+
+DNS, the demo clone and code-server are shared with `dapr` mode.
+
+It also appends `DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true` to `$HOME/.bashrc`. Without
+it `diagrid dev run` fails outright: a sandbox VM gives the learner a root shell, and Dapr's
+security provider refuses to build a tunnel listener as UID 0. `/etc/profile.d` does **not**
+work for this -- a lab `terminal` launches `/bin/bash` without `-l`, so it is a non-login
+shell and the file is never read. Measured in DEV-1032.
+
+### What the lab still has to provide
+
+**A `network` resource, with a subnet.** A Diagrid-mode lab usually shows the Diagrid Console
+in a `virtual_browser` tab, which runs in a container, and a container with no lab network
+fails at launch with `virtual browser container has no assigned address`. The module does not
+declare one: it would land in every lab using this module to serve the few that need it.
+
+So each Diagrid-mode lab declares its own, and they must not collide. **The convention is
+`10.42.<n>.0/24`, one `<n>` per lab**, recorded here:
+
+| Subnet | Lab |
+| --- | --- |
+| `10.42.0.0/24` | `durable-agents` |
+
+Add a row when you add a lab. If this table reaches three or four, move the `network` into
+the module and delete it.
+
+**The OpenAI key, or any other credential, in the environment** -- never through
+`lab_environment`, whose value is committed in the lab's `versions.hcl`. The lab's own setup
+script appends an `export` to `$HOME/.bashrc`, next to the UID override above.
 
 ## Shared setup (`sandbox-setup.sh`)
 

@@ -5,6 +5,7 @@ export DOTNET_SDK_CHANNEL=10.0
 export JAVA_VERSION=17
 export NODE_MAJOR=24
 export DAPR_CLI_VERSION=1.19.1
+export DIAGRID_CLI_VERSION=1.149.0
 export CODE_SERVER_VERSION=4.145.2
 export DEV_DASHBOARD_VERSION=0.0.32
 export JQ_VERSION=1.8.1
@@ -18,6 +19,8 @@ export PREWARM_DAPR_RUNTIME_VERSION=1.19.2
 #
 #   Docker Engine     `dapr init` containers and any container a lab starts itself
 #   Dapr CLI          every challenge runs `dapr run -f .`
+#   Diagrid CLI       `diagrid dev run` in Diagrid-mode labs (mode="diagrid", see main.hcl);
+#                     harmless in the others, and it keeps the image to one toolchain
 #   .NET SDK          the dotnet demos
 #   JDK + Maven       the java demos (Spring Boot, started with `mvn spring-boot:run`)
 #   Python + uv       the python demos (started with `uv run python app.py`); lab setup also
@@ -35,7 +38,7 @@ export PREWARM_DAPR_RUNTIME_VERSION=1.19.2
 set -euo pipefail
 
 missing=0
-for var in DOTNET_SDK_CHANNEL JAVA_VERSION NODE_MAJOR DAPR_CLI_VERSION CODE_SERVER_VERSION DEV_DASHBOARD_VERSION JQ_VERSION; do
+for var in DOTNET_SDK_CHANNEL JAVA_VERSION NODE_MAJOR DAPR_CLI_VERSION DIAGRID_CLI_VERSION CODE_SERVER_VERSION DEV_DASHBOARD_VERSION JQ_VERSION; do
     if [ -z "${!var:-}" ]; then
         echo "ERROR: required environment variable $var is not set" >&2
         missing=1
@@ -85,6 +88,16 @@ sudo apt-get install -y nodejs
 # Dapr CLI, pinned
 wget -q https://raw.githubusercontent.com/dapr/cli/master/install/install.sh -O - | /bin/bash -s "$DAPR_CLI_VERSION"
 
+# Diagrid CLI, pinned. The installer honours RELEASE_VERSION (it defaults to whatever is
+# current, which would drift under the lab with nothing failing) and leaves the binary in the
+# working directory, so it is moved onto the default PATH here -- the same reason the uv
+# comment above gives: a lab's terminals get the default PATH, not a shell a setup script has
+# extended. The installer verifies the checksum, and the signature when cosign is present.
+curl -fsSL -o- https://downloads.diagrid.io/cli/install.sh |
+    RELEASE_VERSION="v$DIAGRID_CLI_VERSION" bash
+sudo mv ./diagrid /usr/local/bin/diagrid
+sudo chmod 0755 /usr/local/bin/diagrid
+
 # code-server (VS Code in the browser), pinned. The standalone release unpacks into /opt; the
 # binary is linked onto the default PATH. Lab setup starts it, the image only installs it.
 cs_archive="code-server-${CODE_SERVER_VERSION}-linux-amd64"
@@ -116,7 +129,7 @@ sudo chmod 0755 /usr/local/bin/jq
 # Fail the image build loudly if anything above did not land, instead of at a learner's first
 # `dapr run`.
 echo "--- versions ---"
-for cmd in docker dapr dotnet java mvn python3 uv node npm git jq code-server diagrid-dev-dashboard; do
+for cmd in docker dapr diagrid dotnet java mvn python3 uv node npm git jq code-server diagrid-dev-dashboard; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         echo "ERROR: $cmd is not installed" >&2
         exit 1
@@ -124,6 +137,7 @@ for cmd in docker dapr dotnet java mvn python3 uv node npm git jq code-server di
 done
 docker --version
 dapr -v
+diagrid version
 dotnet --version
 java -version
 mvn --version
@@ -261,6 +275,24 @@ if git clone --depth 1 https://github.com/diagrid-labs/university-labs.git "$PRE
         (cd "$REPO_DIR/$app" && mvn -q -DskipTests package)
     done
 
+    # Durable Agents demos, for the Diagrid-mode lab (modules/dapr-sandbox mode="diagrid").
+    # Python only, and `uv sync` is all they need: the apps run with `uv run python app.py`
+    # through `diagrid dev run`, and nothing here is built or containerised.
+    #
+    # All six, not just the three the lab's page 2 reaches first. Each page offers the same
+    # three frameworks behind <details> blocks, so a learner who picks CrewAI must not wait
+    # longer than one who picks LangGraph. Demo 1 of each framework comes first because page 2
+    # needs those three; page 3 needs the demo 2 folders.
+    for demo in \
+        durable-agents/langgraph/demo1-damage-control \
+        durable-agents/strands/demo1-damage-control \
+        durable-agents/crewai/demo1-damage-control \
+        durable-agents/langgraph/demo2-crash-recovery \
+        durable-agents/strands/demo2-crash-recovery \
+        durable-agents/crewai/demo2-crash-recovery; do
+        (cd "$REPO_DIR/$demo/damage-control" && uv sync)
+    done
+
     # Workflow demos 1 to 6. Each demo has one engineering app, in all four languages: PascalCase
     # for .NET, kebab-case for Python, Java and TypeScript. `npm ci` fills npm's cache (~/.npm), so
     # the lab's own `npm ci` at launch installs from it.
@@ -307,7 +339,26 @@ else
     HOME="${HOME:-/root}"
 fi
 export HOME
-: "${DAPR_RUNTIME_VERSION:?DAPR_RUNTIME_VERSION must be set}"
+# Which kind of sandbox this is. "dapr" -- the default, and every lab that predates DEV-1033 --
+# boots Dapr: it waits for Docker, starts the Dev Dashboard and runs `dapr init`. "diagrid" does
+# none of those: the workflow backend is Diagrid's managed one, nothing in the track runs in
+# Docker, and there is no local sidecar for a dashboard to show. Everything else -- DNS, the
+# clone, code-server -- is shared, which is why this is a mode rather than a second module.
+# `die` is not defined yet, so this guard reports for itself.
+SANDBOX_MODE="${SANDBOX_MODE:-dapr}"
+case "$SANDBOX_MODE" in
+    dapr | diagrid) ;;
+    *)
+        echo "lab-setup: ERROR: SANDBOX_MODE must be dapr or diagrid, not \"$SANDBOX_MODE\"" >&2
+        exit 1
+        ;;
+esac
+export SANDBOX_MODE
+# The Dapr runtime version is only meaningful in dapr mode. A diagrid-mode lab sets no
+# dapr_runtime_version at all, and the harness's runtime-pin check skips those labs.
+if [ "$SANDBOX_MODE" = dapr ]; then
+    : "${DAPR_RUNTIME_VERSION:?DAPR_RUNTIME_VERSION must be set}"
+fi
 : "${DEMO_REPO_URL:?DEMO_REPO_URL must be set}"
 : "${DEMO_REPO_REF:?DEMO_REPO_REF must be set}"
 : "${EDITOR_FOLDER:?EDITOR_FOLDER must be set}"
@@ -338,7 +389,30 @@ bounded() {
         "$@"
     fi
 }
-log "start (pinned ref $DEMO_REPO_REF, Dapr runtime $DAPR_RUNTIME_VERSION)"
+log "start (pinned ref $DEMO_REPO_REF, mode $SANDBOX_MODE, Dapr runtime ${DAPR_RUNTIME_VERSION:-none})"
+
+# `diagrid dev run` builds a tunnel listener, and Dapr's security provider refuses to do that as
+# UID 0. Sandbox VMs give the learner a root shell, and the check is aimed at containers in
+# Kubernetes, which this is not -- a sandbox VM is a single-user throwaway -- so the documented
+# override is the right answer rather than reworking the sandbox to run as a non-root user.
+#
+# It has to reach the learner's INTERACTIVE shell: the command the demos' README documents is a
+# plain `diagrid dev run -f <file> --approve` with nothing in front of it. Measured in DEV-1032:
+# /etc/profile.d does NOT reach a lab terminal, because the `terminal` resource launches
+# /bin/bash without -l, so it is a non-login shell. $HOME/.bashrc does, and it is also where the
+# lab's own setup script puts the OpenAI key -- one mechanism, one place to look.
+#
+# Appended idempotently: this script is documented as safe to re-run.
+if [ "$SANDBOX_MODE" = diagrid ]; then
+    if ! grep -q DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK "$HOME/.bashrc" 2>/dev/null; then
+        cat >>"$HOME/.bashrc" <<'DIAGRID_ENV'
+
+# Sandbox VMs run as root; Dapr's UID check is for Kubernetes. See sandbox-setup.sh.
+export DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true
+DIAGRID_ENV
+    fi
+    log "diagrid mode: DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK set in $HOME/.bashrc"
+fi
 
 # Docker may still be starting when the startup script runs at boot. Wait for the daemon before
 # the first docker use, and fail clearly if it never comes up.
@@ -349,8 +423,13 @@ wait_for_docker() { # wait_for_docker <seconds>
         sleep 1
     done
 }
-wait_for_docker 60
-log "Docker ready (${SECONDS}s since start)"
+# Nothing in a diagrid-mode lab uses Docker, and this wait costs up to 60 seconds of the
+# learner's clock. The function itself stays defined in both modes: it is documented above as
+# available to the lab's own script.
+if [ "$SANDBOX_MODE" = dapr ]; then
+    wait_for_docker 60
+    log "Docker ready (${SECONDS}s since start)"
+fi
 
 # DNS may not be up yet either: a first sandbox start failed with "Could not resolve host:
 # github.com" on the clone below. Wait until public names resolve before anything that needs the
@@ -400,6 +479,10 @@ if ! wait_for_dns 20; then
     # own start (before this script), so image pulls by `dapr init` or the Vault start would still
     # fail to resolve the registry. Give the daemon the same public servers and restart it, as
     # Instruqt's own docker-on-vm guidance does. Existing daemon.json settings are kept.
+    #
+    # Skipped in diagrid mode, which pulls no images: restarting a daemon nothing uses would
+    # only add time and a way to fail.
+    if [ "$SANDBOX_MODE" = dapr ]; then
     DOCKER_DAEMON_JSON="${LAB_DOCKER_DAEMON_JSON:-/etc/docker/daemon.json}"
     mkdir -p "$(dirname "$DOCKER_DAEMON_JSON")"
     # $PUBLIC_DNS is split on purpose: one argument per server.
@@ -420,6 +503,7 @@ PY
     bounded 60 systemctl restart docker || die "restarting Docker after setting its DNS servers failed."
     wait_for_docker 60
     log "Docker ready again with public DNS (${SECONDS}s since start)"
+    fi
 fi
 log "DNS ready (${SECONDS}s since start)"
 
@@ -524,6 +608,10 @@ log "code-server listening on port ${CODE_SERVER_PORT} (${SECONDS}s since start)
 # loopback Host header, which the service tab sends (see tabs.hcl).
 # --no-promotion hides the promotion banner and --resources-collapsed starts with the Resources
 # sidebar (docs links and news) collapsed, so the labs open on the page the learner needs.
+# Skipped in diagrid mode: the dashboard shows local `dapr run` apps and sidecars, and a
+# diagrid-mode lab has neither. The Diagrid Console is the equivalent view there, and it is a
+# tab on the lab rather than a process on the VM.
+if [ "$SANDBOX_MODE" = dapr ]; then
 DEV_DASHBOARD_PORT=9090
 command -v diagrid-dev-dashboard >/dev/null 2>&1 ||
     die "the Dapr Dev Dashboard is not installed; the sandbox image (modules/dapr-sandbox) should provide it."
@@ -546,9 +634,11 @@ until bounded 3 curl -s -o /dev/null -H "Host: localhost:${DEV_DASHBOARD_PORT}" 
     sleep 1
 done
 log "Dapr Dev Dashboard listening on port ${DEV_DASHBOARD_PORT} (${SECONDS}s since start)"
+fi
 
 # `dapr init` is skipped when the containers are already running, so a re-run does not tear down
 # and re-create them.
+if [ "$SANDBOX_MODE" = dapr ]; then
 dapr_containers_running() {
     [ -n "$(bounded 10 docker ps -f "name=dapr_placement" -f "status=running" -q)" ] &&
         [ -n "$(bounded 10 docker ps -f "name=dapr_scheduler" -f "status=running" -q)" ] &&
@@ -561,6 +651,7 @@ else
     bounded 240 dapr init --runtime-version "$DAPR_RUNTIME_VERSION" ||
         die "dapr init failed or did not finish within 240 seconds."
     log "dapr init done (${SECONDS}s since start)"
+fi
 fi
 
 SANDBOX_SETUP_EOF
