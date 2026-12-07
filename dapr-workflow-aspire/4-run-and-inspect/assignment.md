@@ -1,5 +1,7 @@
 # Run and inspect
 
+*Ship's log, ISV Meridian.* The console takes its first real pre-jump diagnostics, and Okafor follows every step of it. Then comes the question he actually cares about: what happens when the app dies partway through a run, and whether the readings it already took are still there when it comes back.
+
 In this final lab, you'll start diagnostics runs with curl, follow them in the Dev Dashboard, and stop the `engineering` app in the middle of a run to see the workflow carry on where it left off. This hands-on lab takes about 8 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
 
 ## 1. Start a diagnostics run
@@ -118,14 +120,16 @@ The check below calls the `engineering` app on port 5411 and looks for a complet
 
 ---
 
-You ran a Dapr workflow that Aspire started, followed every step of it in the Dev Dashboard, and saw it carry on from its last completed step after the app stopped in the middle of a run.
+You ran a Dapr workflow that Aspire started, followed every step of it in the Dev Dashboard, and saw it carry on from its last completed step after the app stopped in the middle of a run. Engineering gets its pre-jump checks without a clipboard, and a stop partway through a run costs it nothing. Okafor signs the console off.
+
+## What engineering has now
 
 Here is what you did in this track:
 
-1. **Create the solution:** you created a single-file Aspire AppHost with `aspire new` and added the `Engineering` web project with the `Dapr.Workflow` package.
-2. **Write the workflow:** you wrote a workflow that checks three subsystems in parallel, waits on a durable timer, prioritizes the readings and notifies the bridge when it's urgent.
-3. **Orchestrate with Aspire:** you described the app, its Dapr sidecar, the Redis state store and the Dev Dashboard in `apphost.cs`, and started them all with `aspire run`.
-4. **Run and inspect:** you started diagnostics runs, read their history in the Dev Dashboard, and stopped the app in the middle of a run to see the workflow resume.
+1. **Create the solution:** you created a single-file Aspire AppHost with `aspire new` and added the `Engineering` web project with the `Dapr.Workflow` package, which gave the console somewhere to live.
+2. **Write the workflow:** you wrote a workflow that checks three subsystems in parallel, waits on a durable timer, prioritizes the readings and notifies the bridge when it's urgent, which is Okafor's hand-worked check written down once.
+3. **Orchestrate with Aspire:** you described the app, its Dapr sidecar, the Redis state store and the Dev Dashboard in `apphost.cs`, and started them all with `aspire run`, so the whole console comes up on one command.
+4. **Run and inspect:** you started diagnostics runs, read their history in the Dev Dashboard, and stopped the app in the middle of a run to see the workflow resume, which is why an interrupted run still finishes instead of starting over.
 
 ## Collect your badge & provide feedback
 

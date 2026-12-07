@@ -1,10 +1,12 @@
 # Create the solution
 
+*Ship's log, ISV Meridian.* Lieutenant Commander Dayo Okafor works the pre-jump checks by hand, off a clipboard, before every jump. He wants a console that runs them for him. There is nothing to start from yet.
+
 In this lab, you'll create an Aspire solution and add the API project that will run the workflow. This hands-on lab takes about 7 minutes to complete.
 
 ## 1. The pre-jump diagnostics
 
-This track tells one story. Before every warp jump, the **engineering** console of the starship *ISV Meridian* runs pre-jump diagnostics: it checks the warp core, life support and shields in parallel, decides how urgent the findings are, and notifies the bridge when something needs attention. In the 4 labs of this track you'll build that diagnostics app from an empty folder, as a Dapr workflow that runs with Aspire:
+Before every warp jump, the warp core, life support and shields have to be checked in parallel, the findings ranked by urgency, and the bridge notified when something needs attention. In the 4 labs of this track you'll build that as the **engineering** console's diagnostics app, from an empty folder, as a Dapr workflow that runs with Aspire:
 
 1. In this lab you create the Aspire solution and the `Engineering` project.
 2. In the next lab you write the workflow and its activities.
@@ -159,8 +161,8 @@ The check below looks for `apphost.cs`, the `Engineering` project with its `Dapr
 
 ---
 
-You created the Aspire solution, added the `Engineering` project with the Dapr Workflow package, and opened the Aspire dashboard to the sandbox.
+You created the Aspire solution, added the `Engineering` project with the Dapr Workflow package, and opened the Aspire dashboard to the sandbox. Okafor's console has a name and somewhere to run, and it checks nothing at all.
 
 ## What's next?
 
-In the next lab you'll write the diagnostics workflow and its three activities, and register them in `Engineering`.
+In the next lab you'll write the diagnostics workflow and its three activities, and register them in `Engineering`. That is the clipboard routine written down as code.

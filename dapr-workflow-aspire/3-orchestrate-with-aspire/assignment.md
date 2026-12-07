@@ -1,5 +1,7 @@
 # Orchestrate with Aspire
 
+*Ship's log, ISV Meridian.* The console is not one process. The app needs a sidecar to run its workflow, a state store to keep the history, and somewhere Okafor can watch a run go past. He wants all of it to come up on one command.
+
 In this lab, you'll describe the app in the AppHost, with its state store, its Dapr sidecar and the Dev Dashboard, and start it all with `aspire run`. This hands-on lab takes about 7 minutes to complete.
 
 ## 1. Describe the app in the AppHost
@@ -100,8 +102,8 @@ The check below looks for the Dapr package and the `statestore`, `engineering` a
 
 ---
 
-You described the app in `apphost.cs`, with the `statestore` component on the `dapr_redis` container, the `engineering` project with its Dapr sidecar and the Dev Dashboard, and started it all with one `aspire run`.
+You described the app in `apphost.cs`, with the `statestore` component on the `dapr_redis` container, the `engineering` project with its Dapr sidecar and the Dev Dashboard, and started it all with one `aspire run`. The console is up, and it has not diagnosed anything yet.
 
 ## What's next?
 
-In the next lab you'll start a diagnostics run with curl, follow it in the Dev Dashboard, and stop the `engineering` app in the middle of a run to see the workflow carry on where it left off. Keep `aspire run` running in the **Aspire CLI** window.
+In the next lab you'll start a diagnostics run with curl, follow it in the Dev Dashboard, and stop the `engineering` app in the middle of a run to see the workflow carry on where it left off. That last part is what Okafor signs the console off on. Keep `aspire run` running in the **Aspire CLI** window.

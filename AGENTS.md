@@ -179,14 +179,14 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 | --- | --- | --- |
 | Captain Ilsa Varn | Commanding officer. Authorizes warp jumps. | `dapr-workflow-101` page 5 (`"officer": "Captain Ilsa Varn"` in the authorize request) and pages 4 and 5 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and page 5 (story) |
 | Commander Anja Lindqvist | First officer, on the bridge. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` page 3 (story) |
-| Lieutenant Commander Dayo Okafor | Chief engineer. Runs the engineering console. | `dapr-workflow-101` start screen and pages 1, 2, 4, 5 and 6 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and every page (story) |
+| Lieutenant Commander Dayo Okafor | Chief engineer. Runs the engineering console. | `dapr-workflow-101` start screen and pages 1, 2, 4, 5 and 6 (story); `dapr-workflow-aspire` start screen and every page (story), and page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and every page (story) |
 | Ensign Mira Varga | Navigation officer. Plots courses and scans the route. | `dapr-workflow-101` pages 3 and 6 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`) |
 
 **The ship systems.**
 
 | System | What it does | Where |
 | --- | --- | --- |
-| Engineering console (`engineering`) | The main app in every themed track. Logs warp-core readings, runs pre-jump checks and prepares each warp jump. Log lines start with `engineering`, for example `engineering jump-001 leg 4/10 complete`. | `dapr-bindings`, `dapr-workflow-101` |
+| Engineering console (`engineering`) | The main app in every themed track. Logs warp-core readings, runs pre-jump checks and prepares each warp jump. Log lines start with `engineering`, for example `engineering jump-001 leg 4/10 complete`. | `dapr-bindings`, `dapr-workflow-101`, `dapr-workflow-aspire` |
 | Warp core | Charged in stages before a jump, read on a schedule, and watched until its temperature is stable. | `warp-core-scan` cron binding and `warp_core_readings` table (`dapr-bindings`); `ChargeWarpCoreActivity`, `ReadCoreTempActivity` (`dapr-workflow-101`) |
 | Ship database (`ship-db`) | PostgreSQL behind an output binding, with the tables `warp_core_readings` and `comms_log`. | `dapr-bindings` |
 | Subspace beacon (`subspace-beacon`) | Opens a communications channel. A plain HTTP app that answers `GET /ping` with a signal strength. | `dapr-bindings` page 4 |
@@ -253,6 +253,7 @@ Items 1 to 4 are what the learner skims before clicking Start. Items 5 to 7 are 
 | --- | --- | --- | --- |
 | `dapr-workflows-actors` | Investigation | Full arc | Why do the hull sensors in section A disagree? |
 | `dapr-workflow-101` | Mission | Full arc | Get the engineering console ready for a long-range jump. |
+| `dapr-workflow-aspire` | Mission | Full arc | Build engineering a pre-jump diagnostics console and prove it before the next crossing. |
 
 ## Track & challenge anatomy
 
