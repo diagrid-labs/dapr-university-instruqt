@@ -12,6 +12,14 @@ Documentation     Drift test for durable-agents page 4, the closing page. The su
 ...               manual check: see `../images/README.md`, which lists it with the screenshots the
 ...               capture pass still owes this page.
 ...
+...               **This suite cannot catch section 3's timing, and section 3 is where it lives.**
+...               The deck 3 run is unarmed, so it finishes on its own in 15 to 20 seconds and the
+...               terminate only means anything inside that window. This suite polls for `running`
+...               within milliseconds of the POST and so always gets there; a learner reading the
+...               page does not, which is why the page tells them to read the section through
+...               first and gives them a new ID to post if they miss it. A green run here says
+...               nothing about whether a human can keep up.
+...
 ...               **`diagrid workflow rerun` is not performed either, and that is a choice.**
 ...               Section 4's rerun needs an `eventId` read out of the learner's own
 ...               `diagrid workflow get` output, and the page gives it in a non-run fence for
@@ -57,12 +65,16 @@ ${DEV_RUN}          exec diagrid dev run -f dev-crash-recovery.yaml --approve
 # answers; with nothing listening it prints 000 and exits 7. No demo in this track serves `/`,
 # so 404 is the healthy answer and the page says so.
 #
-# The page's line is below, character for character (the doc-sync check reads it from here). The
-# two backslashes in the variable itself are Robot's, not the shell's: `%{...}` is Robot's
-# syntax for an environment variable and `\n` its syntax for a newline, so both are escaped to
-# reach curl as the page wrote them.
+# The page's line is below, character for character, and it is what the doc-sync check matches --
+# the variable itself cannot be, because Robot reads both `%{...}` and `\n` as its own syntax
+# (an environment variable and a newline). `\%` escapes the first. The second is NOT escaped:
+# `\\n` would hand curl a literal backslash-n, and the value below instead carries a real
+# newline where the page has the two characters `\n`. curl's `-w` turns the page's `\n` into
+# that same newline, so the two commands print the same thing -- but they are not the same
+# string, and that is the one place on this page where the suite's copy and the page's differ
+# in more than a prefix.
 #   curl -s -o /dev/null -w '%{http_code}\n' localhost:5601/
-${HEALTH_CHECK}     curl -s -o /dev/null -w '\%{http_code}\\n' localhost:5601/
+${HEALTH_CHECK}     curl -s -o /dev/null -w '\%{http_code}\n' localhost:5601/
 # Section 2. The unfiltered list is page 3's command, reframed rather than introduced.
 ${LIST_RUNS}        diagrid workflow list --id damage-control
 ${LIST_COMPLETED}    diagrid workflow list --id damage-control --status completed

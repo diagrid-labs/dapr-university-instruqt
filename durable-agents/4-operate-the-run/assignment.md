@@ -6,7 +6,7 @@ In this lab you'll work on runs from the outside: find them from the terminal, s
 
 ## 1. Before you start: is the officer still on duty?
 
-The previous lab left the app running on purpose, and this lab needs it. Terminating, rerunning and purging a run are not things Diagrid does on its own: each one is handed to the app that owns the app ID, so with nothing connected as `damage-control` they are refused rather than queued. Finding and reading runs works either way — that's why the last lab could look up a run with the app dead.
+The previous lab left the app running on purpose, and this lab needs it. Section 3 starts a run and section 4 reruns one, and both of those are *work*: something has to execute the agent's loop, and that something is your app. Finding and reading runs is a different kind of thing — it asks your project rather than your app, which is why the last lab could look a run up while nothing at all was running.
 
 Check from the **curl** window:
 
@@ -18,7 +18,9 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:5601/
 404
 ```
 
-`404` is the app answering, and it's the same 404 you've been reading past in the log since lab 2: no demo in this track serves `/`. Here it's the answer you want. Something is listening on 5601.
+`404` is the app answering, and it's the same 404 you've been reading past in the log since lab 2: no demo in this track serves `/`. Here it's the answer you want.
+
+What it tells you is that something is listening on 5601 — not that `diagrid dev run` is still holding that app connected to your project. For that, look at the **Diagrid CLI** window: a connected app is still printing there and the shell prompt has not come back.
 
 If you get `000` instead, nothing is listening and the app has to be started again. Use the **Diagrid CLI** window, and go to the track folder first:
 
@@ -124,7 +126,7 @@ Nothing is pending or stalled here, which is the healthy answer. Neither of thos
 The full set of statuses you can filter on is `canceled`, `completed`, `failed`, `pending`, `running`, `stalled`, `suspended` and `terminated`.
 
 > [!NOTE]
-> If a run called `readiness-probe-<number>` ever shows up in one of these lists, it's the app's own: every start of these demos schedules a throwaway run to find out when the workflow backend will really accept work, which is what the `READY:` line means, and then removes it again. It's harmless either way, and `diagrid workflow purge` takes it like any other run.
+> If a run called `readiness-probe-<number>` ever shows up in one of these lists, it's the app's own: every start of these demos schedules a throwaway run to find out when the workflow backend will really accept work, which is what the `READY:` line means, and then removes it again. One that gets left behind is harmless — it's scheduled ten years out, so it never runs and sits as `pending` — and if it's ever in your way it goes the same way as any unfinished run: `diagrid workflow terminate` first, then `diagrid workflow purge`. Section 5 is about why that order is the only one there is.
 
 To read one run rather than list many, ask for it by ID:
 
@@ -141,27 +143,39 @@ The run's ID is positional and comes first; `--id` is still the app. The answer 
 
 ## 3. Stop a run that is going wrong
 
-Deck 3 has filed a coolant leak. Report it from the **curl** window, under an ID of your choosing as before:
+Deck 3 has filed a coolant leak, and the bridge is about to change its mind about it. Nothing is armed this time — no `kill_after_seconds`, no crash — so the run goes all the way on its own in **15 to 20 seconds**, as on lab 2. That is the window you have to stop it in.
+
+> [!IMPORTANT]
+> **Read this section to the end before you run anything in it.** The next three blocks have to go back to back: the run finishes by itself, and a terminate only means something while the run is still going. There's a way back if you miss it, just below.
+
+Report the fault from the **curl** window, under an ID of your choosing as before:
 
 ```bash,run
 curl -s -X POST localhost:5601/crash/run -H "Content-Type: application/json" -d '{"id": "fault-3188", "prompt": "Coolant leak on deck 3"}' > /tmp/deck3-run.json &
 ```
 
-**The trailing `&` is doing something, and it isn't decoration.** `POST /crash/run` blocks until the run answers, and this lab has to run commands while that run is still going. There is no third terminal, so the request goes into the background instead and its answer lands in a file. The shell hands you the prompt straight back, with a job number.
-
-Now the bridge decides deck 3 was a sensor glitch and nobody should be paying a model to think about it. Find the run:
+The bridge decides deck 3 was a sensor glitch and nobody should be paying a model to think about it. Find the run:
 
 ```bash,run
 diagrid workflow list --id damage-control --status running
 ```
 
-`fault-3188` is there, with no end time. Stop it:
+`fault-3188` should be there, with no end time.
+
+> [!NOTE]
+> **An empty list means the run has already finished.** Nothing is broken — this is the one place on the page where stopping to read costs you the thing you were about to do. Post another one under a new ID: change `fault-3188` to `fault-3189` everywhere in this section and the next, and run the blocks back to back this time.
+
+Stop it:
 
 ```bash,run
 diagrid workflow terminate --id damage-control --instance-id fault-3188
 ```
 
-Here the run's ID is `--instance-id`, because `--id` is already the app. Check what the project says now:
+Here the run's ID is `--instance-id`, because `--id` is already the app.
+
+**Now the trailing `&` on that POST, which isn't decoration.** `POST /crash/run` blocks until the run answers, and the terminate had to go while the run was still going. This lab has two terminals and the app owns one, so the request went into the background instead, and its answer is landing in a file. That's also why the shell handed you the prompt straight back, with a job number.
+
+Check what the project says now:
 
 ```bash,run
 diagrid workflow list --id damage-control --status terminated
@@ -199,22 +213,22 @@ Then rerun it. **This command needs a value out of your own output**, so it isn'
 diagrid workflow rerun --id damage-control --instance-id fault-3188 --event-id <event-id> --new-workflow-id fault-3188-rerun
 ```
 
-Two things to notice in that command. It takes a **new workflow ID**, which you choose and which is not optional: a rerun is a new execution, not a second attempt at the old one. And it leaves `fault-3188` exactly as it was — terminated, with its history intact, still there to read.
+Two things to notice in that command. It takes a **new workflow ID**, and you pick it: a rerun is a new execution, not a second attempt at the old one. And it leaves `fault-3188` exactly as it was — terminated, with its history intact, still there to read.
 
-Watch the **Diagrid CLI** window. The officer works through the deck 3 fault under the new ID: the steps before the event you picked are replayed from the first run's history, and everything from that event on runs for real. Then list both:
+Watch the **Diagrid CLI** window while it runs. What should happen there is the shape you already know from lab 3's restart: the steps before the event you picked come back from the first run's history rather than being worked out again, and everything from that event on runs for real, so the `TOOL` lines you see are the ones after your event. Then list both:
 
 ```bash,run
 diagrid workflow list --id damage-control
 ```
 
-Three runs now: `fault-4471` completed, `fault-3188` terminated, and `fault-3188-rerun` running and then completed. Open the **Diagrid Console** tab and the same three are in the Executions list for `damage-control`.
+Three runs now: `fault-4471` completed, `fault-3188` terminated, and `fault-3188-rerun` running and then completed. Open the **Diagrid Console** tab and refresh the Executions list for `damage-control` to see the same three.
 
 > [!NOTE]
-> This is the second operation on this page that the app has to be connected for. A rerun has to be executed by something, and that something is your app — which is why *1. Before you start* is where this lab begins rather than an afterthought.
+> That's the second thing on this page the app had to be connected for; section 3's run was the first. A rerun has to be executed by something, and that something is your app — which is why *1. Before you start* is where this lab begins rather than an afterthought.
 
 ## 5. Purge, and what it costs you
 
-Purging a run deletes it from the project: its state, its input and output, and its history. Start with the deck 7 run:
+Purging a run deletes it from the project: its state, its input and output, and its history. Start with the deck 7 run — `--yes` skips the confirmation the command would otherwise ask you for:
 
 ```bash,run
 diagrid workflow purge --id damage-control --instance-id fault-4471 --yes
@@ -224,7 +238,7 @@ diagrid workflow purge --id damage-control --instance-id fault-4471 --yes
 diagrid workflow list --id damage-control
 ```
 
-`fault-4471` is not in the list any more. Open the **Diagrid Console** tab and look at the Executions list for `damage-control`: it's not there either, and neither is the step graph you spent the last lab reading.
+`fault-4471` is not in the list any more. Open the **Diagrid Console** tab and refresh the Executions list for `damage-control`: it's not there either, and neither is the step graph you spent the last lab reading.
 
 **That is what purging costs, and it is the reason to treat it as a decision rather than a tidy-up.** The step graph is not a view onto a running thing — it is drawn from the run's recorded history, and that history is what you just deleted. The three tools in order, the one step that was executed twice, the timings that showed the ten-second routing check: all of it was that record. Purge is the one operation on this page you cannot walk back. Terminating a run ends it and keeps its history; purging leaves nothing to read, nothing to rerun from, and nothing to export.
 
@@ -236,7 +250,7 @@ Now clear the rest:
 diagrid workflow purge --bulk --id damage-control --status completed,terminated,failed,canceled --approve
 ```
 
-`--bulk` purges every run matching the filters instead of one named instance, `--approve` skips the confirmation it would otherwise ask you for, and `--status` names the four states a run can finish in — which is the same thing as saying "every run that has finished". Then ask what's left:
+`--bulk` purges every run matching the filters instead of one named instance, `--approve` is the bulk form's `--yes`, and `--status` names the four states a run can finish in — which is the same thing as saying "every run that has finished". Then ask what's left:
 
 ```bash,run
 diagrid workflow list --id damage-control
@@ -248,7 +262,7 @@ No workflow executions found in project "meridian-repair" that match the selecti
 
 The same line as in section 2, for the same reason: an empty result, exit code `0`, and not an error. The officer's work for this track is off the books.
 
-If a run is still listed, it hasn't finished yet — `--status running` will show you which — and you now know both halves of what to do about it.
+If a run is still listed, it hasn't finished. `--status running,pending,stalled` shows you which, in all three of the ways a run can be unfinished, and you now know both halves of what to do about it.
 
 ## 6. Stop the application
 
@@ -287,6 +301,8 @@ We have more opportunities for you to learn and share knowledge:
 
 **Read more**
 - [What is Diagrid](https://docs.diagrid.io/concepts/what-is-diagrid/), the platform your agent ran against in this track.
+- [The AI agent quickstart](https://docs.diagrid.io/getting-started/quickstarts/ai-agents), to build and deploy a durable agent of your own on the account you just created.
+- [Develop agents](https://docs.diagrid.io/develop/agents), the framework guides — CrewAI, LangGraph and Strands among them.
 
 **Join the community**
 - Join the [Dapr Discord](https://diagrid.ws/dapr-discord) where thousands of developers share knowledge about Dapr. There are dedicated *#workflow*, *#agents* and language channels.

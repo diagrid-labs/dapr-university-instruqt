@@ -72,6 +72,31 @@ Settle these while the capture is being taken, and amend the page with what they
 5. **What does `diagrid workflow get` actually print?** See below — this is the one that most
    improves the page.
 
+## Three CLI questions to settle in the same session
+
+These are not Console questions, but they are the same kind of thing: claims the page needs that
+nothing has measured.
+
+1. **What does `diagrid workflow terminate` print when the instance has already completed?**
+   Section 3's run is unarmed and finishes on its own in 15 to 20 seconds, so a learner who reads
+   between the commands will send a terminate to a run that is already done. The page's recovery
+   path is to post another one under a new ID, and it is written to work whatever the terminate
+   said — but if that command answers with something clear, section 3's `[!NOTE]` should quote it,
+   because the message is what the learner will actually be looking at.
+2. **Which operations really need a connected workflow worker?** Section 1 claims it only for the
+   two the page is certain of: starting a run (section 3) and a rerun (section 4), both of which
+   are work that something has to execute. Diagrid's docs make the broader claim that *every*
+   management action is carried out by the worker and that the CLI answers `409 Conflict` with
+   `App ID <app-id> has no connected workflow worker. Start the app and retry.` without one. That
+   is plausible for terminate and doubtful for **purge**, which deletes recorded state in the
+   managed store. Settle it by stopping the app and trying each of terminate, rerun and purge:
+   whatever comes back, section 1's opening paragraph can then say exactly which operations the
+   check protects.
+3. **Does `diagrid workflow purge` prompt for a single instance?** The page passes `--yes` and
+   explains it as skipping a confirmation. The CLI's help documents the prompt for `--bulk` and
+   offers `-y, --yes` generally; the single form was never run without it. If it does not prompt,
+   the flag is still harmless but the sentence explaining it should go.
+
 ## Capture three pieces of evidence as well
 
 A pasted command output outlives a screenshot and makes a cheap suite assertion possible later,
