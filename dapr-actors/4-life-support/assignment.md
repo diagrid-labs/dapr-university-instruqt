@@ -311,7 +311,7 @@ Congratulations! 🎉 You've completed the Dapr University Dapr Actors learning 
 We have more opportunities for you to learn and share knowledge:
 
 **Try another university track**
-- [Dapr Workflow: durable execution for reliable distributed applications](https://www.diagrid.io/university/dapr-workflow)
+- [Dapr Workflow 101: durable execution, patterns and management](https://www.diagrid.io/university/dapr-workflow)
 - [Dapr Agents: build LLM-powered applications with tools and workflows](https://www.diagrid.io/university/dapr-agents)
 
 **Try these Dapr tools**

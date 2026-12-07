@@ -220,7 +220,7 @@ We have more opportunities for you to learn and share knowledge:
 
 **Try another university track**
 - [Dapr 101: State Management, Service Invocation, and Pub/Sub](https://www.diagrid.io/university/dapr-101)
-- [Dapr Workflow: durable execution for reliable distributed applications](https://www.diagrid.io/university/dapr-workflow)
+- [Dapr Workflow 101: durable execution, patterns and management](https://www.diagrid.io/university/dapr-workflow)
 
 **Read more**
 - Read the [State of Dapr 2026 report](https://www.diagrid.io/reports-and-ebooks/state-of-dapr-2026).

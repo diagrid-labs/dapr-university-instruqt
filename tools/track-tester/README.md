@@ -2,8 +2,8 @@
 
 End-to-end drift tests for Dapr University tracks, built on [Robot Framework](https://robotframework.org/).
 The tests run the *actual* commands a learner runs and assert on their output, so that drift between a
-track's `assignment.md` files and the upstream code they depend on (e.g. `dapr/quickstarts` for `dapr-workflow`, and
-`diagrid-labs/university-labs` for `dapr-101`, `dapr-secrets` and `dapr-pubsub`) is caught automatically.
+track's `assignment.md` files and the upstream code they depend on (`diagrid-labs/university-labs` for
+`dapr-101`, `dapr-secrets`, `dapr-pubsub` and the other runnable tracks) is caught automatically.
 
 ## Layout
 
@@ -28,9 +28,8 @@ that in a subshell: `(cd tools/track-tester && …)`, so you can paste them from
 ### Setup
 
 ```bash
-# One-time: reproduce the sandbox environment. dapr-workflow clones dapr/quickstarts to ~/quickstarts,
-# installs the Dapr CLI if you don't have one, and runs `dapr init` (re-inits your local Dapr).
-bash tools/track-tester/ci/setup-dapr-workflow.sh # dapr-workflow (installs Dapr CLI from master)
+# One-time: reproduce the sandbox environment. Each setup script clones the demo repo, installs the
+# Dapr CLI if you don't have one, and runs `dapr init` (re-inits your local Dapr).
 # dapr-101 clones diagrid-labs/university-labs at `tracks_src_ref` to
 # ~/university-labs, installs the Dapr CLI (unpinned) and runs `dapr init`, then checks the runtime MAJOR.MINOR against the pin. Pins are read with
 # ci/read_pin.py from dapr-101/versions.hcl and modules/dapr-sandbox/versions.hcl.
@@ -39,17 +38,14 @@ bash tools/track-tester/ci/setup-dapr-101.sh      # dapr-101
 # pins the Dapr CLI/runtime, and starts and seeds a HashiCorp Vault container.
 bash tools/track-tester/ci/setup-dapr-secrets.sh  # dapr-secrets
 
-# Optional: point the dapr-workflow suites at an existing quickstarts checkout instead of ~/quickstarts.
+# Optional: point the suites at an existing demo-repo checkout instead of ~/university-labs.
 # The suites read this env var directly (via variables/*.py); no --variable needed.
-export QUICKSTARTS_DIR="$HOME/dev/dapr/quickstarts"
-
-# Same idea for dapr-101, dapr-secrets and dapr-pubsub, which use the demo repo checkout.
 export TRACKS_SRC_DIR="$HOME/dev/diagrid-labs/university-labs"
 ```
 
 ### Specifying which track / challenges to run
 
-A "track" is a top-level folder (`dapr-101`, `dapr-workflow`, `dapr-secrets`); each challenge's suite is
+A "track" is a top-level folder (`dapr-101`, `dapr-workflow-101`, `dapr-secrets`); each challenge's suite is
 `<track>/<n>-<name>/tests/challenge.robot`. Point `robot` at one suite, several, or a whole
 track via a glob. Passing multiple suites to a **single** `robot` invocation produces one
 combined `report.html`/`log.html` that indexes every suite (the local equivalent of what CI
@@ -62,42 +58,42 @@ builds with `rebot`).
 
 # several specific challenges
 (cd tools/track-tester && uv run robot \
-  ../../dapr-workflow/3-task-chaining/tests/challenge.robot \
-  ../../dapr-workflow/6-external-events/tests/challenge.robot)
+  ../../dapr-workflow-101/2-task-chaining/tests/challenge.robot \
+  ../../dapr-workflow-101/5-human-in-the-loop/tests/challenge.robot)
 
-# a whole track — the glob matches only challenges that have a suite (2–10 here);
+# a whole track — the glob matches only challenges that have a suite;
 # one invocation ⇒ one report.html indexing every challenge
-(cd tools/track-tester && uv run robot --name "Dapr Workflow" \
-  ../../dapr-workflow/*/tests/challenge.robot)
+(cd tools/track-tester && uv run robot --name "Dapr Workflow 101" \
+  ../../dapr-workflow-101/*/tests/challenge.robot)
 
 # both tracks at once
 (cd tools/track-tester && uv run robot --name "Dapr University" \
-  ../../dapr-101/*/tests/challenge.robot ../../dapr-workflow/*/tests/challenge.robot)
+  ../../dapr-101/*/tests/challenge.robot ../../dapr-workflow-101/*/tests/challenge.robot)
 ```
 
 When you pass multiple suites, Robot names the combined run by joining the child suite
-names with ` & ` (e.g. `Ch2 Fundamentals & Ch3 Task Chaining & …`). Pass `--name` to give
+names with ` & ` (e.g. `Ch1 Durable Execution & Ch2 Task Chaining & …`). Pass `--name` to give
 the combined run a clean top-level title instead.
 
 ### Selecting a language (tag)
 
-Each suite has three tests tagged `dotnet` / `java` / `python`. Filter with `--include` /
-`--exclude` (repeatable):
+Each suite has one test per language, tagged `dotnet` / `java` / `python` / `javascript` /
+`typescript`. Filter with `--include` / `--exclude` (repeatable):
 
 ```bash
-# only the Python tests, across the whole dapr-workflow track
-(cd tools/track-tester && uv run robot --include python ../../dapr-workflow/*/tests/challenge.robot)
+# only the Python tests, across the whole dapr-workflow-101 track
+(cd tools/track-tester && uv run robot --include python ../../dapr-workflow-101/*/tests/challenge.robot)
 
 # dotnet OR java (repeat --include; it ORs)
 (cd tools/track-tester && uv run robot --include dotnet --include java \
-  ../../dapr-workflow/3-task-chaining/tests/challenge.robot)
+  ../../dapr-workflow-101/2-task-chaining/tests/challenge.robot)
 
-# everything except java (e.g. no Testcontainers locally)
-(cd tools/track-tester && uv run robot --exclude java ../../dapr-workflow/*/tests/challenge.robot)
+# everything except java (e.g. no JDK locally)
+(cd tools/track-tester && uv run robot --exclude java ../../dapr-workflow-101/*/tests/challenge.robot)
 
 # a single test case by name
-(cd tools/track-tester && uv run robot --test "Python Task Chaining" \
-  ../../dapr-workflow/3-task-chaining/tests/challenge.robot)
+(cd tools/track-tester && uv run robot --test "Python Chain Of Four Activities" \
+  ../../dapr-workflow-101/2-task-chaining/tests/challenge.robot)
 ```
 
 ### Specifying the output path
@@ -109,13 +105,13 @@ and/or the individual `--output` / `--log` / `--report` flags (resolved under `-
 ```bash
 # put all artifacts under results/wf-python/
 (cd tools/track-tester && uv run robot --include python \
-  --outputdir results/wf-python ../../dapr-workflow/*/tests/challenge.robot)
+  --outputdir results/wf-python ../../dapr-workflow-101/*/tests/challenge.robot)
 
 # name the individual artifacts explicitly (pass NONE for any you want to skip,
 # e.g. --output NONE to keep only the HTML report/log)
 (cd tools/track-tester && uv run robot \
-  --outputdir results/ch3 --report report.html --log log.html \
-  ../../dapr-workflow/3-task-chaining/tests/challenge.robot)
+  --outputdir results/ch2 --report report.html --log log.html \
+  ../../dapr-workflow-101/2-task-chaining/tests/challenge.robot)
 ```
 
 ### Combining separate runs into one indexed report
@@ -125,7 +121,7 @@ If you ran challenges into separate output dirs (as CI does, one per challenge),
 
 ```bash
 (cd tools/track-tester && uv run rebot \
-  --outputdir results/combined --name "dapr-workflow" \
+  --outputdir results/combined --name "dapr-workflow-101" \
   results/*/output.xml)
 ```
 
@@ -133,7 +129,7 @@ If you ran challenges into separate output dirs (as CI does, one per challenge),
 
 ```bash
 # dry run: resolve syntax + keywords/variables without running anything (fast, no Docker/Dapr)
-(cd tools/track-tester && uv run robot --dryrun ../../dapr-workflow/*/tests/challenge.robot)
+(cd tools/track-tester && uv run robot --dryrun ../../dapr-workflow-101/*/tests/challenge.robot)
 
 # doc-sync: assert every runnable command in an assignment.md is covered by its suite
 (cd tools/track-tester && uv run python docsync/check_doc_sync.py \
@@ -181,23 +177,10 @@ the other challenges) or bring your Dapr up to that minor. If you manage Dapr wi
 `brew upgrade dapr` is the clean way to do that (it updates the `dapr` your `PATH` actually resolves,
 avoiding the shadowing problem above).
 
-### dapr-workflow: per-language runtime notes
-
-The dapr-workflow suites share `resources/workflow.resource` + `variables/dapr_workflow.py`
-and run exactly like the examples above. Two per-language quirks to know:
-
-- **.NET / Python** use `dapr run -f .` and therefore need `dapr init` to have run (sidecar +
-  Redis/placement/scheduler containers). They interact with the Dapr workflow API.
-- **Java** uses `mvn spring-boot:test-run` (Testcontainers-based Dapr) — it needs the Docker
-  daemon but **not** `dapr run`, and talks to app-owned endpoints on port 8080. So you can run
-  the .NET/Python legs with just `dapr init`, but the `java` leg additionally needs Docker able
-  to pull the Testcontainers images.
-
 ### dapr-secrets: what the suites need
 
 The dapr-secrets suites share `resources/dapr.resource` + `variables/dapr_secrets.py`, and read the
-demo apps from `TRACKS_SRC_DIR` (default `~/university-labs`) instead of a quickstarts
-checkout. Beyond `dapr init` they need:
+demo apps from `TRACKS_SRC_DIR` (default `~/university-labs`). Beyond `dapr init` they need:
 
 - **A HashiCorp Vault container** on port 8200 (dev mode, root token `root`), seeded with the
   values from `secrets/secrets.example.json`. `ci/setup-dapr-secrets.sh` starts and seeds it;
@@ -221,4 +204,5 @@ checkout. Beyond `dapr init` they need:
   folder across pages.
 - Language runtimes in CI are provisioned per matrix language by the workflow's runtime-setup
   steps — `setup-dotnet`/`setup-java`/`setup-node` for dapr-101, and
-  `setup-dotnet`/`setup-java`/`setup-python` for dapr-workflow — not by the setup script.
+  `setup-dotnet`/`setup-java`/`setup-python`/`setup-node` for dapr-workflow-101 — not by the
+  setup script.
