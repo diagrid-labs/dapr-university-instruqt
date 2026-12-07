@@ -219,7 +219,7 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 1. **Two frames.** *Mission*: a goal up front, each page an obstacle, the last page reaches it. *Investigation*: a question up front, each page part of the answer, the last page resolves it. Pick the frame by what the pages already do. A track whose pages are comparisons or independent demos may take neither.
 2. **Three levels.** *Full arc* uses all six devices. *Light arc* uses devices 1, 2 and 6. *Motive sentences* use device 6 only. Pick by whether the track teaches a judgment or an API surface.
 3. **The two-paragraph rule.** At the top of a page, the story paragraph comes first, then the concept paragraph, never interleaved. The rule governs the opener only. Below the closing `---`, the story line and the concept summary may share one paragraph.
-4. **Length.** Two to three short, present-tense sentences per page. No jokes that depend on wordplay, because many learners read English as a second language.
+4. **Length.** Two to three short, present-tense sentences per page for an opener; a motive sentence is one. No jokes that depend on wordplay, because many learners read English as a second language.
 5. **Self-contained.** No page references another track. The shared world travels through naming only. The one exception is the start page's prerequisites line (start-page order item 4), which may name the tracks to take first.
 6. **Start-page order.** Every themed lab's `main.hcl` description follows the order below.
 7. **A per-track arc row** in the table below: the track, its frame, its level and its mission or question in one line. Add the row in the PR that writes the arc or the motive sentences.
