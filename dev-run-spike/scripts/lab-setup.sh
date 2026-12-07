@@ -34,13 +34,44 @@ echo "dev-run-spike: pre-building the LangGraph demo 1 app"
 # override is the right answer here rather than reworking the sandbox to run as a
 # non-root user.
 #
-# It goes in profile.d so BOTH terminals get it and the learner's command stays the plain
-# `diagrid dev run -f <file> --approve` the university-labs README documents. If this
-# turns out not to reach an interactive shell, that is a finding: record it.
+# It has to reach the learner's INTERACTIVE shell, because the command the university-labs
+# README documents is a plain `diagrid dev run -f <file> --approve` with nothing in front
+# of it.
+#
+# /etc/profile.d alone did NOT work (measured 2026-12-07): the terminal resource launches
+# `/bin/bash` without -l, so it is a non-login shell and profile.d is never read. Rather
+# than guess which file does get read, set it from every plausible place at once and give
+# each one its own probe marker. The assignment greps for the markers, so one run tells
+# Part C which mechanism actually works and the rest can be dropped.
+
+# 1. profile.d -- login shells. Known not to reach the terminal; kept as the control.
 cat > /etc/profile.d/diagrid-dev-run.sh <<'PROFILE'
 # See scripts/lab-setup.sh for why. Sandbox VMs run as root; Dapr's UID check is for K8s.
 export DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true
+export LAB_PROBE_PROFILED=1
 PROFILE
 chmod 0644 /etc/profile.d/diagrid-dev-run.sh
+
+# 2. /etc/bash.bashrc -- interactive non-login bash, but only on builds compiled with
+#    -DSYS_BASHRC (Debian and Ubuntu do; others ignore the file entirely).
+cat >> /etc/bash.bashrc <<'BASHRC'
+
+# dev-run spike: see scripts/lab-setup.sh
+export DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true
+export LAB_PROBE_BASHRC=1
+BASHRC
+
+# 3. /root/.bashrc -- bash reads this for every interactive non-login shell regardless of
+#    how it was compiled, so it is the most likely of the four to land.
+cat >> /root/.bashrc <<'ROOTRC'
+
+# dev-run spike: see scripts/lab-setup.sh
+export DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true
+export LAB_PROBE_ROOTRC=1
+ROOTRC
+
+# 4. The module's `lab_environment` (see versions.hcl) sets it on the VM resource itself.
+#    That definitely reaches this script; whether it also reaches a terminal attached to
+#    the VM is the open question, and LAB_PROBE_VM_ENV answers it.
 
 echo "dev-run-spike: setup done"

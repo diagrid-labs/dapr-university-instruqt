@@ -24,5 +24,15 @@ module "sandbox" {
     demo_repo_ref        = variable.tracks_src_ref
     editor_folder        = "durable-agents"
     lab_startup_script   = file("scripts/lab-setup.sh")
+
+    # Not a credential -- learners may read lab_environment, and this is a public Dapr
+    # flag. Sandbox VMs run as root and `diagrid dev run` refuses to build a tunnel
+    # listener as UID 0; see scripts/lab-setup.sh. This sets it on the VM resource. The
+    # probe says whether a terminal attached to that VM inherits it, which is the one
+    # thing a Part C module change would need to know.
+    lab_environment = {
+      DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK = "true"
+      LAB_PROBE_VM_ENV                         = "1"
+    }
   }
 }

@@ -68,7 +68,7 @@ No `--deploy-managed-kv` and no `--deploy-managed-pubsub`. The managed workflow 
 
 ## 4. Confirm the root override is in place
 
-The first run of this spike failed here, and it is worth knowing why before you hit it.
+The first run of this spike failed here, and the second one found out why.
 
 `diagrid dev run` builds a tunnel listener, and Dapr's security provider refuses to do that as UID 0:
 
@@ -77,20 +77,30 @@ error creating diagrid security provider: current user UID(0) is root.
 Dapr must be run as a non-root user in Kubernetes environments.
 ```
 
-The sandbox gives you a root shell. The check is aimed at containers in Kubernetes, which this is not, so `scripts/lab-setup.sh` now sets the documented override for every shell on the VM.
+The sandbox gives you a root shell. The check is aimed at containers in Kubernetes, which this is not, so the override is the right answer. Setting it from `/etc/profile.d` did **not** work: this terminal runs `/bin/bash` without `-l`, so it is a non-login shell and `profile.d` is never read.
 
-Check it arrived:
+So the setup now sets it from four places at once, each with its own marker. **This is the measurement — run it before anything else:**
 
 ```bash
-echo "$DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK"
+env | grep -E 'LAB_PROBE|DAPR_UNSAFE' | sort
 ```
 
-- **Prints `true`:** carry on.
-- **Prints nothing:** `/etc/profile.d` did not reach this shell. Record that — it changes where the real lab has to set it — then set it by hand and continue:
+Copy the whole output onto the issue. Each marker means a different thing:
 
-  ```bash
-  export DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true
-  ```
+| Marker | Set from | What it tells Part C |
+|---|---|---|
+| `LAB_PROBE_VM_ENV` | the module's `lab_environment` | terminals inherit the VM environment — the module can set it, nothing else needed |
+| `LAB_PROBE_ROOTRC` | `/root/.bashrc` | bash reads the user rc file; a lab script can set it per-image |
+| `LAB_PROBE_BASHRC` | `/etc/bash.bashrc` | this image's bash is built with `-DSYS_BASHRC` |
+| `LAB_PROBE_PROFILED` | `/etc/profile.d` | the control. Expected absent; if it is present, something changed |
+
+`DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true` in that output means you are good — carry on to the next section.
+
+**If it is missing entirely,** all four failed, which is itself the finding. Record it, then set it by hand and continue:
+
+```bash
+export DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true
+```
 
 ## 5. The actual test
 
@@ -157,7 +167,7 @@ The issue also asks for the same proof on a **GitHub-hosted runner**, with `diag
 ## What to record on DEV-1032
 
 - Did `diagrid version` work after an unattended install?
-- Did `DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK` reach the shell on its own, or did you have to export it?
+- The full `env | grep -E 'LAB_PROBE|DAPR_UNSAFE'` output from section 4. Which of the four delivery mechanisms reached the terminal decides where Part C sets this.
 - Did READY appear, and how long after the uvicorn line?
 - If not, the `STILL WAITING:` error verbatim.
 - Whether the optional real run completed.
