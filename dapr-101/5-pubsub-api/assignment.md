@@ -294,7 +294,7 @@ Congratulations! 🎉 You've completed the Dapr 101 training!
 We have more opportunities for you to learn and share knowledge:
 
 **Try another university track**
-- [Dapr Workflow: durable execution for reliable distributed applications](https://www.diagrid.io/university/dapr-workflow)
+- [Dapr Workflow 101: durable execution, patterns and management](https://www.diagrid.io/university/dapr-workflow)
 - [Dapr Pub/Sub: subscription types, CloudEvents, bulk messages and more](https://www.diagrid.io/university/pubsub)
 
 **Read more**

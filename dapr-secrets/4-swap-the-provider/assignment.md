@@ -227,7 +227,7 @@ Congratulations! 🎉 You've completed the Dapr University secrets learning trac
 We have more opportunities for you to learn and share knowledge:
 
 **Try another university track**
-- [Dapr Workflow: durable execution for reliable distributed applications](https://www.diagrid.io/university/dapr-workflow)
+- [Dapr Workflow 101: durable execution, patterns and management](https://www.diagrid.io/university/dapr-workflow)
 
 **Try these Dapr tools**
 - [Dapr Dev Dashboard](https://docs.diagrid.io/dapr-open-source/dapr-dev-dashboard/), a free & OSS companion tool for local Dapr development.

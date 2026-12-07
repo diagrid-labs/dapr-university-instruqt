@@ -89,7 +89,6 @@ paths nor `data:` URIs. The images stay in this repo, in the page's `images/` fo
 | `dapr-workflow-101/` | Dapr Workflow 101: durable execution (a workflow that survives a crash), task chaining, fan-out/fan-in, monitor, human in the loop (an external event with a timeout), and workflow management (pause, resume, terminate, purge) (.NET/Python/Java/TypeScript; demo apps live in `diagrid-labs/university-labs` under `workflow/`). A 2.0 lab of 6 pages / 45 minutes, a user-approved exception to the 30-minute default. |
 | `dapr-actors/` | Dapr Actors: actor identity, state and the activation lifecycle, turn-based concurrency (100 concurrent updates with and without an actor), actors calling actors, and timers vs reminders, each checked on the Dapr Dev Dashboard's Actor pages (.NET with `Dapr.Actors.Next`/Python/Java/TypeScript; demo apps live in `diagrid-labs/university-labs` under `actors/`). A 2.0 lab of 4 pages / 30 minutes. |
 | `dapr-workflows-actors/` | Dapr Workflows and Actors: when to use which and how they work together, over five pages: a thing and a process (actor state vs workflow history), a crash halfway through a multi-step operation, the telemetry firehose (what a workflow's durability costs), waiting on a timer and a person, and an actor that starts a workflow (.NET with `Dapr.Actors.Next`/Python/Java/TypeScript; demo apps live in `diagrid-labs/university-labs` under `workflows-actors/`, two apps per demo). A 2.0 lab of 5 pages / 35 minutes (45-minute time limit), checked on the Dapr Dev Dashboard's Actors and Workflows pages. |
-| `dapr-workflow/` | Dapr Workflow patterns: durable execution, task chaining, fan-out/fan-in, monitor, external events, child workflows, resiliency/compensation, combined patterns, workflow management. |
 | `dapr-workflow-aspire/` | Dapr Workflow with .NET Aspire: the learner builds one app from scratch with Aspire 17 (`aspire new`, a single-file `apphost.cs`), writes the workflow and its activities, runs it with `aspire run` (Dapr sidecar, a Redis state store component on `dapr_redis`, the Dapr Dev Dashboard as a resource) and restarts it mid-run (.NET only; the workspace is `workflow-aspire/` in `diagrid-labs/university-labs`, nearly empty). A 2.0 lab of 4 pages / 30 minutes, and the one 2.0 lab with page checks. |
 | `dapr-dotnet-aspire/` | Dapr + .NET Aspire integration. |
 | `dapr-agents/` | Dapr Agents: calling an LLM through the Conversation API, a durable agent behind an HTTP endpoint (with a restart mid-run), a durable agent triggered by pub/sub, an LLM workflow, and a workflow of agents (Python only; demo apps live in `diagrid-labs/university-labs` under `agents/`, run with `dapr run -f .`, and need the `OPENAI_API_KEY` team secret). A 2.0 lab of 5 pages / 40 minutes, a user-approved exception to the 30-minute default. |
@@ -101,7 +100,7 @@ paths nor `data:` URIs. The images stay in this repo, in the page's `images/` fo
 `dapr-101`, `dapr-secrets`, `dapr-pubsub`, `dapr-bindings`, `dapr-workflow-101`, `dapr-workflow-aspire`, `dapr-actors`, `dapr-agents` and `dapr-workflows-actors` are **Instruqt 2.0 labs** (HCL config, shared sandbox module); every
 other track is a legacy 1.0 track. See "Instruqt 2.0 labs" below.
 
-Only `dapr-101`, `dapr-workflow`, `dapr-workflow-aspire`, `dapr-secrets`, `dapr-pubsub`,
+Only `dapr-101`, `dapr-workflow-aspire`, `dapr-secrets`, `dapr-pubsub`,
 `dapr-bindings`, `dapr-workflow-101`, `dapr-actors`, `dapr-agents` and `dapr-workflows-actors` currently have `track-tester` suites and CI workflows.
 
 ## Instruqt 2.0 labs
@@ -290,8 +289,8 @@ the matching `tests/challenge.robot` suite too (or the doc-sync CI job will fail
 
 `tools/track-tester/` is an end-to-end **drift** test harness built on
 [Robot Framework](https://robotframework.org/). The runnable tracks depend on upstream code
-(`dapr-workflow` uses [`dapr/quickstarts`](https://github.com/dapr/quickstarts); `dapr-101`, `dapr-secrets`, `dapr-pubsub`, `dapr-bindings`,
-`dapr-workflow-101` and `dapr-workflow-aspire` use `diagrid-labs/university-labs`); when that upstream code
+(`dapr-101`, `dapr-secrets`, `dapr-pubsub`, `dapr-bindings`,
+`dapr-workflow-101` and `dapr-workflow-aspire` use [`diagrid-labs/university-labs`](https://github.com/diagrid-labs/university-labs)); when that upstream code
 or the tooling around it changes, a track's `assignment.md` can silently fall out of sync
 with the commands and output a learner actually sees. The harness catches this by running
 the *actual* commands from each assignment and asserting on their real output.
@@ -315,7 +314,6 @@ tools/track-tester/
   variables/             shared Python-valued variables imported by suites
     dapr_101.py          TRACKS_SRC_DIR + DAPR101_BASE (demo repo's dapr-101/ folder), demo folder
                          names and log markers for dapr-101
-    dapr_workflow.py     QUICKSTARTS_DIR + WF_BASE (tutorials/workflow) for dapr-workflow
     dapr_workflow_aspire.py TRACKS_SRC_DIR + WORKSPACE (the demo repo's workflow-aspire/ folder),
                          SOLUTION_DIR, APP_URL, DEV_DASHBOARD_URL, ASPIRE_CLI_VERSION (read from
                          versions.hcl) and MANIFEST_PAGE2 for dapr-workflow-aspire
@@ -348,7 +346,6 @@ tools/track-tester/
   ci/                    scripts that reproduce each track's sandbox in CI
     setup-dapr-101.sh       (reads pins via read_pin.py, clones the demo repo, inits Dapr; writes
                             DAPR_CLI_VERSION/DAPR_RUNTIME_VERSION to GITHUB_ENV for the ch2 suite)
-    setup-dapr-workflow.sh
     setup-dapr-workflow-aspire.sh (as setup-dapr-workflow-101.sh, plus the Aspire CLI at the lab's
                             pin and the Dapr Dev Dashboard binary at the module's pin)
     setup-dapr-secrets.sh   (reads pins via read_pin.py, sources dapr-secrets/scripts/seed-vault.sh)
@@ -364,7 +361,7 @@ tools/track-tester/
                          test_dapr101_pins, test_dapr_init, test_bindings_lab_setup,
                          test_bindings_pins, test_workflow_aspire_lab_setup,
                          test_workflow_aspire_pins, test_workflows_actors_lab_setup)
-    dapr-init.sh         sourced by setup-dapr-101/secrets/pubsub/bindings/workflow-101/workflow/workflow-aspire.sh: `dapr init`, retried in CI
+    dapr-init.sh         sourced by setup-dapr-101/secrets/pubsub/bindings/workflow-101/workflow-aspire.sh: `dapr init`, retried in CI
                          when a container's host port is briefly taken on the runner
   results/               (gitignored) output dirs from local/CI runs
 ```
@@ -375,27 +372,26 @@ Each runnable challenge has one suite at `<track>/<n>-<slug>/tests/challenge.rob
 imports the shared resources/variables by **relative path** back into `tools/track-tester/`,
 and defines one test case per language, tagged `dotnet` / `java` / `python` / `javascript` / `typescript`.
 
-Example (`dapr-workflow/3-task-chaining/tests/challenge.robot`, abbreviated):
+Example (`dapr-workflow-101/2-task-chaining/tests/challenge.robot`, abbreviated):
 
 ```robot
 *** Settings ***
-Name              Ch3 Task Chaining
-Resource          ../../../tools/track-tester/resources/workflow.resource
-Variables         ../../../tools/track-tester/variables/dapr_workflow.py
+Name              Ch2 Task Chaining
+Resource          ../../../tools/track-tester/resources/dapr.resource
+Variables         ../../../tools/track-tester/variables/dapr_workflow_101.py
 Suite Teardown    Terminate All Processes    kill=True
 
 *** Variables ***
-${LOG}        ${TEMPDIR}/dapr-workflow-ch3.log
-${OUTPUT}     \\"This is task chaining\\"
+${LOG}        ${TEMPDIR}/dapr-workflow-101-ch2.log
+${STARTED_1}  {"jumpId":"jump-001"}
 
 *** Test Cases ***
-DotNet Task Chaining
+DotNet Chain Of Four Activities
     [Tags]    dotnet
-    [Teardown]    Stop Process With SIGINT    app
-    Run And Expect RC Zero    dotnet build TaskChaining    ${WF_BASE}/csharp/task-chaining
-    Start Workflow App    exec dapr run -f .    ${WF_BASE}/csharp/task-chaining    ${LOG}    http://localhost:5255/
-    ${id}=    Capture Command Output    <curl … to /start, extract instance id>
-    Wait Until Workflow Completed    http://localhost:3555/v1.0/workflows/dapr/${id}    ${OUTPUT}
+    [Setup]    Wait For The Ports To Be Free
+    [Teardown]    Clean Up And Stop
+    Run And Expect RC Zero    dotnet build    ${WF101_BASE}/${DEMO2}[dotnet]/Engineering
+    Walk Through Task Chaining    dotnet
 ```
 
 Notes that trip people up:
@@ -403,7 +399,7 @@ Notes that trip people up:
 - **Paths are relative to `tools/track-tester/`**, not to the suite. That's why `robot`
   is always invoked from inside `tools/track-tester/` and suites are addressed as
   `../../<track>/...`.
-- **`${WF_BASE}`** etc. come from the `Variables` file and resolve to the quickstarts
+- **`${WF101_BASE}`** etc. come from the `Variables` file and resolve to the demo-repo
   checkout (see variable resolution below).
 - **Escaping expected output**: Dapr double-JSON-encodes string workflow outputs, so the
   status response contains escaped inner quotes. In Robot, `\\"` collapses to a single
@@ -470,7 +466,7 @@ Suites assert structure only (log markers, statuses, activity names), never LLM 
 | Keyword | Purpose |
 | --- | --- |
 | `Start Workflow App` | Start the app in the background, then wait until it responds. |
-| `Enable Testcontainers Reuse` | Idempotently set `testcontainers.reuse.enable=true` so the two Java apps in the combined-patterns challenge can share one container. |
+| `Enable Testcontainers Reuse` | Idempotently set `testcontainers.reuse.enable=true` so two Java apps in the same suite can share one container. |
 | `Wait Until Workflow Completed` | Poll the Dapr workflow status endpoint until `"runtimeStatus":"COMPLETED"`, then optionally assert the output contains an expected substring. |
 
 ### `resources/aspire.resource` — `aspire run` (imports `dapr.resource`)
@@ -497,21 +493,21 @@ pages' anchored `cd` runs in the suite's checkout.
 
 ## Variable resolution (where the code under test comes from)
 
-The `variables/*.py` files resolve the quickstarts checkout used by the suites:
+The `variables/*.py` files resolve the demo-repo checkout used by the suites:
 
 ```python
-QUICKSTARTS_DIR = os.environ.get("QUICKSTARTS_DIR") or os.path.expanduser("~/quickstarts")
-WF_BASE = os.path.join(QUICKSTARTS_DIR, "tutorials", "workflow")
+TRACKS_SRC_DIR = os.environ.get("TRACKS_SRC_DIR") or os.path.expanduser("~/university-labs")
+WF101_BASE = os.path.join(TRACKS_SRC_DIR, "workflow")
 ```
 
-- If `QUICKSTARTS_DIR` is set, suites use that checkout (CI sets it; locally you can point it
-  at an existing clone). Otherwise they fall back to `~/quickstarts`, where the `ci/` setup
+- If `TRACKS_SRC_DIR` is set, suites use that checkout (CI sets it; locally you can point it
+  at an existing clone). Otherwise they fall back to `~/university-labs`, where the `ci/` setup
   scripts clone the repo.
 - No `--variable` flag is needed — the suites read the env var directly via these files.
-- `dapr-secrets` resolves a different checkout the same way: `variables/dapr_secrets.py` reads
-  `TRACKS_SRC_DIR` (falling back to `~/university-labs`) and derives `SECRETS_BASE`
-  from it. That file also owns the expected denied/missing error constants, so a Dapr upgrade
-  that changes the wording fails the suite instead of silently drifting from the assignment.
+- Every track derives its own base from the same variable: `variables/dapr_secrets.py` gives
+  `SECRETS_BASE`, `dapr_bindings.py` gives `BINDINGS_BASE`, and so on. `dapr_secrets.py` also owns
+  the expected denied/missing error constants, so a Dapr upgrade that changes the wording fails
+  the suite instead of silently drifting from the assignment.
 
 ## doc-sync
 
@@ -550,11 +546,10 @@ Everything runs from **`tools/track-tester/`** via `uv` (so paths to suites are
 
 ```bash
 # One-time: reproduce the sandbox (installs the Dapr CLI, runs `dapr init` — this re-inits your
-# local Dapr). Needs Docker running. dapr-workflow clones dapr/quickstarts to ~/quickstarts; the
-# 2.0 labs clone the demo repo to ~/university-labs at their `tracks_src_ref` pin.
+# local Dapr). Needs Docker running. The 2.0 labs clone the demo repo to ~/university-labs at
+# their `tracks_src_ref` pin.
 bash tools/track-tester/ci/setup-dapr-101.sh        # dapr-101 (clones the demo repo, installs the Dapr CLI,
                                                     # guards the runtime MAJOR.MINOR, inits Dapr)
-bash tools/track-tester/ci/setup-dapr-workflow.sh   # dapr-workflow (Dapr CLI from master)
 bash tools/track-tester/ci/setup-dapr-secrets.sh    # dapr-secrets (clones the demo repo,
                                                     # pins the Dapr CLI, starts+seeds Vault)
 bash tools/track-tester/ci/setup-dapr-pubsub.sh     # dapr-pubsub (clones the demo repo,
@@ -570,31 +565,29 @@ bash tools/track-tester/ci/setup-dapr-workflow-aspire.sh  # dapr-workflow-aspire
                                                     # Aspire CLI and the Dapr Dev Dashboard in ~/.aspire-lab/bin;
                                                     # put that folder first on PATH)
 
-# Optional: point the dapr-workflow suites at an existing checkout instead of ~/quickstarts.
-export QUICKSTARTS_DIR="$HOME/dev/dapr/quickstarts"
-# The dapr-101, dapr-secrets, dapr-pubsub, dapr-bindings, dapr-workflow-101 and dapr-workflow-aspire suites use their own checkout, with the same pattern.
+# Optional: point the suites at an existing demo-repo checkout instead of ~/university-labs.
 export TRACKS_SRC_DIR="$HOME/dev/diagrid-labs/university-labs"
 
 # Sync harness deps.
 (cd tools/track-tester && uv sync)
 
 # Run one challenge (all languages).
-(cd tools/track-tester && uv run robot ../../dapr-workflow/3-task-chaining/tests/challenge.robot)
+(cd tools/track-tester && uv run robot ../../dapr-workflow-101/2-task-chaining/tests/challenge.robot)
 
 # Run a whole track; --name gives the combined run a clean title.
-(cd tools/track-tester && uv run robot --name "Dapr Workflow" ../../dapr-workflow/*/tests/challenge.robot)
+(cd tools/track-tester && uv run robot --name "Dapr Workflow 101" ../../dapr-workflow-101/*/tests/challenge.robot)
 
 # Filter by language tag (--include/--exclude, repeatable; --include ORs).
-(cd tools/track-tester && uv run robot --include python ../../dapr-workflow/*/tests/challenge.robot)
+(cd tools/track-tester && uv run robot --include python ../../dapr-workflow-101/*/tests/challenge.robot)
 
 # Dry run (resolve syntax/keywords, run nothing — fast, no Docker/Dapr).
-(cd tools/track-tester && uv run robot --dryrun ../../dapr-workflow/*/tests/challenge.robot)
+(cd tools/track-tester && uv run robot --dryrun ../../dapr-workflow-101/*/tests/challenge.robot)
 
 # Choose an output dir (Robot writes output.xml/log.html/report.html there).
-(cd tools/track-tester && uv run robot --outputdir results/ch3 ../../dapr-workflow/3-task-chaining/tests/challenge.robot)
+(cd tools/track-tester && uv run robot --outputdir results/ch2 ../../dapr-workflow-101/2-task-chaining/tests/challenge.robot)
 
 # Merge separate runs into one indexed report (as CI does).
-(cd tools/track-tester && uv run rebot --outputdir results/combined --name dapr-workflow results/*/output.xml)
+(cd tools/track-tester && uv run rebot --outputdir results/combined --name dapr-workflow-101 results/*/output.xml)
 
 # Harness unit tests (docsync + libraries).
 (cd tools/track-tester && uv run pytest -v)
@@ -617,7 +610,6 @@ titles its `report` job uses, so every track workflow closes its own issue once 
 | Workflow | Track | Schedule (UTC) | Jobs / matrix |
 | --- | --- | --- | --- |
 | `test-dapr-101.yml` | `dapr-101` | 06:00 daily | `changes` (path filter); gated doc-sync and per-language matrix: dotnet, java, python, javascript, shared; aggregate `dapr-101-result` |
-| `test-dapr-workflow.yml` | `dapr-workflow` | 06:15 daily | doc-sync (all challenges); per-language matrix: dotnet, java, python |
 | `test-dapr-workflow-aspire.yml` | `dapr-workflow-aspire` | 06:30 daily | `changes` (path filter); gated doc-sync and one `build-and-run` leg (.NET 10, Aspire CLI, Dapr Dev Dashboard; the page suites in order); aggregate `dapr-workflow-aspire-result` |
 | `test-dapr-secrets.yml` | `dapr-secrets` | 06:45 daily | `changes` (path filter); gated doc-sync and per-language matrix: dotnet, java, python, shared; aggregate `dapr-secrets-result` |
 | `test-dapr-pubsub.yml` | `dapr-pubsub` | 07:00 daily | `changes` (path filter); gated doc-sync and per-language matrix: dotnet, java, python, shared; aggregate `dapr-pubsub-result` |
@@ -632,9 +624,6 @@ Details worth knowing when editing CI:
 - **Sandbox setup** is done by `tools/track-tester/ci/setup-*.sh`; **language runtimes** are
   provisioned by the workflow's `setup-dotnet`/`setup-java`/`setup-python`/`setup-node` steps,
   not by the setup scripts.
-- The dapr-workflow **Java** leg caches `~/.m2` and **pre-warms Maven deps outside the timed
-  run** — the Java challenges start via `mvn spring-boot:test-run` under a 300s readiness
-  timeout, and a cold `~/.m2` download would otherwise eat into compile+startup time.
 - The dapr-secrets workflow runs a fourth matrix leg, `shared`, for the language-agnostic
   tests (it inverts the language tags with `--exclude`), starts and seeds a **HashiCorp Vault**
   container for challenge 4 (via the sourceable `dapr-secrets/scripts/seed-vault.sh`), and guards
@@ -702,8 +691,8 @@ Details worth knowing when editing CI:
   `dapr run -f .` is still a substring, so doc-sync coverage holds.
 - **Keep assignment annotations and the `# doc-sync coverage` comments in sync** with the
   suite; otherwise the doc-sync job fails.
-- **A drift-test failure is often a *correct* signal**, not a harness bug — upstream
-  quickstarts changed, or an assignment's expected output no longer matches. Read the failing
+- **A drift-test failure is often a *correct* signal**, not a harness bug — the upstream
+  demo code changed, or an assignment's expected output no longer matches. Read the failing
   Robot `report.html`/`log.html` before assuming the test is wrong.
 - **The Aspire 17 pin in `dapr-workflow-aspire`** lives only in its `versions.hcl`
   (`aspire_cli_version`). The pages repeat it (`aspire new --version`, the `#:package` lines of

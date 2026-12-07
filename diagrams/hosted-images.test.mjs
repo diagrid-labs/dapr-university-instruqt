@@ -21,10 +21,10 @@ test('hostedPath maps a badge outside images/ the same way', () => {
 });
 
 test('a name that already ends in -vN is not versioned twice', () => {
-  const p = 'dapr-workflow/3-task-chaining/images/dapr-uni-wf-task-chaining-demo-v1.png';
+  const p = 'lab-a/1-x/images/demo-v1.png';
   assert.equal(initialVersion(p), 1);
-  assert.equal(hostedPath(p, 1), 'dapr-workflow/3-task-chaining/dapr-uni-wf-task-chaining-demo-v1.png');
-  assert.equal(hostedPath(p, 2), 'dapr-workflow/3-task-chaining/dapr-uni-wf-task-chaining-demo-v2.png');
+  assert.equal(hostedPath(p, 1), 'lab-a/1-x/demo-v1.png');
+  assert.equal(hostedPath(p, 2), 'lab-a/1-x/demo-v2.png');
   assert.equal(initialVersion('a/images/x-v3.png'), 3);
   assert.equal(initialVersion('a/images/x.png'), 1);
   assert.equal(initialVersion('a/images/xv1.png'), 1);

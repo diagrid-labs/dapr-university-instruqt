@@ -1,6 +1,6 @@
 # Legacy Instruqt 1.0 tracks
 
-Only for editing the legacy tracks: dapr-workflow, dapr-dotnet-aspire, dapr-agents, dapr-agents-web-context, ai-agents-deepagents, ai-agents-maf, catalyst-101. New tracks are 2.0 labs: see SKILL.md.
+Only for editing the legacy tracks: dapr-dotnet-aspire, dapr-agents, dapr-agents-web-context, ai-agents-deepagents, ai-agents-maf, catalyst-101. New tracks are 2.0 labs: see SKILL.md.
 
 The assignment annotations (SKILL.md → Assignment quick reference) and the drift-test conventions
 (reference.md → Drift tests and CI) apply to 1.0 tracks too. Everything else that differs is below.
@@ -23,14 +23,14 @@ to a 2.0 lab:
 
 | Track | Languages | Source-code model | Notable conventions | Use it when |
 |---|---|---|---|---|
-| `dapr-workflow` | .NET/Java/Python | Clones `dapr/quickstarts` | 11 challenges / **50 min, do not imitate the size**. Heavy `<details>` per-language blocks, per-challenge `images/` folders, per-challenge `tests/challenge.robot` (no check/solve) | You need the `<details>` or diagram conventions. |
+| `catalyst-101` | .NET/Java/Python | Clones `diagridio/catalyst-quickstarts` and `dapr/quickstarts` | 5 challenges. `<details>` per-language blocks, per-challenge `images/` folders, no challenge `README.md` files, no check/solve and no drift tests | You need the `<details>` or diagram conventions. |
 | `ai-agents-maf` | .NET only | Clones `diagrid-labs/university-labs` (formerly `ai-agent-tracks-instruqt`) | Requires an OpenAI key (set by learner in ch1, validated by `check.sh`), `scripts/setup.sh`, Editor+Terminal tabs. No drift tests | A track that needs a learner-supplied API key. |
 
 ## Sizing
 
 Same limits as a 2.0 lab: 3 to 5 challenges, about 5 minutes each, total under 30 minutes. In a 1.0
 track they live in the track `README.md`: `## Time limit (minutes)` of about 30 and
-`### Extra time (minutes)` of 5 to 10. `dapr-workflow` (50) predates the rule.
+`### Extra time (minutes)` of 5 to 10.
 
 ## Directory structure
 
@@ -115,12 +115,12 @@ If your session is idle for more than 10 minutes the session will stop and you'l
 <One sentence describing what the learner does in this challenge.>
 ```
 
-`# Name` is an H1, `## Url` an H2, `### Description` an H3. `dapr-workflow` has no challenge
+`# Name` is an H1, `## Url` an H2, `### Description` an H3. `catalyst-101` has no challenge
 `README.md` files; its challenge config lives in the Instruqt UI.
 
 ## notes.md templates
 
-Shown beside the **Start** button while the sandbox boots. Model: `dapr-workflow/1-durable-execution/notes.md`.
+Shown beside the **Start** button while the sandbox boots. Model: `catalyst-101/1-what-is-catalyst/notes.md`.
 
 ### Challenge 1 (full intro)
 
@@ -170,7 +170,7 @@ If you need more information about <topic> during (or after) the challenge, visi
 4. **Numbered `## N. Title` steps**, each with its commands and expected output.
 5. **`---` and a one-line transition** to the next challenge, except on the last challenge.
 
-Model: `dapr-workflow/3-task-chaining/assignment.md`.
+Model: `catalyst-101/3-pubsub/assignment.md`.
 
 ### Instruqt variables
 
@@ -221,8 +221,8 @@ terminals after what runs in them, and on a multi-terminal track put the Run-but
 
 ## Images
 
-Prefer a per-challenge `images/` folder with a raw-GitHub URL (as `dapr-workflow` does). Avoid
-Instruqt-hosted assets: they are not in the repo.
+Prefer a per-challenge `images/` folder, referenced by its hosted `www.diagrid.io/university-images/`
+URL (as `catalyst-101` does). Avoid Instruqt-hosted assets: they are not in the repo.
 
 ## _setup/sandbox-setup.sh
 
@@ -267,21 +267,20 @@ fi
 
 **`scripts/solve.sh` actually solves it**: it applies the same edit the assignment asks for, frees
 the ports, restarts in the background with `nohup`, and polls until the app answers. Add the
-check/solve pair only to challenges with a verifiable end state. `dapr-workflow` has neither and
-relies on drift tests.
+check/solve pair only to challenges with a verifiable end state. `catalyst-101` has neither.
 
 ## Image install script
 
 Builds the base VM image, run by Instruqt when the image is built (no Dockerfile anywhere in this
-repo). Names in use: `image-<slug>-install.sh` (`dapr-workflow`), `image-install.sh`,
-`image-definition.sh`, `vm-setup.sh`. Prefer `image-<slug>-install.sh`. Keep it in sync with what the
-assignments assume is installed. A track can reuse another track's image (`catalyst-101` does); then
+repo). Names in use: `image-install.sh`, `image-definition.sh`, `vm-setup.sh`. Prefer
+`image-<slug>-install.sh`. Keep it in sync with what the assignments assume is installed. A
+track can reuse another track's image (`catalyst-101` does); then
 install the rest in `sandbox-setup.sh`.
 
 ## Source-code models
 
 - **Clone an external repo** in `_setup/sandbox-setup.sh` (`dapr/quickstarts` for
-  `dapr-workflow`; `diagrid-labs/university-labs` (formerly `ai-agent-tracks-instruqt`) for `ai-agents-maf`). `dapr/quickstarts`
+  `catalyst-101`; `diagrid-labs/university-labs` (formerly `ai-agent-tracks-instruqt`) for `ai-agents-maf`). `dapr/quickstarts`
   uses a `resources/` folder for components.
 
 ## Secrets
