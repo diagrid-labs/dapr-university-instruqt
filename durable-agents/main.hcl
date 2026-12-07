@@ -7,7 +7,7 @@ resource "lab" "main" {
     - Why an agent that calls tools needs durable execution, and what Diagrid adds on top of Dapr Workflow
     - How to run an agent built with CrewAI, LangGraph or Strands against Diagrid, and read its run in the Diagrid Console
     - What happens when an agent crashes halfway through its tools, and how it resumes from the last completed step
-    - How to find, terminate, rerun and purge an agent run, from the CLI and from the Console
+    - How to find, terminate, rerun and purge an agent run from the CLI, and read what it did in the Diagrid Console
 
     You'll probably need around 25 minutes to complete the 4 labs.
 
