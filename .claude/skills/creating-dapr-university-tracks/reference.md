@@ -14,7 +14,7 @@ they record why a setting is the way it is.
 
 The `lab` resource. Change `title`, the `description`, the chapter name and title, and the page
 entries. The description has this shape, in this order (the start-page order in `AGENTS.md` → The
-ISV Meridian story → Story arcs). Item 5 (the story brief) is present only where the track
+Meridian story → Story arcs). Item 5 (the story brief) is present only where the track
 has a frame:
 
 ```
@@ -161,13 +161,13 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
 
 1. **H1** with the page title, identical to `pages.hcl`.
 2. **Story opener** (themed tracks with a full or light arc only): a short paragraph of 2 to 3
-   present-tense sentences. Only the lead, *Ship's log, ISV Meridian.*, is in italics, not the whole
+   present-tense sentences. Only the lead, *Ship's log, Meridian.*, is in italics, not the whole
    paragraph. It names the officer who gives the learner the job. It sits in its own paragraph
    directly above the intro. Never put story and
    concept in the same paragraph here: the top of the page is where the learner hunts for the
    instruction. A track with motive sentences only has no opener; it puts one motive sentence in
    the opening paragraph of the first numbered section, below `## Before you start`.
-   See `AGENTS.md` → The ISV Meridian story → Story arcs.
+   See `AGENTS.md` → The Meridian story → Story arcs.
 3. **Intro**: "In this lab, you'll <what>. This hands-on lab takes about <N> minutes to complete."
 4. **Opening for pages after page 1**, one of:
    - `## Before you start` when the page starts its own apps: "The terminals, and the applications

@@ -15,7 +15,7 @@ resource "lab" "main" {
 
     The sandbox is available for 45 minutes in total, and you can extend that time by 10 minutes. If you are inactive for 10 minutes, the sandbox times out. After a timeout, you need to restart the track.
 
-    *Ship's log, ISV Meridian.* The run to Vesper Reach is routine, and the starship's engineering console prepares that jump every few days. A long-range jump is on the schedule, and the console is not ready for one: too much of the sequence is still worked by hand, and a long jump can't be stood over from end to end.
+    *Ship's log, Meridian.* The run to Vesper Reach is routine, and the starship's engineering console prepares that jump every few days. A long-range jump is on the schedule, and the console is not ready for one: too much of the sequence is still worked by hand, and a long jump can't be stood over from end to end.
 
     Lieutenant Commander Dayo Okafor, the chief engineer, hands you the console. Over six labs you'll close the gaps one at a time, until it can prepare a jump, watch the core, wait for the captain's word and take the bridge's orders while a jump is under way.
 

@@ -14,7 +14,7 @@ resource "lab" "main" {
 
     The sandbox is available for 30 minutes in total, and you can extend that time by 10 minutes. If you are inactive for 10 minutes, the sandbox times out. After a timeout, you need to restart the track.
 
-    *Ship's log, ISV Meridian.* Before every warp jump, engineering aboard the starship checks the warp core, life support and the shields, and reads the results off a clipboard. Lieutenant Commander Dayo Okafor, the chief engineer, has a long run ahead of him and no intention of working those checks by hand the whole way.
+    *Ship's log, Meridian.* Before every warp jump, engineering aboard the starship checks the warp core, life support and the shields, and reads the results off a clipboard. Lieutenant Commander Dayo Okafor, the chief engineer, has a long run ahead of him and no intention of working those checks by hand the whole way.
 
     He commissions a diagnostics console, and you build it. Over four labs it goes from an empty folder to an app that checks the three subsystems at once, waits for the sensors to settle, decides how urgent the findings are, and wakes the bridge only for the urgent ones. In the last lab you stop it in the middle of a run, to see whether it can be trusted when it comes back.
 

@@ -1,6 +1,6 @@
 # Create the solution
 
-*Ship's log, ISV Meridian.* Lieutenant Commander Dayo Okafor works the pre-jump checks by hand, off a clipboard, before every jump. He wants a console that runs them for him. There is nothing to start from yet.
+*Ship's log, Meridian.* Lieutenant Commander Dayo Okafor works the pre-jump checks by hand, off a clipboard, before every jump. He wants a console that runs them for him. There is nothing to start from yet.
 
 In this lab, you'll create an Aspire solution and add the API project that will run the workflow. This hands-on lab takes about 7 minutes to complete.
 

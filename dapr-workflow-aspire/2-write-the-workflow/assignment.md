@@ -1,6 +1,6 @@
 # Write the workflow
 
-*Ship's log, ISV Meridian.* Okafor describes the check he wants: the warp core, life support and the shields at the same time, then a pause while the sensors settle, then one verdict for the lot. The bridge is woken only when that verdict is urgent.
+*Ship's log, Meridian.* Okafor describes the check he wants: the warp core, life support and the shields at the same time, then a pause while the sensors settle, then one verdict for the lot. The bridge is woken only when that verdict is urgent.
 
 In this lab, you'll write the diagnostics workflow and its three activities, and register them in the `Engineering` app. This hands-on lab takes about 8 minutes to complete.
 

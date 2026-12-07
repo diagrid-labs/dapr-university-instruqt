@@ -1,6 +1,6 @@
 # Human in the loop
 
-*Ship's log, ISV Meridian.* Captain Ilsa Varn authorizes every jump, and she isn't always on the bridge when the course is plotted. The console has no way to hold a run open for her, so a plotted course is thrown away and worked out again later. Okafor wants a run that stops for the captain, then continues, refuses or gives up.
+*Ship's log, Meridian.* Captain Ilsa Varn authorizes every jump, and she isn't always on the bridge when the course is plotted. The console has no way to hold a run open for her, so a plotted course is thrown away and worked out again later. Okafor wants a run that stops for the captain, then continues, refuses or gives up.
 
 In this lab, you'll run a workflow that waits for the captain to authorize a jump. You'll approve one jump, deny another and let a third one time out. This hands-on lab takes about 8 minutes to complete.
 

@@ -1,6 +1,6 @@
 # Monitor
 
-*Ship's log, ISV Meridian.* Before a jump, someone stands at the core gauge and reads it down from 1240K to 1000K, one check at a time. Okafor wants that watch off the crew: a console that checks, waits and reports on its own.
+*Ship's log, Meridian.* Before a jump, someone stands at the core gauge and reads it down from 1240K to 1000K, one check at a time. Okafor wants that watch off the crew: a console that checks, waits and reports on its own.
 
 In this lab, you'll run a workflow that checks the warp core until it is stable, waits between checks, and restarts itself. This hands-on lab takes about 6 minutes to complete.
 

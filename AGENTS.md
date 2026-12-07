@@ -167,11 +167,11 @@ that follow (README.md config, `_setup/`, `tabs.md`) describe the other, still-1
   the repository secret `OPENAI_API_KEY` (owner step): without it the challenges are skipped with
   a notice. Do not require the individual matrix legs.
 
-### The ISV Meridian story
+### The Meridian story
 
 New 2.0 tracks share one sci-fi story, so a learner who moves from one track to the next stays in the same world. `dapr-bindings`, `dapr-workflow-101`, `dapr-actors` and `dapr-workflows-actors` use it, and so does the 2.0 version of `dapr-workflow-aspire`. `dapr-101`, `dapr-secrets` and `dapr-pubsub` came before the story and don't use it. `dapr-agents` is the exception: it keeps the upstream Dapr Agents quickstart content (the weather in London, the blog post, customer Alice) by Marc's decision, so it matches the Dapr Agents docs. Use the story for every other new 2.0 track.
 
-**The ship.** The starship *ISV Meridian*. The bridge gives the orders, and the ship's systems carry them out. Each demo app is one of those systems, and its Dapr app ID is the system's name.
+**The ship.** The starship *Meridian*. The bridge gives the orders, and the ship's systems carry them out. Each demo app is one of those systems, and its Dapr app ID is the system's name.
 
 **The crew.** All four appear in `dapr-workflow-aspire`, as the officers `NotifyBridgeActivity` picks from. Keep their ranks and roles when you use them.
 
@@ -207,7 +207,7 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 
 **Naming rules.**
 
-- Make up every name. Use no names, ships, organizations, places or characters from an existing sci-fi franchise, so no "Enterprise", "Starfleet" or "USS". The ship prefix is `ISV`.
+- Make up every name. Use no names, ships, organizations, places or characters from an existing sci-fi franchise, so no "Enterprise", "Starfleet" or "USS". The ship carries no prefix: it is the *Meridian*, not an "ISV Meridian" or a "USS" anything.
 - Generic genre words are fine: *starship*, *stardate*, *bridge*, *warp core*, *warp jump*, *warp factor*, *sensor array*, *nav array*, *subspace*.
 - Keep the story light. It names the apps, activities and log lines; the Dapr concept on the page stays the focus.
 - Use the same names in every language. Workflows, activities, endpoints, log lines and outputs match across .NET, Python, Java and TypeScript, so the track-tester suites and the assignment text work for all of them.
@@ -229,7 +229,7 @@ The six devices, taken from `dapr-workflows-actors`:
 | # | Device | Where |
 | --- | --- | --- |
 | 1 | Start-screen brief: the situation, the stakes, who assigns the job | `main.hcl` `description` |
-| 2 | Opener with the italic *Ship's log, ISV Meridian.* lead, 2 to 3 sentences. The italics are on the lead, not the whole paragraph | top of each `assignment.md`, in its own paragraph above "In this lab, you'll…" |
+| 2 | Opener with the italic *Ship's log, Meridian.* lead, 2 to 3 sentences. The italics are on the lead, not the whole paragraph | top of each `assignment.md`, in its own paragraph above "In this lab, you'll…" |
 | 3 | Story-closing line | first line after the `---`, before the concept summary, or merged into it |
 | 4 | "What's next" that is also a story beat | the `## What's next?` section |
 | 5 | Final recap under a story heading, keeping the technical content | the last page, a story `##` heading above "Here is what you did in this track:" |

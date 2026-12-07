@@ -1,6 +1,6 @@
 # Crash halfway
 
-*Ship's log, ISV Meridian.* The sensors look healthy, so Lieutenant Commander Dayo Okafor goes back through the maintenance log. He stops at the last firmware push to section A: a power surge cut it off halfway. "Replay it," he says. "The old rollout tool first, then the engineering console, with the same surge."
+*Ship's log, Meridian.* The sensors look healthy, so Lieutenant Commander Dayo Okafor goes back through the maintenance log. He stops at the last firmware push to section A: a power surge cut it off halfway. "Replay it," he says. "The old rollout tool first, then the engineering console, with the same surge."
 
 In this lab, you'll roll new firmware out to three hull sensors with an actor and with a workflow, crash the apps halfway through each rollout, and see which one finishes. This hands-on lab takes about 8 minutes to complete.
 
