@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -155,10 +156,18 @@ def test_render_image_script_inlines_pins():
     assert syntax.returncode == 0, syntax.stderr
 
 
-@pytest.mark.parametrize(
-    "lab",
-    ["dapr-secrets", "dapr-pubsub", "dapr-101", "dapr-bindings", "dapr-workflow-101", "dapr-workflow-aspire", "dapr-actors", "dapr-agents", "dapr-workflows-actors"],
-)
+# Every lab that runs Dapr, and so pins dapr_runtime_version. A Diagrid-mode lab
+# (modules/dapr-sandbox mode="diagrid") runs no Dapr and pins no runtime version, so it
+# belongs nowhere in this list -- see test_diagrid_mode_labs_are_absent_from_the_runtime_pin_
+# check below, which keeps that deliberate rather than letting the next person "fix" the list
+# into a glob over every lab directory.
+RUNTIME_PIN_LABS = [
+    "dapr-secrets", "dapr-pubsub", "dapr-101", "dapr-bindings", "dapr-workflow-101",
+    "dapr-workflow-aspire", "dapr-actors", "dapr-agents", "dapr-workflows-actors",
+]
+
+
+@pytest.mark.parametrize("lab", RUNTIME_PIN_LABS)
 def test_prewarm_runtime_pin_matches_lab_runtime_pin(lab):
     module_pin = read_pin(
         str(REPO / "modules" / "dapr-sandbox" / "versions.hcl"),
@@ -176,6 +185,22 @@ def test_render_image_script_installs_the_diagrid_cli():
     assert "export DIAGRID_CLI_VERSION=" in out
     assert "downloads.diagrid.io/cli/install.sh" in out
     assert 'RELEASE_VERSION="v$DIAGRID_CLI_VERSION"' in out
+
+
+def test_diagrid_mode_labs_are_absent_from_the_runtime_pin_check():
+    """A Diagrid-mode lab pins no dapr_runtime_version, so the check above must skip it.
+
+    That exemption is currently an omission from an explicit list, which is easy to undo by
+    accident. This states it, so adding a Diagrid-mode lab to the list fails here with a
+    reason instead of there with a missing-pin error.
+    """
+    for versions in sorted(REPO.glob("*/versions.hcl")):
+        if re.search(r'\bmode\s*=\s*"diagrid"', versions.read_text(encoding="utf-8")):
+            lab = versions.parent.name
+            assert lab not in RUNTIME_PIN_LABS, (
+                f"{lab} runs in diagrid mode and pins no dapr_runtime_version; "
+                "remove it from RUNTIME_PIN_LABS"
+            )
 
 
 def test_render_image_script_installs_sandbox_setup():
