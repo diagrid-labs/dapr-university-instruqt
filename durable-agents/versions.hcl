@@ -1,0 +1,43 @@
+# Single source of truth for the durable-agents lab pins. Keep each pin a plain
+# `variable "<name>" { default = "<value>" }` block: tools/track-tester/ci/read_pin.py reads them.
+# The sandbox toolchain pins live in modules/dapr-sandbox/versions.hcl.
+#
+# There is deliberately NO dapr_runtime_version here. This lab runs no local Dapr: the workflow
+# backend is the managed one that comes with the learner's own Diagrid project, there is no
+# `dapr init`, no sidecar and no Redis. test_prewarm_runtime_pin_matches_lab_runtime_pin in
+# tools/track-tester/ci/tests/test_read_pin.py skips labs in diagrid mode for exactly this reason.
+
+variable "tracks_src_ref" {
+  description = "Commit of diagrid-labs/university-labs that the lab checks out after cloning. 55ee47e is the merge of PR #21, the first commit with durable-agents/ and its six demos."
+  default     = "55ee47eb36669c7f1745a871040d4e67cdbff4e3"
+}
+
+# Shared sandbox module, published as diagrid/dapr-sandbox (source: ../modules/dapr-sandbox).
+# `instruqt lab validate` cannot resolve registry sources, so validate through
+# tools/track-tester/ci/validate-lab.sh, which swaps in a local copy of the module.
+#
+# mode = "diagrid" is what makes this lab possible. In that mode the module's shared setup skips
+# the Docker wait, the Dapr Dev Dashboard and `dapr init`, and does not require
+# dapr_runtime_version -- none of which this lab has anything to do with. It still does
+# everything else: DNS, the demo clone at the pinned ref, and the Editor on port 8888. It also
+# sets DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true, without which `diagrid dev run` refuses to
+# start on a VM whose shell is root (DEV-1032).
+#
+# 3.4.0 is the first version with mode, the Diagrid CLI in the image (dapr-sandbox-9:v1) and a
+# warmed uv cache for the six durable-agents app folders. 3.3.0 is published but broken: its
+# image has no sandbox-setup.sh, so never pin it.
+# Publish the module version in Instruqt (Building blocks > Modules > Publish version) BEFORE
+# merging a change to `version` here. Every push syncs the lab and resolves this exact version; a
+# push that pins a not-yet-published version leaves the lab on "failed to read hcl files: ...
+# version X of diagrid/dapr-sandbox is not published: not found" until the next push.
+module "sandbox" {
+  source  = "diagrid/dapr-sandbox"
+  version = "3.4.0"
+
+  variables = {
+    mode               = "diagrid"
+    demo_repo_ref      = variable.tracks_src_ref
+    editor_folder      = "durable-agents"
+    lab_startup_script = file("scripts/lab-setup.sh")
+  }
+}
