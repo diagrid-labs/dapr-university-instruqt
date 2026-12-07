@@ -247,7 +247,7 @@ The start-page order for the `main.hcl` description:
 
 Items 1 to 4 are what the learner skims before clicking Start. Items 5 to 7 are what they read while the sandbox boots. Keep the story above the badge and the iframe, which both push content down. Don't add new raw HTML to the description.
 
-**The arcs.** One row per track that has an arc. A track not listed here has none.
+**The arcs.** One row per track that has an arc or a motive-sentence treatment. A track not listed here has neither.
 
 | Track | Frame | Level | Mission or question |
 | --- | --- | --- | --- |
@@ -255,6 +255,7 @@ Items 1 to 4 are what the learner skims before clicking Start. Items 5 to 7 are 
 | `dapr-workflow-101` | Mission | Full arc | Get the engineering console ready for a long-range jump. |
 | `dapr-workflow-aspire` | Mission | Full arc | Build engineering a pre-jump diagnostics console and prove it before the next crossing. |
 | `dapr-actors` | Mission | Light arc | Load and secure the ship at Calder Station before a long run out. |
+| `dapr-bindings` | none | Motive sentences | — |
 
 ## Track & challenge anatomy
 

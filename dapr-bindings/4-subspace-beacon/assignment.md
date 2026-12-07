@@ -8,6 +8,8 @@ The terminals, and the applications running in them, stay as they are when you m
 
 ## 1. Two apps, three building blocks
 
+The communications channel isn't open yet, so engineering pings the subspace beacon on a schedule and logs every answer to see whether the signal is firming up.
+
 Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo4-SubspaceBeacon`, `python/demo4-subspace-beacon` or `java/demo4-subspace-beacon`. It holds two apps, each with its own Dapr sidecar:
 
 - `engineering` listens on port 5201, and its sidecar on 3520.
