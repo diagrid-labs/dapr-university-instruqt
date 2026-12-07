@@ -16,7 +16,7 @@ resource "layout" "main" {
       # Console first, Editor last with active = true. The reference lab records that
       # declaration order beats `active`, so this ordering is the one being tested.
       tab "console" {
-        target = resource.external_website.console
+        target = resource.virtual_browser.console
         title  = "Diagrid Console"
         active = false
       }
