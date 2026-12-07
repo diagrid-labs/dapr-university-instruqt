@@ -309,18 +309,22 @@ The crash in this lab landed in `check_power_routing`, which only reads, so the 
 The run finished, but the request that was waiting for its answer died with the first process. So ask again, from the **curl** window — same ID, and no `kill_after_seconds` this time:
 
 ```bash,run
-curl -s -X POST localhost:5601/crash/run -H "Content-Type: application/json" -d '{"id": "fault-4471", "prompt": "Hull plating alarm on deck 7"}'
+curl -s -X POST localhost:5601/crash/run -H "Content-Type: application/json" -d '{"id": "fault-4471", "prompt": "Hull plating alarm on deck 7"}' | jq
 ```
 
-This does not start a second run. The app finds `fault-4471` already there, attaches to it, and hands back the answer that run recorded — saying exactly that, so a recorded answer can never be read as a fresh one:
+This does not start a second run. The app finds `fault-4471` already there, attaches to it, and hands back the answer that run recorded — saying exactly that, so a recorded answer can never be read as a fresh one. `result` is trimmed below; yours is a few screens of your framework's own shape:
 
 ```json,nocopy
-{"id":"fault-4471","result":{...},"message":"run fault-4471 already exists and is WorkflowStatus.COMPLETED; this is the answer it recorded, not a new run"}
+{
+  "id": "fault-4471",
+  "result": { … trimmed … },
+  "message": "run fault-4471 already exists and is WorkflowStatus.COMPLETED; this is the answer it recorded, not a new run"
+}
 ```
 
 Three fields, always. `message` is where this endpoint says where the answer came from, and it carries the run's status in full — `WorkflowStatus.COMPLETED`, the stringified Dapr enum, rather than a bare `COMPLETED`.
 
-**`result` is an object, shown collapsed above**, and it is your framework's own shape rather than this track's: it is the answer the previous lab's agent handed back, nested one level down. So the fields that lab's table names — the one holding the officer's assessment, and the counts beside it — are inside `result` here. What doesn't vary is the repair order. The assessment in there names **`RO-6812`**: the same order an uncrashed run would have filed, from a run that was killed halfway through.
+**`result` is an object**, and your framework's own shape rather than this track's: it is the answer the previous lab's agent handed back, nested one level down. So the fields that lab's table names — the one holding the officer's assessment, and the counts beside it — are inside `result` here. What doesn't vary is the repair order. The assessment in there names **`RO-6812`**: the same order an uncrashed run would have filed, from a run that was killed halfway through.
 
 ## 10. Leave the app running
 

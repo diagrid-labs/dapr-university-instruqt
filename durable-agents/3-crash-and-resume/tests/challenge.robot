@@ -72,10 +72,9 @@ ${POST_ARMED_RUN}    curl -s -X POST localhost:5601/crash/run -H "Content-Type: 
 ${LIST_RUNS}        diagrid workflow list --id damage-control
 # The second POST: same ID, nothing armed. It must attach to the finished run rather than start a
 # second one, and hand back the answer that run recorded.
-# No `| jq` on it, and the page doesn't pipe either: `result` is an object whose shape is the
-# framework's, so there is nothing here that reads better pretty-printed than the one line the
-# demo's README records.
-${POST_ATTACH_RUN}    curl -s -X POST localhost:5601/crash/run -H "Content-Type: application/json" -d '{"id": "fault-4471", "prompt": "Hull plating alarm on deck 7"}'
+# Piped through jq, as the page prints it: `result` is a large nested object in every framework,
+# and this is the command the learner reads ${ORDER_ID} out of.
+${POST_ATTACH_RUN}    curl -s -X POST localhost:5601/crash/run -H "Content-Type: application/json" -d '{"id": "fault-4471", "prompt": "Hull plating alarm on deck 7"}' | jq
 # The first call blocks through two model turns, the first tool and four seconds of the second
 # before the connection dies with the process.
 ${CRASH_TIMEOUT}    180s
@@ -220,9 +219,11 @@ The Answer That Survived The Crash Is Served
     ...    The agent's prose is never asserted on. It changes from run to run; the order ID does
     ...    not, because `order_id_for` derives it from the fault ID with a SHA-256 digest.
     ...
-    ...    `curl -s` exits 0 for a 500 as readily as for a 200, so the rc here proves only that
-    ...    the app answered. The three assertions below are what tell a recorded answer from an
-    ...    error page, which is the same reason the page quotes `message` rather than a status code.
+    ...    The rc proves very little on its own: `curl -s` exits 0 for a 500 as readily as for a
+    ...    200, and the jq at the end of the pipe exits 0 for any valid JSON body, which this
+    ...    endpoint returns for an error too. The three assertions below are what tell a recorded
+    ...    answer from one, which is the same reason the page reads `message` rather than a status
+    ...    code.
     [Arguments]    ${framework}
     ${answer}=    Run And Expect RC Zero    ${POST_ATTACH_RUN}
     Should Contain    ${answer.stdout}    already exists
