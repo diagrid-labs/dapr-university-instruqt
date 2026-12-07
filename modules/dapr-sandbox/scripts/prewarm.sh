@@ -123,6 +123,24 @@ if git clone --depth 1 https://github.com/diagrid-labs/university-labs.git "$PRE
         (cd "$REPO_DIR/$app" && mvn -q -DskipTests package)
     done
 
+    # Durable Agents demos, for the Diagrid-mode lab (modules/dapr-sandbox mode="diagrid").
+    # Python only, and `uv sync` is all they need: the apps run with `uv run python app.py`
+    # through `diagrid dev run`, and nothing here is built or containerised.
+    #
+    # All six, not just the three the lab's page 2 reaches first. Each page offers the same
+    # three frameworks behind <details> blocks, so a learner who picks CrewAI must not wait
+    # longer than one who picks LangGraph. Demo 1 of each framework comes first because page 2
+    # needs those three; page 3 needs the demo 2 folders.
+    for demo in \
+        durable-agents/langgraph/demo1-damage-control \
+        durable-agents/strands/demo1-damage-control \
+        durable-agents/crewai/demo1-damage-control \
+        durable-agents/langgraph/demo2-crash-recovery \
+        durable-agents/strands/demo2-crash-recovery \
+        durable-agents/crewai/demo2-crash-recovery; do
+        (cd "$REPO_DIR/$demo/damage-control" && uv sync)
+    done
+
     # Workflow demos 1 to 6. Each demo has one engineering app, in all four languages: PascalCase
     # for .NET, kebab-case for Python, Java and TypeScript. `npm ci` fills npm's cache (~/.npm), so
     # the lab's own `npm ci` at launch installs from it.

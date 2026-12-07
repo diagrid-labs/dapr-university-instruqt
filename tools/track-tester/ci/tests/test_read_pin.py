@@ -223,6 +223,15 @@ def _render_stdout():
     return r.stdout
 
 
+def test_render_image_script_warms_the_durable_agents_demos():
+    # All six folders, not three: each lab page offers the same three frameworks, so a
+    # learner who picks CrewAI must not wait longer than one who picks LangGraph.
+    out = _render_stdout()
+    for framework in ("langgraph", "strands", "crewai"):
+        assert f"durable-agents/{framework}/demo1-damage-control" in out
+        assert f"durable-agents/{framework}/demo2-crash-recovery" in out
+
+
 def test_render_image_script_writes_the_given_path(tmp_path):
     out = tmp_path / "image.sh"
     r = subprocess.run(["bash", str(RENDER), str(out)], capture_output=True, text=True)
