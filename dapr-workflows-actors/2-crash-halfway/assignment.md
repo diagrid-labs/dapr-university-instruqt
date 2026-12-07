@@ -327,7 +327,7 @@ Use the **Dapr CLI** window to stop both applications by pressing `Ctrl+C`.
 
 ---
 
-The power surge left section A on two firmware versions, which is why its sensors disagreed. Engineering's workflow pushed `2.4` through the same surge and finished, so section A agrees again, just as the *Meridian* reaches the dense part of the Drift.
+The power surge left section A on two firmware versions, which is why its sensors disagreed. Engineering's workflow pushed `2.4` through the same surge and finished, so section A agrees again, just as the *Meridian* reaches the dense part of the Tessaly Drift.
 
 ## What's next?
 
