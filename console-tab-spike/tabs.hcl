@@ -14,6 +14,19 @@
 #
 # That copy-and-paste clause matters for the real track: page 1 has the learner run
 # `diagrid login --no-browser` and paste a device code into the Console.
+# The virtual browser runs in a container, and the first attempt failed with
+# `virtual browser container has no assigned address`. The container reference says
+# "A container with no `network` block does not join any lab network", and labs created in
+# the UI start with a network named `main` that containers attach to by default -- this
+# lab, built from HCL with only a module-provided VM, had no network at all.
+#
+# `virtual_browser` has no `network` attribute to point at one, so this declares the
+# conventional `main` and relies on the same default attachment. 10.42.0.0/24 is picked to
+# stay clear of the VM's own networking; nothing else in this lab uses a subnet.
+resource "network" "main" {
+  subnet = "10.42.0.0/24"
+}
+
 resource "virtual_browser" "console" {
   url = "https://catalyst.diagrid.io"
 
