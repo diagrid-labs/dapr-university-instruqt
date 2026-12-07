@@ -1,10 +1,12 @@
 # Durable execution
 
+*Ship's log, ISV Meridian.* Lieutenant Commander Dayo Okafor starts with the warp core: a power trip partway through the charge sends it back to stage one, and the core climbs all over again. He wants a charge that picks up where it stopped.
+
 In this lab, you'll start a workflow, crash the app in the middle of it, and watch the workflow carry on from the last completed step after a restart. This hands-on lab takes about 7 minutes to complete.
 
 ## 1. Workflows and activities
 
-The demos in this track tell one story. The **engineering** console of the starship *ISV Meridian* prepares each warp jump with a workflow. In this lab the workflow `ChargeWarpCoreWorkflow` charges the warp core in five stages. It calls one activity, `ChargeStageActivity`, five times in a plain loop. Each stage takes about three seconds and then logs a line.
+In this lab the workflow `ChargeWarpCoreWorkflow` on the ship's engineering console (the `engineering` app) charges the warp core in five stages. It calls one activity, `ChargeStageActivity`, five times in a plain loop. Each stage takes about three seconds and then logs a line.
 
 Every workflow app has two building blocks:
 
@@ -328,8 +330,8 @@ Use the **Dapr CLI** window to stop the application by pressing `Ctrl+C`.
 
 ---
 
-The workflow survived a crash: it carried on from the last completed stage, without a new request and without any database code in the app.
+The workflow survived a crash: it carried on from the last completed stage, without a new request and without any database code in the app. The charge is safe now, and the rest of the pre-jump sequence is still worked by hand, one console command at a time.
 
 ## What's next?
 
-In the next lab you'll chain four activities in a row, with the result of each one passed as the input of the next: the task chaining pattern.
+In the next lab you'll put the whole run to Vesper Reach behind one request: four activities in a row, with the result of each one passed as the input of the next, the task chaining pattern.

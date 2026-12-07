@@ -1,5 +1,7 @@
 # Fan-out/fan-in
 
+*Ship's log, ISV Meridian.* Ensign Mira Varga scans the route with five sensor arrays before a jump. Run one after another, they take five times as long. She wants all five started together, and one verdict at the end instead of five scores to weigh up herself.
+
 In this lab, you'll run a workflow that starts five activities at the same time and waits for all of them. This hands-on lab takes about 6 minutes to complete.
 
 ## Before you start
@@ -277,8 +279,8 @@ Use the **Dapr CLI** window to stop the application by pressing `Ctrl+C`.
 
 ---
 
-You ran five activities at the same time and combined their results with a few lines of ordinary code.
+You ran five activities at the same time and combined their results with a few lines of ordinary code. Varga has one verdict for the route, `CLEAR`, and somebody still has to stand at the core gauge and watch the temperature come down.
 
 ## What's next?
 
-In the next lab you'll check on something over time: the monitor pattern, with a durable timer and a workflow that restarts itself.
+In the next lab you'll take that gauge off the crew's hands: the monitor pattern, with a durable timer and a workflow that restarts itself to check again.

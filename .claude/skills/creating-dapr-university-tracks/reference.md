@@ -13,9 +13,13 @@ they record why a setting is the way it is.
 ### main.hcl
 
 The `lab` resource. Change `title`, the `description`, the chapter name and title, and the page
-entries. The description has this shape, line for line:
+entries. The description has this shape, in this order (the start-page order in `AGENTS.md` → The
+ISV Meridian story → Story arcs). Item 5 (the story brief) is present only where the track
+has a frame:
 
 ```
+*To begin, click the **Start** button. Setting up your sandbox takes around 2-3 minutes. Meanwhile, click the full screen icon in the top right to give the lab more space.*
+
 In this self-paced track, you'll learn:
 - <one bullet per page>
 
@@ -23,13 +27,23 @@ You'll probably need around <N> minutes to complete the <M> labs.
 
 The sandbox is available for <limit> minutes in total, and you can extend that time by 10 minutes. If you are inactive for 10 minutes, the sandbox times out. After a timeout, you need to restart the track.
 
+<Prerequisites line, where they apply: "New to … ? Complete the … track first.">
+
+<Story brief: the situation, the stakes, who assigns the job. Only where the track has a frame.>
+
 Complete the track to collect the Dapr University <topic> badge.
 
 ![Dapr University <topic> badge](<raw main URL of the badge image>)
+
+Enjoy some cellular automata art while the sandbox is being prepared.
+
+<iframe src="https://www.diagrid.io/demos/sketches/dapr-university.html" width="500" height="500"></iframe>
 ```
 
 `<N>` is the sum of the per-page estimates rounded down to a multiple of 5; `<limit>` matches `timelimit.duration`.
-The last two lines exist only when a badge exists (see Images and badges). Keep `settings` as in
+The badge line and image exist only when a badge exists (see Images and badges). The story brief is
+the one place a themed track sets up its story; a track without a frame (motive sentences only)
+leaves it out. Add no raw HTML beyond the badge image and the art iframe in the template. Keep `settings` as in
 `dapr-secrets` (30m / extend 10m / `show_timer`, idle 10m / `show_warning`) unless the user approved
 more. `layout = resource.layout.main`. Each page gets a `page "<snake_name>" { reference =
 resource.page.<snake_name> }` entry, in order. A page that needs another layout sets
@@ -146,8 +160,15 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
 ### Every page
 
 1. **H1** with the page title, identical to `pages.hcl`.
-2. **Intro**: "In this lab, you'll <what>. This hands-on lab takes about <N> minutes to complete."
-3. **Opening for pages after page 1**, one of:
+2. **Story opener** (themed tracks with a full or light arc only): a short paragraph of 2 to 3
+   present-tense sentences. Only the lead, *Ship's log, ISV Meridian.*, is in italics, not the whole
+   paragraph. It names the officer who gives the learner the job. It sits in its own paragraph
+   directly above the intro. Never put story and
+   concept in the same paragraph here: the top of the page is where the learner hunts for the
+   instruction. A track with motive sentences only has no opener; it usually puts one motive sentence in
+   the intro paragraph. See `AGENTS.md` → The ISV Meridian story → Story arcs.
+3. **Intro**: "In this lab, you'll <what>. This hands-on lab takes about <N> minutes to complete."
+4. **Opening for pages after page 1**, one of:
    - `## Before you start` when the page starts its own apps: "The terminals, and the applications
      running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab
      and look at which applications are running. If any are, … use the **Dapr CLI** window to stop
@@ -155,8 +176,8 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
    - A "Check that the application is running" section with an "If the application is not running"
      fallback that restarts it, when the page keeps the previous page's app
      (`dapr-secrets/2-component-and-parameters`).
-4. **Numbered sections** `## 1. Title`, `## 2. Title`, …
-5. **The run section** (the first section with Run blocks), in this order:
+5. **Numbered sections** `## 1. Title`, `## 2. Title`, …
+6. **The run section** (the first section with Run blocks), in this order:
 
    ```markdown
    > [!IMPORTANT]
@@ -194,13 +215,13 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
    The Run-button callout goes on every page that has Run blocks, at the top of the first such
    section and before the sentence that introduces the first command. The anchored `cd` comes
    before any relative `cd`; `check_doc_sync.py --require-anchored-cd` fails otherwise.
-6. **Commands**: name the window on each ("Use the **curl** window to send an order…"). JSON
+7. **Commands**: name the window on each ("Use the **curl** window to send an order…"). JSON
    responses end in `| jq`, and the expected output is a `json,nocopy` block after "Expected
    output:". Logs: the **Dev Dashboard** Logs page (pick the app, type a search term), not `tail`.
-7. **Callouts**: `[!IMPORTANT]` only for things the learner must do or must not skip; `[!NOTE]` for
+8. **Callouts**: `[!IMPORTANT]` only for things the learner must do or must not skip; `[!NOTE]` for
    asides (and the "Expand the language-specific instructions" lead-in); `[!WARNING]` for caveats
    such as an alpha API. No INFO type exists.
-8. **Containers a page starts**: remove any existing one first, so the block is safe to run again,
+9. **Containers a page starts**: remove any existing one first, so the block is safe to run again,
    and say so (`dapr-pubsub` page 6):
 
    ```bash
@@ -210,7 +231,7 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
 
    "The first line removes an existing container, so you can run this block again whenever you
    like."
-9. **Last numbered section**: `## N. Stop the applications` with "Use the **Dapr CLI** window to stop
+10. **Last numbered section**: `## N. Stop the applications` with "Use the **Dapr CLI** window to stop
    the applications by pressing `Ctrl+C`." Leave it out only when the next page reuses the running
    app; then that page's "What's next?" says the app keeps running (`dapr-secrets` page 1), and the
    next page opens with the "is it running" check.
@@ -227,6 +248,15 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
 In the next lab you'll <what>.
 ```
 
+In a track with a full arc, two things change (the closing rule in `AGENTS.md` → Story arcs):
+
+- Device 3: a story-closing line goes first after the `---`, either as its own line before the
+  concept sentence or merged into it, for example by ending on the question the next page answers.
+  The two-paragraph rule governs the opener only, so a merged closing is fine.
+- Device 4: "What's next?" is also a story beat: it carries the story beat forward, leading with the officer's need or weaving it into what the
+  learner does next. Naming the officer is optional. A light arc and motive sentences leave the
+  closing exactly as above.
+
 ### The final page
 
 - Intro: "In this final lab, you'll <what>. This hands-on lab takes about <N> minutes to complete.
@@ -234,6 +264,10 @@ In the next lab you'll <what>.
   sentence only with a badge).
 - After the last section: `---`, a paragraph on what the learner proved, "Here is what you did in
   this track:" and a numbered list with one `**<Page title>:** <what you did>` line per page.
+- In a track with a full arc, a story `##` heading goes above the recap (`dapr-workflows-actors`:
+  `## Your report to the captain`), and "Here is what you did in this track:" stays under it. The list keeps one item per page and keeps the technical
+  content: each item names the Dapr concept and adds what happened in the story. The checklist,
+  next steps, badge and feedback below it stay as they are.
 - `## Collect your badge & provide feedback` (or `## Feedback and further learning` without a badge),
   then "Congratulations! 🎉 You've completed the Dapr University <topic> learning track! Click
   **Finish & Exit** below to finish the lab 🚀."

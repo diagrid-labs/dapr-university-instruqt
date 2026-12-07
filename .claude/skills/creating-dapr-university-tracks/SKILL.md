@@ -104,7 +104,8 @@ commit or something the image lacks.
 ## Assignment quick reference
 
 Every page: an **H1** equal to its `pages.hcl` title; an intro ending "This hands-on lab takes
-about N minutes to complete."; numbered `## N. Title` sections; `---` and a close. Full anatomy,
+about N minutes to complete." (themed arc tracks put a story opener that leads with an italic *Ship's log* tag above it);
+numbered `## N. Title` sections; `---` and a close. Full anatomy,
 including the final page, in reference.md → Page anatomy.
 
 **Annotations.** Ask: does the learner execute it, paste it, or only read it?
@@ -193,7 +194,8 @@ test tags and CI matrix legs. A language the image lacks is a module change.
 
 ## Checklist
 
-- [ ] `main.hcl`: description (learn bullets, rounded-down minutes line, sandbox line, badge lines
+- [ ] `main.hcl`: description in the start-page order (reference.md → main.hcl: learn bullets,
+      rounded-down minutes line, sandbox line, story brief where the track has a frame, badge lines
       only with a badge), settings, layout, one chapter, one `page` entry per page
 - [ ] `pages.hcl` titles equal the page H1s; `layouts.hcl` and `tabs.hcl` copied from `dapr-secrets` (no `broker` layout or `rabbitmq` service)
 - [ ] `versions.hcl`: `dapr_runtime_version`, `tracks_src_ref`, `module "sandbox"` with an exact,

@@ -1,5 +1,7 @@
 # Monitor
 
+*Ship's log, ISV Meridian.* Before a jump, someone stands at the core gauge and reads it down from 1240K to 1000K, one check at a time. Okafor wants that watch off the crew: a console that checks, waits and reports on its own.
+
 In this lab, you'll run a workflow that checks the warp core until it is stable, waits between checks, and restarts itself. This hands-on lab takes about 6 minutes to complete.
 
 ## Before you start
@@ -316,8 +318,8 @@ Use the **Dapr CLI** window to stop the application by pressing `Ctrl+C`.
 
 ---
 
-You ran a workflow that checks, waits on a durable timer and restarts itself with continue-as-new, until the core was stable.
+You ran a workflow that checks, waits on a durable timer and restarts itself with continue-as-new, until the core was stable. Nothing in the pre-jump sequence needs a person now, except the one thing that should: the call that stays with Captain Ilsa Varn.
 
 ## What's next?
 
-In the next lab you'll make a workflow wait for a person: human in the loop, where a jump needs approval before it goes ahead.
+In the next lab you'll make the console wait for the captain on its own: human in the loop, an external event with a timeout, so a jump can be approved, denied or left unanswered.

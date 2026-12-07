@@ -177,10 +177,10 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 
 | Crew member | Role | Where |
 | --- | --- | --- |
-| Captain Ilsa Varn | Commanding officer. Authorizes warp jumps. | `dapr-workflow-101` page 5 (`"officer": "Captain Ilsa Varn"` in the authorize request); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and pages 1 and 5 (story) |
+| Captain Ilsa Varn | Commanding officer. Authorizes warp jumps. | `dapr-workflow-101` page 5 (`"officer": "Captain Ilsa Varn"` in the authorize request) and pages 4 and 5 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and page 5 (story) |
 | Commander Anja Lindqvist | First officer, on the bridge. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` page 3 (story) |
-| Lieutenant Commander Dayo Okafor | Chief engineer. Runs the engineering console. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and every page (story) |
-| Ensign Mira Varga | Navigation officer. Plots courses. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`) |
+| Lieutenant Commander Dayo Okafor | Chief engineer. Runs the engineering console. | `dapr-workflow-101` start screen and pages 1, 2, 4, 5 and 6 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and every page (story) |
+| Ensign Mira Varga | Navigation officer. Plots courses and scans the route. | `dapr-workflow-101` pages 3 and 6 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`) |
 
 **The ship systems.**
 
@@ -213,6 +213,46 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 - Use the same names in every language. Workflows, activities, endpoints, log lines and outputs match across .NET, Python, Java and TypeScript, so the track-tester suites and the assignment text work for all of them.
 - Use fixed values (hazard scores, temperatures, signal strengths) so every run and every language prints the same output, which the suites assert on.
 - Add any new crew member, system or place to the tables above in the same PR.
+
+**Story arcs.** A themed track can carry a narrative arc, so a learner is pulled from page to page and not just handed the ship's names. Seven rules:
+
+1. **Two frames.** *Mission*: a goal up front, each page an obstacle, the last page reaches it. *Investigation*: a question up front, each page part of the answer, the last page resolves it. Pick the frame by what the pages already do. A track whose pages are comparisons or independent demos may take neither.
+2. **Three levels.** *Full arc* uses all six devices. *Light arc* uses devices 1, 2 and 6. *Motive sentences* use device 6 only. Pick by whether the track teaches a judgment or an API surface.
+3. **The two-paragraph rule.** At the top of a page, the story paragraph comes first, then the concept paragraph, never interleaved. The rule governs the opener only. Below the closing `---`, the story line and the concept summary may share one paragraph.
+4. **Length.** Two to three short, present-tense sentences per page. No jokes that depend on wordplay, because many learners read English as a second language.
+5. **Self-contained.** No page references another track. The shared world travels through naming only. The one exception is the start page's prerequisites line (start-page order item 4), which may name the tracks to take first.
+6. **Start-page order.** Every themed lab's `main.hcl` description follows the order below.
+7. **A per-track arc row** in the table below: the track, its frame, its level and its mission or question in one line. Add the row in the PR that writes the arc.
+
+The six devices, taken from `dapr-workflows-actors`:
+
+| # | Device | Where |
+| --- | --- | --- |
+| 1 | Start-screen brief: the situation, the stakes, who assigns the job | `main.hcl` `description` |
+| 2 | Opener with the italic *Ship's log, ISV Meridian.* lead, 2 to 3 sentences. The italics are on the lead, not the whole paragraph | top of each `assignment.md`, in its own paragraph above "In this lab, you'll…" |
+| 3 | Story-closing line | first line after the `---`, before the concept summary, or merged into it |
+| 4 | "What's next" that is also a story beat | the `## What's next?` section |
+| 5 | Final recap under a story heading, keeping the technical content | the last page, a story `##` heading above "Here is what you did in this track:" |
+| 6 | A named officer supplying the motive | inside devices 1 to 3; device 4 may name the officer but needn't |
+
+The start-page order for the `main.hcl` description:
+
+1. Action line (italic): Start, about three minutes, fullscreen tip.
+2. "In this self-paced track, you'll learn:" bullets.
+3. Time estimate, sandbox and idle rules.
+4. Prerequisites, where they apply.
+5. The story brief: the situation, the stakes, who assigns the job. Present only where the track has a frame.
+6. Badge line and image.
+7. Art iframe, last.
+
+Items 1 to 4 are what the learner skims before clicking Start. Items 5 to 7 are what they read while the sandbox boots. Keep the story above the badge and the iframe, which both push content down. Don't add new raw HTML to the description.
+
+**The arcs.** One row per track that has an arc. A track not listed here has none.
+
+| Track | Frame | Level | Mission or question |
+| --- | --- | --- | --- |
+| `dapr-workflows-actors` | Investigation | Full arc | Why do the hull sensors in section A disagree? |
+| `dapr-workflow-101` | Mission | Full arc | Get the engineering console ready for a long-range jump. |
 
 ## Track & challenge anatomy
 

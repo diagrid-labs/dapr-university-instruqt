@@ -1,5 +1,7 @@
 # Workflow management
 
+*Ship's log, ISV Meridian.* The long-range jump is under way, ten legs of it, and the bridge keeps changing its mind. Okafor needs to hold a jump while they argue, let it carry on again, abandon one outright and clear the records when it's over.
+
 In this final lab, you'll manage a long jump from the outside: pause it, resume it, terminate it and purge its history, first through the app's endpoints and then with the Dapr CLI. This hands-on lab takes about 8 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
 
 ## Before you start
@@ -611,16 +613,18 @@ Use the **Dapr CLI** window to stop the application by pressing `Ctrl+C`.
 
 ---
 
-You managed workflows from the outside: you paused and resumed a jump without losing a leg, terminated another, and purged the history of finished jumps, through the app's workflow client and with the Dapr CLI.
+You managed workflows from the outside: you paused and resumed a jump without losing a leg, terminated another, and purged the history of finished jumps, through the app's workflow client and with the Dapr CLI. That was the last gap. The console prepares a jump, watches the core, waits for the captain and answers the bridge while a jump runs, which is the console Okafor asked you for.
+
+## Okafor's handover to the next watch
 
 Here is what you did in this track:
 
-1. **Durable execution:** you stopped the app in the middle of a workflow, started it again, and watched the workflow carry on from the last completed step.
-2. **Task chaining:** a workflow ran four activities in order, each one's output the next one's input.
-3. **Fan-out/fan-in:** a workflow started five sensor scans at the same time, waited for all of them and combined the results.
-4. **Monitor:** a workflow checked the warp core until it was stable, with a durable timer between checks and continue-as-new to keep its history small.
-5. **Human in the loop:** a workflow waited for the captain's authorization, an external event with a timeout, and handled approval, denial and no answer.
-6. **Workflow management:** you paused, resumed, terminated and purged jumps through the workflow client and with the Dapr CLI.
+1. **Durable execution:** you stopped the app in the middle of a workflow, started it again, and watched the workflow carry on from the last completed step, so a power trip no longer sends the warp-core charge back to stage one.
+2. **Task chaining:** a workflow ran four activities in order, each one's output the next one's input, so a run plots, charges, aligns and engages without a hand on the console.
+3. **Fan-out/fan-in:** a workflow started five sensor scans at the same time, waited for all of them and combined the results, so Varga gets one verdict for the route instead of five scores in turn.
+4. **Monitor:** a workflow checked the warp core until it was stable, with a durable timer between checks and continue-as-new to keep its history small, so nobody stands at the gauge any more.
+5. **Human in the loop:** a workflow waited for the captain's authorization, an external event with a timeout, and handled approval, denial and no answer, so the one decision that belongs to a person stays with a person.
+6. **Workflow management:** you paused, resumed, terminated and purged jumps through the workflow client and with the Dapr CLI, so a ten-leg jump can be held, released or abandoned while it runs.
 
 ## Collect your badge & provide feedback
 

@@ -1,5 +1,7 @@
 # Human in the loop
 
+*Ship's log, ISV Meridian.* Captain Ilsa Varn authorizes every jump, and she isn't always on the bridge when the course is plotted. The console has no way to hold a run open for her, so a plotted course is thrown away and worked out again later. Okafor wants a run that stops for the captain, then continues, refuses or gives up.
+
 In this lab, you'll run a workflow that waits for the captain to authorize a jump. You'll approve one jump, deny another and let a third one time out. This hands-on lab takes about 8 minutes to complete.
 
 ## Before you start
@@ -445,8 +447,8 @@ Use the **Dapr CLI** window to stop the application by pressing `Ctrl+C`.
 
 ---
 
-You made a workflow wait for a person: it waited for the captain's decision, continued on approval or denial, and gave up when no answer came in time.
+You made a workflow wait for a person: it waited for the captain's decision, continued on approval or denial, and gave up when no answer came in time. The console runs a jump start to finish on its own. The long-range jump on the schedule is ten legs, though, and the bridge won't leave it alone for all of them.
 
 ## What's next?
 
-In the next lab you'll manage a running workflow from the outside: pause, resume, terminate and purge a long jump.
+In the next lab you'll steer that ten-leg jump while it runs: pause, resume, terminate and purge a workflow from the outside.
