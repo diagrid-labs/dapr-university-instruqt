@@ -1,6 +1,6 @@
 # A workflow of agents
 
-In this final lab, you'll run a workflow that calls two agents as child workflows: a triage agent that looks up the customer, and an expert agent that writes a recommendation. You'll follow the parent workflow and both child workflows on the Dev Dashboard. This hands-on lab takes about 8 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
+In this final lab, you'll run a workflow that calls two agents as child workflows: a triage agent that looks up the customer, and an expert agent that writes a recommendation. You'll follow the parent workflow and both child workflows on the Dapr Dev Dashboard. This hands-on lab takes about 8 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
 
 ## Before you start
 
@@ -99,9 +99,9 @@ The words will differ. What matters is the structure:
 - The workflow printed `Triage result`, and only then did the expert agent run and the workflow print `Recommendation`.
 - The workflow finished with `Final Recommendation`. The `Triage result` line can show up twice, because Dapr replays the workflow code to rebuild its state.
 
-## 5. See the workflows on the Dev Dashboard
+## 5. See the workflows on the Dapr Dev Dashboard
 
-Open the **Dev Dashboard** tab and go to the **Workflows** page. The **Workflow executions** list shows the parent, `support_workflow`, with the app `workflow` and the status `COMPLETED`. If you ran the workflow before, each run has its own rows: pick the newest `support_workflow` row. Switch on **Show child workflows** to see the other two rows:
+Open the **Dapr Dev Dashboard** tab and go to the **Workflows** page. The **Workflow executions** list shows the parent, `support_workflow`, with the app `workflow` and the status `COMPLETED`. If you ran the workflow before, each run has its own rows: pick the newest `support_workflow` row. Switch on **Show child workflows** to see the other two rows:
 
 - `dapr.agents.triage_agent.workflow` in the app `triage-agent`
 - `dapr.agents.expert_agent.workflow` in the app `expert-agent`

@@ -1,4 +1,4 @@
-"""Tests for dev_dashboard.py against a local HTTP server that answers like Dev Dashboard 0.0.32.
+"""Tests for dev_dashboard.py against a local HTTP server that answers like Dapr Dev Dashboard 0.0.32.
 
 The bodies are trimmed copies of real responses, recorded with the actors demos running
 (daily-work notes 2026-11-30-actors-track-dashboard.md). The `sensor-grid` actor pages and the

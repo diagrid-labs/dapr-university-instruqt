@@ -4,7 +4,7 @@ In this lab, you'll let an app store, query and purge rows in PostgreSQL through
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the apps in this lab. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the apps in this lab. Then go back to the **Editor** tab.
 
 ## 1. Where the database comes from
 
@@ -185,7 +185,7 @@ dapr run -f .
 
 ###
 
-Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 The **Dapr CLI** window should show this line when the sidecar has started. The gRPC port can differ, and your application's logs follow:
 
@@ -195,7 +195,7 @@ The **Dapr CLI** window should show this line when the sidecar has started. The 
 
 ## 4. Store and read readings
 
-On the **Logs** page of the **Dev Dashboard** tab, select `engineering` and search for `engineering`. The readings in your log will differ:
+On the **Logs** page of the **Dapr Dev Dashboard** tab, select `engineering` and search for `engineering`. The readings in your log will differ:
 
 ```text,nocopy
 == APP - engineering == engineering cleared warp_core_readings for a fresh run
@@ -268,7 +268,7 @@ This is the price of a binding: it hands you the database's answer with very lit
 
 ## 6. Purge old readings
 
-Every 30 seconds the `purge-old-readings` cron binding calls the app, and the app runs an `exec` with `DELETE FROM warp_core_readings WHERE recorded_at < now() - interval '1 minute'`. On the **Logs** page of the **Dev Dashboard** tab, search for `purged`:
+Every 30 seconds the `purge-old-readings` cron binding calls the app, and the app runs an `exec` with `DELETE FROM warp_core_readings WHERE recorded_at < now() - interval '1 minute'`. On the **Logs** page of the **Dapr Dev Dashboard** tab, search for `purged`:
 
 ```text,nocopy
 == APP - engineering == engineering purged old readings

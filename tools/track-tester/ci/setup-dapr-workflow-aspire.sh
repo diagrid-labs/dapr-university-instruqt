@@ -4,7 +4,7 @@
 # in dapr-workflow-aspire/scripts/lab-setup.sh). The learner builds the app from scratch in the
 # demo repo's workflow-aspire/ folder; the suites rebuild it from the assignments. On top of the
 # Dapr setup that the other 2.0 labs share, this installs the two tools the AppHost runs: the Aspire
-# CLI at the lab's pin and the Dev Dashboard binary at the module's pin (the sandbox image has it).
+# CLI at the lab's pin and the Dapr Dev Dashboard binary at the module's pin (the sandbox image has it).
 # .NET 10 comes from the workflow's setup-dotnet step.
 set -euo pipefail
 
@@ -12,7 +12,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 LAB_DIR="$REPO_ROOT/dapr-workflow-aspire"
 READ_PIN="$REPO_ROOT/tools/track-tester/ci/read_pin.py"
 TRACKS_SRC_DIR="${TRACKS_SRC_DIR:-$HOME/university-labs}"
-# The Aspire CLI and the Dev Dashboard go here, not on a system path: no sudo, and a developer's
+# The Aspire CLI and the Dapr Dev Dashboard go here, not on a system path: no sudo, and a developer's
 # own `aspire` (often another version) stays as it is. CI puts the folder first on PATH.
 TOOLS_BIN="${ASPIRE_LAB_TOOLS_BIN:-$HOME/.aspire-lab/bin}"
 
@@ -90,7 +90,7 @@ if [ "$(aspire_version)" != "$LAB_ASPIRE_CLI_VERSION" ]; then
   exit 1
 fi
 
-# 5. The Dev Dashboard binary at the module's pin: the AppHost starts `diagrid-dev-dashboard` as an
+# 5. The Dapr Dev Dashboard binary at the module's pin: the AppHost starts `diagrid-dev-dashboard` as an
 # executable resource, as the sandbox image provides it.
 case "$(uname -s)" in
   Linux) dd_os=linux ;;
@@ -148,6 +148,6 @@ if [ "${RUNNING_RUNTIME%.*}" != "${DAPR_RUNTIME_VERSION%.*}" ]; then
   exit 1
 fi
 
-echo "Setup complete. TRACKS_SRC_DIR=$TRACKS_SRC_DIR, Aspire CLI $LAB_ASPIRE_CLI_VERSION and Dev Dashboard $DEV_DASHBOARD_VERSION in $TOOLS_BIN, expecting Dapr ${DAPR_CLI_VERSION%.*}.x"
+echo "Setup complete. TRACKS_SRC_DIR=$TRACKS_SRC_DIR, Aspire CLI $LAB_ASPIRE_CLI_VERSION and Dapr Dev Dashboard $DEV_DASHBOARD_VERSION in $TOOLS_BIN, expecting Dapr ${DAPR_CLI_VERSION%.*}.x"
 echo "Local runs: export PATH=\"$TOOLS_BIN:\$PATH\" before running the suites."
 dapr --version

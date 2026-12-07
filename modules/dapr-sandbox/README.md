@@ -11,7 +11,7 @@ Diagrid's Dapr Dev Dashboard, with package caches (NuGet, Maven, uv and npm, fil
 secrets, pubsub, bindings and workflow demos) and container images pre-pulled (the `dapr init`
 images, Vault for the secrets lab, RabbitMQ for the pubsub lab and Postgres for the bindings lab;
 the list is `PREWARM_IMAGES` in `scripts/prewarm.sh`). code-server and
-the Dev Dashboard are only installed; the lab setup starts them for the Editor and Dev Dashboard
+the Dapr Dev Dashboard are only installed; the lab setup starts them for the Editor and Dapr Dev Dashboard
 tabs. Versions are pinned in `versions.hcl`. The module runs a shared setup first
 (`sandbox-setup.sh`, below); the lab adds its own steps through `lab_startup_script`.
 
@@ -35,7 +35,7 @@ Every lab needs the same boot steps, so the module does them before the lab scri
 resolvers when the VM's resolver does not answer; overridable with `LAB_RESOLV_CONF` and
 `LAB_DOCKER_DAEMON_JSON` for tests), an HTTPS probe of github.com, the clone of `demo_repo_url`
 at `demo_repo_ref` into `/root/university-labs` (only when absent), code-server on port
-8888 opened on `/root/university-labs/<editor_folder>`, the Dev Dashboard on port 9090,
+8888 opened on `/root/university-labs/<editor_folder>`, the Dapr Dev Dashboard on port 9090,
 and `dapr init --runtime-version <dapr_runtime_version>` (skipped when the Dapr containers already
 run). The script lives in the image at `/usr/local/lib/dapr-sandbox/sandbox-setup.sh` and the
 startup script exports the four inputs as `DAPR_RUNTIME_VERSION`, `DEMO_REPO_URL`,

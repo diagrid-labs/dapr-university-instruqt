@@ -16,12 +16,12 @@ variable "tracks_src_ref" {
 # `instruqt lab validate` cannot resolve registry sources, so validate through
 # tools/track-tester/ci/validate-lab.sh, which swaps in a local copy of the module.
 # The module's shared setup (sandbox-setup.sh in the image: Docker/DNS wait, demo clone, Editor,
-# Dev Dashboard, dapr init) runs first. The lab script is seed-vault.sh (defines seed_vault)
+# Dapr Dev Dashboard, dapr init) runs first. The lab script is seed-vault.sh (defines seed_vault)
 # followed by lab-setup.sh (calls it); the module inlines it into the VM startup script after the
 # shared setup because the lab's files are not on the VM.
 # 2.0.0 is breaking against 1.x: new required inputs (dapr_runtime_version, demo_repo_ref,
 # editor_folder) and a new image (jq, RabbitMQ image, pubsub caches).
-# 3.2.0 pre-pulls Dapr runtime 1.19.2; 3.3.1 has Dev Dashboard 0.0.32 (image dapr-sandbox-8:v1).
+# 3.2.0 pre-pulls Dapr runtime 1.19.2; 3.3.1 has Dapr Dev Dashboard 0.0.32 (image dapr-sandbox-8:v1).
 # 3.3.0 is published but broken: its image has no sandbox-setup.sh, so never pin it.
 # Publish a new module version in Instruqt (Building blocks > Modules > Publish version) BEFORE
 # merging a change to `version` here. Every push syncs the lab and resolves this exact version; a

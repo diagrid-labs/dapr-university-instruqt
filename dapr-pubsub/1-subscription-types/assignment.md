@@ -146,7 +146,7 @@ dapr run -f .
 > [!IMPORTANT]
 > Wait until all three applications are running before continuing. The Java applications can take a little longer to start.
 >
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `order-api`, `shipping` and `invoicing` are ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+> Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: `order-api`, `shipping` and `invoicing` are ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
 
 The **Dapr CLI** window should show these lines when the sidecars have started. The port numbers can differ, and your applications' logs follow:
 
@@ -174,9 +174,9 @@ Expected output:
 }
 ```
 
-Both subscribers logged the order. `dapr run -f .` writes the log of every app and every sidecar to a file in the `.dapr/logs` folder of the app, and the **Dev Dashboard** reads those files for you, with a search bar to find a line:
+Both subscribers logged the order. `dapr run -f .` writes the log of every app and every sidecar to a file in the `.dapr/logs` folder of the app, and the **Dapr Dev Dashboard** reads those files for you, with a search bar to find a line:
 
-1. Open the **Dev Dashboard** tab and go to the **Logs** page.
+1. Open the **Dapr Dev Dashboard** tab and go to the **Logs** page.
 2. Select `shipping` in the application drop-down.
 3. Type `o-1001` in the search bar.
 
@@ -269,7 +269,7 @@ Expected output:
 }
 ```
 
-The app answers with the status `DROP`. On the **Logs** page of the **Dev Dashboard** tab, select `shipping` and search for `unreadable`:
+The app answers with the status `DROP`. On the **Logs** page of the **Dapr Dev Dashboard** tab, select `shipping` and search for `unreadable`:
 
 ```text,nocopy
 == APP - shipping == shipping dropped unreadable event

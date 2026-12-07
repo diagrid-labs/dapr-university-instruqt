@@ -4,7 +4,7 @@ In this lab, you'll run two apps that have the same code and read from the same 
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between pages. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example the `nested-demo` sidecar from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between pages. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example the `nested-demo` sidecar from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. Then go back to the **Editor** tab.
 
 ## 1. Two apps, one store
 
@@ -83,7 +83,7 @@ dapr run -f .
 
 ###
 
-Wait until `app-a` and `app-b` show a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `app-a` and `app-b` show a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 The **Dapr CLI** window should show these lines when the sidecars have started. The port numbers can differ, and your applications' logs follow:
 

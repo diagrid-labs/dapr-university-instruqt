@@ -73,7 +73,7 @@ checklist for this build.
     invocation and insert the answer into `comms_log`. `GET /comms/status` turns from `SEARCHING`
     to `ESTABLISHED` after about 30 seconds.
   - Ports, the same in every language: `engineering` 5201 / Dapr HTTP 3520, `subspace-beacon`
-    5202 / 3521, Postgres 5432. None of them clash with the Editor (8888) or Dev Dashboard (9090).
+    5202 / 3521, Postgres 5432. None of them clash with the Editor (8888) or Dapr Dev Dashboard (9090).
   - Folder names: PascalCase for .NET (`Demo1-CronTrigger/Engineering`), kebab-case for Python and
     Java (`demo1-cron-trigger/engineering`). Java uses Spring Boot 4.0.8, as the pubsub demos do.
   - Demos 2 to 4 clear their own table at startup and log
@@ -139,7 +139,7 @@ version with `editor_folder = "bindings"` and
 `lab_startup_script = "${file("scripts/start-postgres.sh")}\n${file("scripts/lab-setup.sh")}"`
 (the `dapr-secrets` pattern with `seed-vault.sh`).
 
-**Tabs and layout:** the same as `dapr-secrets`: Editor and Dev Dashboard on top, **Dapr CLI** and
+**Tabs and layout:** the same as `dapr-secrets`: Editor and Dapr Dev Dashboard on top, **Dapr CLI** and
 **curl** terminals side by side below. The terminals' `working_directory` and the Editor folder are
 `/root/university-labs/bindings`.
 
@@ -168,10 +168,10 @@ explore.
 
 **Each page** follows the skill's page anatomy: H1 equal to the `pages.hcl` title, intro ending
 "This hands-on lab takes about N minutes to complete.", `## Before you start` on pages 2 to 4
-(check the Dev Dashboard, stop running apps with `Ctrl+C`), numbered `## N.` sections, the run
+(check the Dapr Dev Dashboard, stop running apps with `Ctrl+C`), numbered `## N.` sections, the run
 section with the Run-button `[!IMPORTANT]`, the anchored `cd /root/university-labs/bindings`, the
 `dapr run -f .` `[!IMPORTANT]` with both folder spellings, one `<details>` per language for opening
-code, the "Wait until … running" `[!IMPORTANT]` pointing at the Dev Dashboard, `## N. Stop the
+code, the "Wait until … running" `[!IMPORTANT]` pointing at the Dapr Dev Dashboard, `## N. Stop the
 applications`, `---`, and a "What's next?" paragraph. Everything that is the same in every language
 (curl, SQL, expected output, YAML) stays outside the `<details>` blocks. JSON through `| jq`, shown
 as `json,nocopy`.
@@ -180,7 +180,7 @@ as `json,nocopy`.
 
 | # | Page (folder) | Min | What the learner does and sees |
 |---|---|---|---|
-| 1 | Cron input binding (`1-cron-input-binding`) | 6 | What a binding is, and input vs output. Opens `resources/warp-core-scan.yaml` and the handler. Runs Demo 1 and reads the scan lines in the Dev Dashboard Logs page. Learns that the component name is the route and that the app holds no Dapr code for it. Edits the schedule to `@every 3s` in the Editor, restarts, sees faster scans; the page states what the file should read afterwards. A `[!NOTE]` on the README's resilience finding: a failing handler is not retried and the schedule does not shift. |
+| 1 | Cron input binding (`1-cron-input-binding`) | 6 | What a binding is, and input vs output. Opens `resources/warp-core-scan.yaml` and the handler. Runs Demo 1 and reads the scan lines in the Dapr Dev Dashboard Logs page. Learns that the component name is the route and that the app holds no Dapr code for it. Edits the schedule to `@every 3s` in the Editor, restarts, sees faster scans; the page states what the file should read afterwards. A `[!NOTE]` on the README's resilience finding: a failing handler is not retried and the schedule does not shift. |
 | 2 | PostgreSQL output binding (`2-postgres-output-binding`) | 8 | Where the database comes from, and a table list. Opens `../resources/ship-db.yaml` and the `dapr.yaml` `resourcesPaths` (shared plus own folder). Runs Demo 2, sees `stored reading` lines. `curl` `/readings?minTemp=900`, then `SELECT` from `warp_core_readings`. Opens the `query` code and sees the array-of-arrays answer and the `sql` / `params` metadata. Sees `purged old readings` and, after a minute, the oldest rows gone. |
 | 3 | State API vs binding (`3-state-vs-binding`) | 7 | Runs Demo 3. `curl` `/state/wc-0001` and `/readings`. `\d state`, `\d warp_core_readings` and `SELECT key, value FROM state LIMIT 2`. Sees that Dapr owns `state` and prefixes keys with `engineering||`, and that `warp_core_readings` has the schema the learner chose. Ends with the README's comparison table and a one-paragraph "when to use which". |
 | 4 | Combining bindings with service invocation (`4-subspace-beacon`) | 7 | Two apps. Opens `beacon-ping.yaml` (and why it has `scopes`) and the `engineering` handler's three steps. Runs Demo 4. Watches the signal firm up in the logs, `curl` `/comms/status` until `ESTABLISHED`, `SELECT` from `comms_log`. Closes the track. |

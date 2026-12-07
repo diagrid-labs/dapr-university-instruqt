@@ -4,7 +4,7 @@ In this final lab, you'll run two Dapr applications using the Dapr CLI and see h
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If the applications from the previous labs, `order-processor` and `checkout` (lab 4) or `myapp` (lab 3), are still listed, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If the applications from the previous labs, `order-processor` and `checkout` (lab 4) or `myapp` (lab 3), are still listed, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. Then go back to the **Editor** tab.
 
 ## 1. Choose a language
 
@@ -210,7 +210,7 @@ dapr run -f .
 
 ###
 
-Wait until `order-processor-sdk` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue. `checkout-sdk` stops after it has published its messages, so it shows `app down`.
+Wait until `order-processor-sdk` shows a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue. `checkout-sdk` stops after it has published its messages, so it shows `app down`.
 
 The **Dapr CLI** window should show these lines when the sidecars have started. The port numbers can differ, and your applications' logs follow:
 
@@ -224,9 +224,9 @@ The **Dapr CLI** window should show these lines when the sidecars have started. 
 
 ## 7. Read the logs
 
-Regardless of the language you use, the logs should contain statements from the `order-processor-sdk` and `checkout-sdk` apps. `dapr run -f .` writes the log of every app and every sidecar to a file in the `.dapr/logs` folder of the app, and the **Dev Dashboard** reads those files for you:
+Regardless of the language you use, the logs should contain statements from the `order-processor-sdk` and `checkout-sdk` apps. `dapr run -f .` writes the log of every app and every sidecar to a file in the `.dapr/logs` folder of the app, and the **Dapr Dev Dashboard** reads those files for you:
 
-1. Open the **Dev Dashboard** tab and go to the **Logs** page.
+1. Open the **Dapr Dev Dashboard** tab and go to the **Logs** page.
 2. Select `checkout-sdk` in the target drop-down and look at its `app` log.
 3. Then select `order-processor-sdk` and look at its `app` log. The `daprd` chip shows the log of its sidecar.
 
@@ -248,9 +248,9 @@ The `Subscriber received` line looks different per language. The .NET line is sh
 
 ## 8. Inspect the subscription
 
-The `order-processor-sdk` application told its sidecar which topic to subscribe to, and the **Dev Dashboard** shows what the sidecar knows about it.
+The `order-processor-sdk` application told its sidecar which topic to subscribe to, and the **Dapr Dev Dashboard** shows what the sidecar knows about it.
 
-1. Open the **Dev Dashboard** tab and go to the **Subscriptions** page.
+1. Open the **Dapr Dev Dashboard** tab and go to the **Subscriptions** page.
 2. Find the row of `order-processor-sdk`. It shows the pub/sub component `orderpubsub` and the topic `orders`, the route that handles the messages and the type of the subscription. The demos in this lab use programmatic subscriptions, which are defined in the application code.
 
 ## 9. Publish a message from the dashboard
@@ -281,9 +281,9 @@ Here is what you did in this track:
 
 1. **What is Dapr?:** you learned what Dapr is and how its building blocks fit together.
 2. **The Dapr CLI:** you checked the preinstalled Dapr CLI and the result of `dapr init`.
-3. **State management:** you saved and read state with the State Management API and inspected it on the Dev Dashboard.
+3. **State management:** you saved and read state with the State Management API and inspected it on the Dapr Dev Dashboard.
 4. **Service invocation:** you ran two applications where `checkout` calls `order-processor` through its Dapr appID.
-5. **Pub/Sub:** you published messages to a topic and received them in a subscriber, and published one from the Dev Dashboard.
+5. **Pub/Sub:** you published messages to a topic and received them in a subscriber, and published one from the Dapr Dev Dashboard.
 
 ## Collect your badge & provide feedback
 

@@ -88,7 +88,7 @@ if [ "${RUNNING_RUNTIME%.*}" != "${DAPR_RUNTIME_VERSION%.*}" ]; then
   exit 1
 fi
 
-# 6. Install and start the Dev Dashboard at the image's pin, with the sandbox's arguments
+# 6. Install and start the Dapr Dev Dashboard at the image's pin, with the sandbox's arguments
 # (modules/dapr-sandbox/scripts/sandbox-setup.sh), so the suites' Dashboard checks read what a
 # learner sees. DEV_DASHBOARD_PORT moves it off 9090 on a machine where 9090 is taken; the suites
 # read DEV_DASHBOARD_URL (libraries/dev_dashboard.py).
@@ -119,9 +119,9 @@ else
     curl -s -o /dev/null "$DEV_DASHBOARD_URL/api/actors" && break
     sleep 1
   done
-  curl -fs -o /dev/null "$DEV_DASHBOARD_URL/api/actors" || { echo "ERROR: the Dev Dashboard did not start on $DEV_DASHBOARD_URL" >&2; exit 1; }
+  curl -fs -o /dev/null "$DEV_DASHBOARD_URL/api/actors" || { echo "ERROR: the Dapr Dev Dashboard did not start on $DEV_DASHBOARD_URL" >&2; exit 1; }
 fi
 
 echo "Setup complete. TRACKS_SRC_DIR=$TRACKS_SRC_DIR, expecting Dapr ${DAPR_CLI_VERSION%.*}.x"
 dapr --version
-echo "Dev Dashboard $DEV_DASHBOARD_VERSION on $DEV_DASHBOARD_URL"
+echo "Dapr Dev Dashboard $DEV_DASHBOARD_VERSION on $DEV_DASHBOARD_URL"

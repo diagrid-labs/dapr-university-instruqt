@@ -17,11 +17,11 @@ Before every warp jump, the warp core, life support and shields have to be check
 
 This is what you'll have at the end of the track:
 
-![The Aspire AppHost, apphost.cs, runs the engineering app with its Dapr sidecar, the Dev Dashboard and the Aspire dashboard. The sidecar saves the workflow history through the statestore component in the dapr_redis container, and the Dev Dashboard reads it from there.](https://www.diagrid.io/university-images/dapr-workflow-aspire/1-create-the-solution/architecture-v1.png)
+![The Aspire AppHost, apphost.cs, runs the engineering app with its Dapr sidecar, the Dapr Dev Dashboard and the Aspire dashboard. The sidecar saves the workflow history through the statestore component in the dapr_redis container, and the Dapr Dev Dashboard reads it from there.](https://www.diagrid.io/university-images/dapr-workflow-aspire/1-create-the-solution/architecture-v1.png)
 
-- `apphost.cs` is the AppHost. It starts the `engineering` app, its Dapr sidecar and the Dev Dashboard.
+- `apphost.cs` is the AppHost. It starts the `engineering` app, its Dapr sidecar and the Dapr Dev Dashboard.
 - The `statestore` component points the sidecar at the Redis container `dapr_redis`, which `dapr init` started in this sandbox. The sidecar saves the workflow history there.
-- You look at the running app in two places: the **Aspire** tab shows the resources and their logs, and the **Dev Dashboard** tab shows the workflows and their history. Both tabs show a connection error until you start the app in lab 3.
+- You look at the running app in two places: the **Aspire** tab shows the resources and their logs, and the **Dapr Dev Dashboard** tab shows the workflows and their history. Both tabs show a connection error until you start the app in lab 3.
 
 This track focuses on Aspire. If workflows and activities are new to you, take the [Dapr Workflow 101](https://www.diagrid.io/university/dapr-workflow) track first: it covers the concepts, such as durable execution and replay, in more depth.
 
@@ -151,7 +151,7 @@ builder.Build().Run();
 - `DistributedApplication.CreateBuilder(args)` creates the builder that you add resources to.
 - `builder.Build().Run()` starts every resource and the dashboard, and keeps running until you stop it.
 
-There are no resources yet, so `aspire run` would only start an empty dashboard. In lab 3 you'll add the `statestore` component, the `engineering` project with its Dapr sidecar, and the Dev Dashboard. `aspire.config.json` names `apphost.cs` as the AppHost when you run the CLI from inside `MeridianDiagnostics`. This track runs `aspire run` from the `workflow-aspire` folder instead, so in lab 3 you'll pass the AppHost with `--apphost`.
+There are no resources yet, so `aspire run` would only start an empty dashboard. In lab 3 you'll add the `statestore` component, the `engineering` project with its Dapr sidecar, and the Dapr Dev Dashboard. `aspire.config.json` names `apphost.cs` as the AppHost when you run the CLI from inside `MeridianDiagnostics`. This track runs `aspire run` from the `workflow-aspire` folder instead, so in lab 3 you'll pass the AppHost with `--apphost`.
 
 ## 6. Check your work
 

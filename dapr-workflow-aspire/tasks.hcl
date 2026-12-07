@@ -100,7 +100,7 @@ resource "task" "write_workflow" {
 }
 
 resource "task" "orchestrate" {
-  description = "Check that the AppHost describes the app and that the app and the Dev Dashboard answer"
+  description = "Check that the AppHost describes the app and that the app and the Dapr Dev Dashboard answer"
 
   config {
     target            = module.sandbox.output.vm
@@ -127,11 +127,11 @@ resource "task" "orchestrate" {
   }
 
   condition "dev_dashboard" {
-    description = "The Dev Dashboard answers on port 9090"
+    description = "The Dapr Dev Dashboard answers on port 9090"
 
     check {
       script          = "3-orchestrate-with-aspire/scripts/check-dev-dashboard.sh"
-      failure_message = "The Dev Dashboard does not answer on port 9090. Check in the Aspire tab (section 4) that the dev-dashboard resource is Running. If aspire run is not running, redo section 3, Start the app, in the Aspire CLI window."
+      failure_message = "The Dapr Dev Dashboard does not answer on port 9090. Check in the Aspire tab (section 4) that the dev-dashboard resource is Running. If aspire run is not running, redo section 3, Start the app, in the Aspire CLI window."
     }
   }
 }

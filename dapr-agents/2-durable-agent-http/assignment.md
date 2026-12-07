@@ -1,6 +1,6 @@
 # A durable agent with an HTTP endpoint
 
-In this lab, you'll run a `DurableAgent` with a weather tool behind an HTTP endpoint, start a task with `curl`, and follow its workflow on the Dev Dashboard. Then you'll stop the agent halfway through a task and see it finish after a restart. This hands-on lab takes about 9 minutes to complete.
+In this lab, you'll run a `DurableAgent` with a weather tool behind an HTTP endpoint, start a task with `curl`, and follow its workflow on the Dapr Dev Dashboard. Then you'll stop the agent halfway through a task and see it finish after a restart. This hands-on lab takes about 9 minutes to complete.
 
 ## Before you start
 
@@ -67,7 +67,7 @@ dapr run -f .
 > [!IMPORTANT]
 > Wait until the `durable-agent` application is running before continuing. This application keeps running until you stop it.
 >
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `durable-agent` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+> Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: `durable-agent` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
 
 The output is similar to:
 
@@ -146,9 +146,9 @@ A run takes about 10 seconds. If `runtime_status` says `RUNNING`, wait a moment 
 
 The agent's task is a workflow named `dapr.agents.WeatherAgent.workflow`, and `runtime_status` is `COMPLETED`.
 
-## 6. See the workflow on the Dev Dashboard
+## 6. See the workflow on the Dapr Dev Dashboard
 
-Open the **Dev Dashboard** tab and go to the **Workflows** page. The **Workflow executions** list has a row for the `dapr.agents.WeatherAgent.workflow` instance, with the app `durable-agent` and the status `COMPLETED`. If you ran an earlier task, it is in the list too: pick the row with the instance ID you printed above, or the newest one.
+Open the **Dapr Dev Dashboard** tab and go to the **Workflows** page. The **Workflow executions** list has a row for the `dapr.agents.WeatherAgent.workflow` instance, with the app `durable-agent` and the status `COMPLETED`. If you ran an earlier task, it is in the list too: pick the row with the instance ID you printed above, or the newest one.
 
 Select the instance. The details show the **Input** (your task), the **Output** (the answer) and the **Events**, the history of the workflow. The activities run in this order:
 
@@ -204,7 +204,7 @@ Use the **curl** window to check that the same instance has completed:
 curl -s localhost:5501/agent/instances/$INSTANCE_ID | jq
 ```
 
-The `runtime_status` is `COMPLETED` (wait a few seconds and run it again if it says `RUNNING`). On the Dev Dashboard **Workflows** page, open the instance: it has only one `call_llm` before `run_tool`, and one after. The LLM wasn't asked the same question twice.
+The `runtime_status` is `COMPLETED` (wait a few seconds and run it again if it says `RUNNING`). On the Dapr Dev Dashboard **Workflows** page, open the instance: it has only one `call_llm` before `run_tool`, and one after. The LLM wasn't asked the same question twice.
 
 ## 8. Stop the applications
 

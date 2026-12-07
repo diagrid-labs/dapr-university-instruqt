@@ -4,7 +4,7 @@ In this lab, you'll route orders to different endpoints based on their content, 
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example `order-api` and `shipping` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example `order-api` and `shipping` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. Then go back to the **Editor** tab.
 
 ## 1. Routes and a dead-letter topic
 
@@ -164,7 +164,7 @@ dapr run -f .
 
 ###
 
-Wait until `order-api` and `shipping` show a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `order-api` and `shipping` show a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 The **Dapr CLI** window should show these lines when the sidecars have started. The port numbers can differ, and your applications' logs follow:
 
@@ -205,7 +205,7 @@ Expected output:
 
 ## 5. Read the log
 
-Open the **Dev Dashboard** tab, go to the **Logs** page, select `shipping` in the application drop-down and type `order o-50` in the search bar. `shipping` logs the routing first, then the retries of the poison order, then its arrival on `orders-dead`. Wait a few seconds for the last line:
+Open the **Dapr Dev Dashboard** tab, go to the **Logs** page, select `shipping` in the application drop-down and type `order o-50` in the search bar. `shipping` logs the routing first, then the retries of the poison order, then its arrival on `orders-dead`. Wait a few seconds for the last line:
 
 ```text,nocopy
 == APP - shipping == shipping standard order o-5001

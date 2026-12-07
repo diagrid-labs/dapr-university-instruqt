@@ -5,7 +5,7 @@ resource "layout" "main" {
     instructions {}
   }
 
-  # Right side: one panel on top with two tabs, the Dev Dashboard and the Editor (open by default),
+  # Right side: one panel on top with two tabs, the Dapr Dev Dashboard and the Editor (open by default),
   # each replacing the other when selected; underneath, the two terminals side by
   # side, so both stay visible (the assignments' Run buttons only send commands to a terminal that
   # is shown on the current page). The terminal columns have no width so they share the row equally.
@@ -15,11 +15,11 @@ resource "layout" "main" {
     row {
       height = "60"
 
-      # Declared after the Dev Dashboard on purpose: with the Editor declared first and
-      # `active = true`, the lab still opened on the Dev Dashboard (the last tab in the panel).
+      # Declared after the Dapr Dev Dashboard on purpose: with the Editor declared first and
+      # `active = true`, the lab still opened on the Dapr Dev Dashboard (the last tab in the panel).
       tab "dev_dashboard" {
         target = resource.service.dev_dashboard
-        title  = "Dev Dashboard"
+        title  = "Dapr Dev Dashboard"
         active = false
       }
 

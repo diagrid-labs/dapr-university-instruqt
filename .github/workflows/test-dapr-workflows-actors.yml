@@ -193,7 +193,7 @@ jobs:
         with:
           python-version: '3.12'
       # Runs a full `dapr init` (Docker is preinstalled on ubuntu-latest), then fails if the runtime
-      # that came up is not the pinned MAJOR.MINOR, and starts the Dev Dashboard at the image's pin
+      # that came up is not the pinned MAJOR.MINOR, and starts the Dapr Dev Dashboard at the image's pin
       # with the sandbox's arguments: the suites check the Actor and Workflow pages' data through its
       # API. Actor and workflow state live in the Redis container that `dapr init` starts, reminders
       # in its Scheduler.

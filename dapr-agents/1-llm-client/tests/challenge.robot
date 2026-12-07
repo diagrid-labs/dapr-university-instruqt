@@ -3,7 +3,7 @@ Name              Ch1 LLM Client
 Documentation     Drift test for dapr-agents page 1: demo 1 runs `llm-client`, a script that sends one
 ...               prompt to the `llm-provider` conversation component through the Dapr Conversation
 ...               API and prints the answer after `Response:`. The suite starts the demo as the learner does (`dapr run -f .` in the demo folder),
-...               waits for the `Response:` line and checks that the Dev Dashboard lists the two
+...               waits for the `Response:` line and checks that the Dapr Dev Dashboard lists the two
 ...               components the page names for `llm-client`.
 ...
 ...               The words of the LLM answer are never asserted, only the `Response:` prefix and

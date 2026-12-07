@@ -6,7 +6,7 @@ In this lab, you'll run a workflow that chains four activities, with the result 
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the app in this lab. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the app in this lab. Then go back to the **Editor** tab.
 
 ## 1. The chain
 
@@ -111,7 +111,7 @@ dapr run -f .
 
 ###
 
-Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 ## 3. Start a jump
 
@@ -129,7 +129,7 @@ Expected output:
 }
 ```
 
-Open the **Dev Dashboard** tab, go to the **Workflows** page and select the `jump-001` instance of `JumpWorkflow`. Its **Event history** shows the chain, one step at a time:
+Open the **Dapr Dev Dashboard** tab, go to the **Workflows** page and select the `jump-001` instance of `JumpWorkflow`. Its **Event history** shows the chain, one step at a time:
 
 - An `ExecutionStarted` event. Its input has the jump ID and the destination.
 - For each activity, a `TaskScheduled` event with the activity's name, followed about a second later by a `TaskCompleted` event. The four activities appear in the order of the table above. Each one is scheduled only after the one before it has completed.
@@ -274,7 +274,7 @@ Expected output: the first start is accepted, the second one fails.
 }
 ```
 
-The Dapr sidecar refused the second start, so it never became part of the workflow's history. On the **Workflows** page, `jump-003` has a single `ExecutionStarted` event, from the first start. The reason for the refusal is only in the app's log. Go to the **Logs** page of the **Dev Dashboard** tab, select `engineering` and search for `workflow call failed`. The line ends with the reason: an active workflow with ID `jump-003` already exists.
+The Dapr sidecar refused the second start, so it never became part of the workflow's history. On the **Workflows** page, `jump-003` has a single `ExecutionStarted` event, from the first start. The reason for the refusal is only in the app's log. Go to the **Logs** page of the **Dapr Dev Dashboard** tab, select `engineering` and search for `workflow call failed`. The line ends with the reason: an active workflow with ID `jump-003` already exists.
 
 If you see `jump-003` twice instead, the first jump had already finished when the second start arrived, so the second start was accepted. That is the case below: the jump simply started over. Run the block again right after it to see the error.
 

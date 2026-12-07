@@ -11,7 +11,7 @@ with smoke tests in `tests/pubsub/`. This project turns them into a lab.
 
 `dapr-secrets` is the model for structure, instructions and verbosity. While building it, about 300
 lines of `dapr-secrets/scripts/lab-setup.sh` turned out to have nothing to do with secrets (Docker
-and DNS readiness, code-server, the Dev Dashboard, `dapr init`). A second lab would copy them.
+and DNS readiness, code-server, the Dapr Dev Dashboard, `dapr init`). A second lab would copy them.
 Instead they move into the shared `modules/dapr-sandbox` module now, and both labs use it.
 
 ## Goals
@@ -56,7 +56,7 @@ Instead they move into the shared `modules/dapr-sandbox` module now, and both la
 - `dapr-secrets/scripts/lab-setup.sh` does, in order: `HOME` and logging helpers, wait for Docker,
   the DNS workaround (public resolvers, Docker daemon DNS, Docker restart), an outbound HTTPS probe,
   install jq, clone `ai-agent-tracks-instruqt` at `TRACKS_SRC_REF`, start code-server on 8888 on the
-  `secrets` folder, start the Dev Dashboard on 9090, `dapr init`, then the secrets-only steps
+  `secrets` folder, start the Dapr Dev Dashboard on 9090, `dapr init`, then the secrets-only steps
   (generate `secrets.json`, seed Vault, background pre-build).
 - `ai-agent-tracks-instruqt/pubsub` at `37fccac`: the six demos. Same app IDs and ports in every
   language: `order-api` 5101 / Dapr HTTP 3510, `shipping` or `warehouse` 5102 / 3511, `invoicing`
@@ -74,7 +74,7 @@ Instead they move into the shared `modules/dapr-sandbox` module now, and both la
 - Wait for Docker, the DNS workaround, the outbound HTTPS probe.
 - Clone a demo repo at a pinned ref, with the retry loop and the "not at pinned ref" warning.
 - Start code-server on 8888 (with the same VS Code settings) on a lab-chosen folder.
-- Start the Dev Dashboard on 9090.
+- Start the Dapr Dev Dashboard on 9090.
 - `dapr init --runtime-version <version>`, skipped when the containers already run.
 
 **What stays in the lab:** everything about the lab's own topic. For `dapr-secrets`: generating
@@ -147,15 +147,15 @@ appears in the page 6 Run block and in `prewarm.sh`. The builder adds a check (p
 `lab-validate`, or the page 6 suite) that the two tags match, so the pre-pull cannot silently stop
 helping.
 
-**Tabs and layout:** the same as `dapr-secrets` (Editor and Dev Dashboard on top, Dapr CLI and curl
+**Tabs and layout:** the same as `dapr-secrets` (Editor and Dapr Dev Dashboard on top, Dapr CLI and curl
 terminals side by side below), plus a **RabbitMQ** tab (a `service` on port 15672) next to the
-Editor and Dev Dashboard. The terminals' `working_directory` and the Editor folder are
+Editor and Dapr Dev Dashboard. The terminals' `working_directory` and the Editor folder are
 `/root/ai-agent-tracks-instruqt/pubsub`.
 
 **Each page** follows `dapr-secrets`:
 
 - H1 title, an intro that ends "This hands-on lab takes about N minutes to complete."
-- From page 2 on, a "Before you start" section: check the Dev Dashboard, stop running apps with
+- From page 2 on, a "Before you start" section: check the Dapr Dev Dashboard, stop running apps with
   `Ctrl+C`.
 - Numbered `## N.` steps. The first Run block that changes folder is
   `cd /root/ai-agent-tracks-instruqt/pubsub` (doc-sync runs with `--require-anchored-cd`).
@@ -230,7 +230,7 @@ builds every demo app in all three languages, demo 1 first. Demo 6 has no app co
 ## Risks to spike first
 
 - **The RabbitMQ tab.** The upstream command binds 15672 to `127.0.0.1`. Instruqt's service proxy
-  needs a port it can reach (the Dev Dashboard binds `0.0.0.0` for this). **Decided (user):** the
+  needs a port it can reach (the Dapr Dev Dashboard binds `0.0.0.0` for this). **Decided (user):** the
   lab's page 6 Run block differs from the upstream README and publishes 15672 (and only what the
   tab needs) on all interfaces. Page 6 says in one line why that is fine in a throwaway sandbox,
   and that the README's localhost-only binding is the right choice on your own machine. The demo

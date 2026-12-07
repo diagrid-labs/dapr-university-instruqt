@@ -16,11 +16,11 @@ variable "tracks_src_ref" {
 # `instruqt lab validate` cannot resolve registry sources, so validate through
 # tools/track-tester/ci/validate-lab.sh, which swaps in a local copy of the module.
 # The module's shared setup (sandbox-setup.sh in the image: Docker/DNS wait, demo clone, Editor,
-# Dev Dashboard, dapr init) runs first. The lab script is lab-setup.sh (starts the demo pre-build
+# Dapr Dev Dashboard, dapr init) runs first. The lab script is lab-setup.sh (starts the demo pre-build
 # in the background); the module inlines it into the VM startup script because the lab's files
 # are not on the VM. The demos need no service of their own: actor and workflow state live in the
 # Redis container that `dapr init` starts, and reminders in its Scheduler container.
-# 3.3.1 has Dev Dashboard 0.0.32, the first version with Actor pages for every SDK the demos use
+# 3.3.1 has Dapr Dev Dashboard 0.0.32, the first version with Actor pages for every SDK the demos use
 # (including .NET Dapr.Actors.Next) and the workflow "Waiting on" field. No module bump for this lab.
 # 3.3.0 is published but broken: its image has no
 # sandbox-setup.sh, so never pin it.

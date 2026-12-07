@@ -4,7 +4,7 @@ In this lab, you'll publish 25 orders in one call and watch `shipping` receive t
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example `order-api` and `shipping` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example `order-api` and `shipping` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. Then go back to the **Editor** tab.
 
 ## 1. Bulk publish and bulk subscribe
 
@@ -131,7 +131,7 @@ dapr run -f .
 
 ###
 
-Wait until `order-api` and `shipping` show a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `order-api` and `shipping` show a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 The **Dapr CLI** window should show these lines when the sidecars have started. The port numbers can differ, and your applications' logs follow:
 
@@ -161,7 +161,7 @@ The `count` must be a whole number from 1 to 100, written in plain digits. Anyth
 
 ## 4. Look at the batches
 
-Open the **Dev Dashboard** tab, go to the **Logs** page, select `shipping` in the application drop-down and type `batch` in the search bar. `shipping` received the 25 orders in a few requests instead of 25. With Redis you will typically see batches of 10, 10 and 5. The order inside a batch is not the order in which the orders were published. As on the earlier labs, the real lines also carry the logger prefix of your language after `== APP - shipping ==`:
+Open the **Dapr Dev Dashboard** tab, go to the **Logs** page, select `shipping` in the application drop-down and type `batch` in the search bar. `shipping` received the 25 orders in a few requests instead of 25. With Redis you will typically see batches of 10, 10 and 5. The order inside a batch is not the order in which the orders were published. As on the earlier labs, the real lines also carry the logger prefix of your language after `== APP - shipping ==`:
 
 ```text,nocopy
 == APP - shipping == shipping received batch of 10 orders: bulk-23,bulk-1,bulk-20,...

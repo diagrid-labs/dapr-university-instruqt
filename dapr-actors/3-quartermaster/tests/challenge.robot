@@ -4,7 +4,7 @@ Documentation     Drift test for dapr-actors page 3: demo 3 adds the `Quartermas
 ...               which moves crates between `CargoHold` actors by calling them through proxies. The
 ...               suite runs the page's clean start (after seeding a stray hold), then the page's
 ...               sequence: load 10 into `hold-a`, transfer 10 to `hold-b`, read both holds and the
-...               quartermaster, the same transfer again (refused, 409), the Dev Dashboard's view of
+...               quartermaster, the same transfer again (refused, 409), the Dapr Dev Dashboard's view of
 ...               both actor types and their state, the Dashboard's Invoke of the get-crates method on
 ...               `hold-b` with each SDK's method name, and ten one-crate transfers at once.
 Resource          ../../../tools/track-tester/resources/actors.resource
@@ -84,7 +84,7 @@ Walk Through Quartermaster
     Should Be Equal    ${answer.stdout.strip()}    ${REFUSED}409
     Assert Pretty JSON Output    curl -s http://localhost:5401/quartermaster | jq    ${QM_1}
 
-    # 5. The Dev Dashboard: both actor types, the holds' crates and the quartermaster's count.
+    # 5. The Dapr Dev Dashboard: both actor types, the holds' crates and the quartermaster's count.
     Wait Until Actor Type Count    CargoHold    2    timeout=15s
     Wait Until Actor Type Count    Quartermaster    1    timeout=15s
     ${a}=    Actor State Value    CargoHold    hold-a    crates
@@ -94,7 +94,7 @@ Walk Through Quartermaster
     ${t}=    Actor State Value    Quartermaster    meridian    transfers
     Should Be Equal As Integers    ${t}    1
 
-    # 6. Invoke from the Dev Dashboard: the get-crates method on hold-b, by its SDK's name.
+    # 6. Invoke from the Dapr Dev Dashboard: the get-crates method on hold-b, by its SDK's name.
     ${status}    ${body}=    Invoke Actor Via Dashboard    CargoHold    hold-b    ${GET_CRATES_METHOD}[${lang}]
     Should Be Equal As Integers    ${status}    200
     Should Be Equal As Integers    ${body}    10

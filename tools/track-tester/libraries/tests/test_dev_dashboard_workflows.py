@@ -1,6 +1,6 @@
 """Tests for the workflow and application functions of dev_dashboard.py (dapr-agents suites).
 
-A local HTTP server answers like Dev Dashboard 0.0.32; the bodies are trimmed copies of responses
+A local HTTP server answers like Dapr Dev Dashboard 0.0.32; the bodies are trimmed copies of responses
 recorded with the demos running (daily-work notes 2026-12-02-dapr-agents-spike.md).
 """
 import json

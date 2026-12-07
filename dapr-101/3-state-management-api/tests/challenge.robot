@@ -22,12 +22,12 @@ State Management API Round Trip
     ...    exec dapr run -f .    ${SIDECAR_LOG}    sidecar    ${DAPR101_BASE}/${STATE_DEMO}
     # The run template prints this when the sidecar has started.
     Wait Until Log Contains    ${SIDECAR_LOG}    Started Dapr with app id "myapp". HTTP Port: 3500    timeout=60s
-    # The page tells the learner the sidecar log goes to a file (for the Dev Dashboard Logs page).
+    # The page tells the learner the sidecar log goes to a file (for the Dapr Dev Dashboard Logs page).
     Wait Until Log Contains    ${SIDECAR_LOG}    Writing log files to directory    timeout=15s
     # Wait until the sidecar answers on port 3500 before calling the State API.
     Wait Until Command Output Contains
     ...    curl -s -o /dev/null -w "\%{http_code}" http://localhost:3500/v1.0/healthz    204
-    # The Dev Dashboard Logs page reads the sidecar log file; check the line the page has the
+    # The Dapr Dev Dashboard Logs page reads the sidecar log file; check the line the page has the
     # learner search for is in it.
     ${logs}=    Run And Expect RC Zero    cat ${DAPR101_BASE}/${STATE_DEMO}/.dapr/logs/myapp_daprd_*.log
     Should Contain    ${logs.stdout}    Component loaded: statestore (state.redis/v1)
@@ -40,7 +40,7 @@ State Management API Round Trip
     Assert Command Output Contains
     ...    curl http://localhost:3500/v1.0/state/statestore/name    Bruce Wayne
 
-    # The page has the learner check the record on the Dev Dashboard State page (key `name`,
+    # The page has the learner check the record on the Dapr Dev Dashboard State page (key `name`,
     # app prefix `myapp`). The dashboard is not testable here, so this redis-cli assertion on the
     # Redis container stands in for it: it proves the `myapp||name` key the page describes exists.
     Assert Redis Keys Contain    myapp||name
@@ -63,7 +63,7 @@ State Management API Round Trip
     Wait Until Keyword Succeeds    15s    1s    Sidecar Port Is Closed
 
 Statestore Component File Is Redis
-    # The page has the learner open the `statestore` item on the Dev Dashboard Components page,
+    # The page has the learner open the `statestore` item on the Dapr Dev Dashboard Components page,
     # which shows ~/.dapr/components/statestore.yaml. The dashboard is not testable here, so this
     # reads the same file and checks what the page shows.
     # `%{HOME}` reads the HOME environment variable (%{...} = env var, ${...} = RF variable).

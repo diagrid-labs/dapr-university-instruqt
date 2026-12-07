@@ -2,7 +2,7 @@
 
 *Ship's log, ISV Meridian.* Deck 7 carries the loaded cargo holds, with crew and cargo down there that an empty deck never had. Lieutenant Commander Dayo Okafor wants life support checking the air on a schedule and cycling the scrubbers, and the cycle still running after a console restart.
 
-In this final lab, you'll give life support on deck 7 a timer and a reminder, restart the app, and see on the Dev Dashboard which of the two survives. This hands-on lab takes about 7 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
+In this final lab, you'll give life support on deck 7 a timer and a reminder, restart the app, and see on the Dapr Dev Dashboard which of the two survives. This hands-on lab takes about 7 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
 
 ## Before you start
 
@@ -148,7 +148,7 @@ dapr run -f .
 
 ###
 
-Wait until `operations` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `operations` shows a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 ## 3. Start life support on deck 7
 
@@ -180,7 +180,7 @@ Your counts will be higher if you waited longer. Run the command again after a f
 
 ## 4. See what is scheduled
 
-Open the **Dev Dashboard** tab, go to the **Actors** page and select `LifeSupport`, then `deck-7`. The actor page shows:
+Open the **Dapr Dev Dashboard** tab, go to the **Actors** page and select `LifeSupport`, then `deck-7`. The actor page shows:
 
 - the **State** entries `airChecks` and `scrubberCycles`, going up as the page refreshes;
 - under **Timers**, `AirCheck`, with a **Period** of `@every 5s`;
@@ -234,7 +234,7 @@ Use the **Dapr CLI** window to stop the application by pressing `Ctrl+C`, and wa
 dapr run -f .
 ```
 
-Wait until `operations` is running again, and don't call deck 7 yet. Within about 10 seconds the reminder fires into the new process: Dapr activates the deck to receive it. Look at the actor page of `deck-7` on the **Dev Dashboard** again:
+Wait until `operations` is running again, and don't call deck 7 yet. Within about 10 seconds the reminder fires into the new process: Dapr activates the deck to receive it. Look at the actor page of `deck-7` on the **Dapr Dev Dashboard** again:
 
 - **Timers** is empty. The timer lived in the old process, and nothing brought it back.
 - **Reminders** still lists `ScrubberCycle`. It lived in the Scheduler.
@@ -283,7 +283,7 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST http://localhost:5401/life-supp
 204
 ```
 
-The actor page of `deck-7` on the **Dev Dashboard** now lists no timers and no reminders, and `dapr scheduler list` no longer shows the `ScrubberCycle` job. Nothing fires any more.
+The actor page of `deck-7` on the **Dapr Dev Dashboard** now lists no timers and no reminders, and `dapr scheduler list` no longer shows the `ScrubberCycle` job. Nothing fires any more.
 
 Use a timer for work that only matters while the actor is active, such as a periodic check of something it holds in memory. Use a reminder for work that must happen even if the app restarts, such as a deadline or a recurring job. A reminder that you don't stop keeps firing, across restarts, until you unregister it: that is why every lab in this track started by deleting the `LifeSupport` reminders.
 
@@ -297,9 +297,9 @@ The timer stopped with the app, and the reminder came back by itself after the r
 
 Here is what you did in this track:
 
-1. **Actor identity and lifecycle:** each cargo hold was its own actor with its own state, and you watched Dapr activate and deactivate the holds on the Dev Dashboard.
+1. **Actor identity and lifecycle:** each cargo hold was its own actor with its own state, and you watched Dapr activate and deactivate the holds on the Dapr Dev Dashboard.
 2. **Turn-based concurrency:** 100 loads at once all landed through the actor and almost all got lost without it, and you saw what the turns cost.
-3. **Actors calling actors:** the quartermaster moved crates by calling the hold actors, a refusal came back as a result value, and you called a hold from the Dev Dashboard.
+3. **Actors calling actors:** the quartermaster moved crates by calling the hold actors, a refusal came back as a result value, and you called a hold from the Dapr Dev Dashboard.
 4. **Timers and reminders:** a timer and a reminder counted on deck 7, and only the reminder survived a restart.
 
 ## Collect your badge & provide feedback

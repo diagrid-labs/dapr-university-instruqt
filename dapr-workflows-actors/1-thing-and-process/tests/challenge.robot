@@ -8,7 +8,7 @@ Documentation     Drift test for dapr-workflows-actors page 1: demo 1 runs `sens
 ...               answering with its state after Dapr deactivated it, the engineering sidecar's internal
 ...               actor types and the Redis key counts of both apps, then the page's purge.
 ...
-...               On the Dev Dashboard it checks what the page tells the learner to look at (spec section
+...               On the Dapr Dev Dashboard it checks what the page tells the learner to look at (spec section
 ...               B2, row 1): both apps Healthy on Applications; `HullSensor` on Actors with `node-a1`
 ...               active, then 0 after the idle timeout, then 1 again; `lastReading` 42 and `readings` 3 on
 ...               the actor page; `diag-001` Completed on Workflows with 12 history events, the three

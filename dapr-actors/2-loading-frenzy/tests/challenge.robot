@@ -5,7 +5,7 @@ Documentation     Drift test for dapr-actors page 2: demo 2 adds `POST /holds/{h
 ...               or as read-wait-write against the State API (`mode=direct`). The suite runs the
 ...               page's clean start (after seeding a stray direct-mode key), both frenzies with the
 ...               page's curl commands, and checks the numbers the page promises: actor mode always
-...               100, direct mode far below 100, an integer `durationMs`. On the Dev Dashboard it
+...               100, direct mode far below 100, an integer `durationMs`. On the Dapr Dev Dashboard it
 ...               checks the actor page of `hold-a` (`crates` = 100) and the State page's
 ...               `frenzy-hold-a` (the direct result).
 ...
@@ -80,7 +80,7 @@ Walk Through Loading Frenzy
     Should Be True    isinstance($direct['durationMs'], int) and $direct['durationMs'] >= 0
     Log    ${lang}: direct mode actual=${direct}[actual], actor durationMs=${actor}[durationMs], direct durationMs=${direct}[durationMs]    console=True
 
-    # 5. The Dev Dashboard: the actor page of hold-a and the State page's frenzy-hold-a.
+    # 5. The Dapr Dev Dashboard: the actor page of hold-a and the State page's frenzy-hold-a.
     ${crates}=    Actor State Value    CargoHold    hold-a    crates
     Should Be Equal As Integers    ${crates}    100
     ${frenzy}=    State Value    frenzy-hold-a

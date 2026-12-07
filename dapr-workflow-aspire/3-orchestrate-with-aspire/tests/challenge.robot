@@ -2,7 +2,7 @@
 Name              Ch3 Orchestrate With Aspire
 Documentation     Drift test for dapr-workflow-aspire page 3: the learner writes apphost.cs with a heredoc,
 ...               starts the app with `aspire run` and looks at the resources in the Aspire dashboard and
-...               the Dev Dashboard.
+...               the Dapr Dev Dashboard.
 ...
 ...               The suite starts from page 2's end state (rebuilt from pages 1 and 2 when SOLUTION_DIR
 ...               does not hold it), runs the page's Run blocks as they are (Apply Challenge), with the
@@ -39,7 +39,7 @@ ${VM_CHECKOUT}      /root/university-labs
 ${APPHOST}          ${SOLUTION_DIR}${/}apphost.cs
 ${ENGINEERING}      ${SOLUTION_DIR}${/}Engineering
 ${LOG}              ${OUTPUT DIR}${/}aspire-run.log
-# The engineering API, the Dev Dashboard and the Aspire dashboard.
+# The engineering API, the Dapr Dev Dashboard and the Aspire dashboard.
 @{APP_PORTS}        5411    9090    17000
 
 *** Test Cases ***
@@ -59,7 +59,7 @@ The Checks Fail Before The Page
     FOR    ${part}    IN    CommunityToolkit.Aspire.Hosting.Dapr    statestore    engineering    dev-dashboard
         Should Contain    ${check.stdout}    ${part}
     END
-    # Nothing runs yet, so neither the app nor the Dev Dashboard answers.
+    # Nothing runs yet, so neither the app nor the Dapr Dev Dashboard answers.
     FOR    ${name}    IN    api    dev-dashboard
         ${check}=    Run Check    ${name}
         Should Not Be Equal As Integers    ${check.rc}    0    msg=check-${name}.sh passed before aspire run:\n${check.stdout}
@@ -119,8 +119,8 @@ The Dashboard Lists The Resources The Page Names
         Assignment Should Contain    ${text}
     END
 
-The Dev Dashboard Finds The Engineering App
-    # --mode aspire: the Dev Dashboard discovers the app that Aspire runs, with its sidecar.
+The Dapr Dev Dashboard Finds The Engineering App
+    # --mode aspire: the Dapr Dev Dashboard discovers the app that Aspire runs, with its sidecar.
     ${apps}=    Capture Command Output    curl -sf -H 'Host: localhost:9090' ${DEV_DASHBOARD_URL}/api/apps
     ${engineering}=    Evaluate    [a for a in json.loads($apps) if a["appId"] == "engineering"]    modules=json
     Length Should Be    ${engineering}    1

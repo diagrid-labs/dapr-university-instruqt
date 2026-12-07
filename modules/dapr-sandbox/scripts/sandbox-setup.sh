@@ -228,7 +228,7 @@ until bounded 3 curl -s -o /dev/null "http://127.0.0.1:${CODE_SERVER_PORT}/"; do
 done
 log "code-server listening on port ${CODE_SERVER_PORT} (${SECONDS}s since start)"
 
-# The Dev Dashboard tab: Diagrid's Dapr Dev Dashboard (github.com/diagridio/dev-dashboard), a live
+# The Dapr Dev Dashboard tab: Diagrid's Dapr Dev Dashboard (github.com/diagridio/dev-dashboard), a live
 # view of the apps, sidecars, workflows and logs learners start with `dapr run`. The sandbox image
 # installs it (pinned in modules/dapr-sandbox/versions.hcl); run it as a transient systemd unit.
 # It binds 0.0.0.0 so Instruqt's service proxy can reach it; in this (host) mode it only accepts a
@@ -251,7 +251,7 @@ fi
 deadline=$((SECONDS + 30))
 until bounded 3 curl -s -o /dev/null -H "Host: localhost:${DEV_DASHBOARD_PORT}" "http://127.0.0.1:${DEV_DASHBOARD_PORT}/"; do
     if [ "$SECONDS" -ge "$deadline" ]; then
-        log "WARNING: the Dev Dashboard does not answer on port ${DEV_DASHBOARD_PORT} yet (journalctl -u dev-dashboard-lab)"
+        log "WARNING: the Dapr Dev Dashboard does not answer on port ${DEV_DASHBOARD_PORT} yet (journalctl -u dev-dashboard-lab)"
         break
     fi
     sleep 1

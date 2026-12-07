@@ -29,7 +29,7 @@ in `docs/instruqt-2-spike-checklist.md`, Part 1.
 Sections 1 to 12 set up `dapr-secrets`. "Module 2.0.0 / dapr-pubsub" and "Checkpoint B" add the
 second lab, "Module 3.1.0 / dapr-bindings" adds the bindings lab, and "Module 3.2.0 /
 dapr-workflow-101" moves every lab to runtime 1.19.2 and adds the workflow lab, and "Module 3.3.0 /
-dapr-actors" moves every lab to Dev Dashboard 0.0.32 and adds the actors lab; the maintenance
+dapr-actors" moves every lab to Dapr Dev Dashboard 0.0.32 and adds the actors lab; the maintenance
 procedures at the end cover the labs.
 
 ---
@@ -63,7 +63,7 @@ If the repository is missing from those screens, the GitHub App has no access to
 
 The image holds Docker Engine, .NET SDK 10.0, JDK 17 + Maven, Python 3.12 + uv, Node.js 24 +
 npm, the Dapr CLI (`dapr_cli_version`), code-server (`code_server_version`, the labs' Editor tab)
-and the Dapr Dev Dashboard (`dev_dashboard_version`, the Dev Dashboard tab), with NuGet/Maven/uv caches warm and the container images pulled. It
+and the Dapr Dev Dashboard (`dev_dashboard_version`, the Dapr Dev Dashboard tab), with NuGet/Maven/uv caches warm and the container images pulled. It
 must be built by hand: there is no CLI or API to build or publish images.
 
 1. In a terminal on the feature branch (`feat/dapr-secrets-instruqt-2-lab`), from the repo root:
@@ -159,7 +159,7 @@ must be built by hand: there is no CLI or API to build or publish images.
    ```
 
    **Expected:** .NET `10.0.x`, Java 17, Python 3.12, Node `v24.x`, the Dapr CLI at the value of `dapr_cli_version` in `modules/dapr-sandbox/versions.hcl`, a working
-   Docker, and code-server and the Dev Dashboard at the values of `code_server_version` and
+   Docker, and code-server and the Dapr Dev Dashboard at the values of `code_server_version` and
    `dev_dashboard_version`. (`dapr --version` prints the CLI version and `Runtime version: n/a` because `dapr init`
    has not run, which is correct.)
 
@@ -174,7 +174,7 @@ must be built by hand: there is no CLI or API to build or publish images.
    is near the end of the script, so a `1` means the file wasn't cut off.
    Without it, every lab on the module fails at boot with `the sandbox image has no
    /usr/local/lib/dapr-sandbox/sandbox-setup.sh`. That is what happened with
-   `diagrid/dapr-sandbox-7:v1`: the Dev Dashboard version check passed, but the file was missing.
+   `diagrid/dapr-sandbox-7:v1`: the Dapr Dev Dashboard version check passed, but the file was missing.
 6. Verify that the pre-pull happened:
 
    ```bash
@@ -430,7 +430,7 @@ Play the lab three times (see Timing). In each play go through all four pages in
 into your notes per run.
 
 Layout reminder: instructions on the left; on the right one panel on top with the **Editor** and
-**Dev Dashboard** tabs (Editor open by default), with the **Dapr CLI** and **curl** terminals side by
+**Dapr Dev Dashboard** tabs (Editor open by default), with the **Dapr CLI** and **curl** terminals side by
 side underneath. The Dev
 Dashboard is Diagrid's Dapr Dev Dashboard on the VM, port 9090 (`systemctl status
 dev-dashboard-lab`); it only accepts a `localhost` Host header, which its service tab sends. The Editor is code-server (VS Code in the
@@ -756,7 +756,7 @@ on the next push to `main` that changes a file under its own folder.
    - total time under 45 minutes (the pages say around 40);
    - in every language the first `dapr run -f .` starts without a long build or package download,
      and TypeScript does not fail because `tsx` is not found;
-   - the **Workflows** page of the **Dev Dashboard** shows the jumps and their history as pages 1
+   - the **Workflows** page of the **Dapr Dev Dashboard** shows the jumps and their history as pages 1
      and 6 describe. If it differs, fix the pages' wording.
 
    - Setup time: ______ s
@@ -769,7 +769,7 @@ on the next push to `main` that changes a file under its own folder.
 
 ## Module 3.3.0 / dapr-actors
 
-Module `3.3.0` is a new image with no change to the module's inputs. The image has Dev Dashboard
+Module `3.3.0` is a new image with no change to the module's inputs. The image has Dapr Dev Dashboard
 0.0.32 (`dev_dashboard_version`), the first version with Actor pages for every SDK the actors demos
 use, including .NET `Dapr.Actors.Next`. The shared setup starts it with `--no-promotion` (no
 promotion banner) and `--resources-collapsed` (the Resources sidebar starts collapsed). Every 2.0
@@ -779,8 +779,8 @@ The work is in two PRs, merged in this order, as for module 3.2.0:
 
 | PR | Branch | What it changes | Merge when |
 | --- | --- | --- | --- |
-| **PR 1** | `dev-968-module-3-3-0` | Dev Dashboard 0.0.32 and its start flags in the module, the re-rendered `image.sh`, this section | first; safe, because every lab still pins the published `3.2.0` |
-| **PR 2** | `dev-917-actors-track` | the `dapr-actors` lab, its suites and CI, and `version = "3.3.0"` in all seven labs (`dapr-workflow-aspire` included; its AppHost starts its own Dev Dashboard, which gets the same two flags) | only after `3.3.0` is published (step 4) |
+| **PR 1** | `dev-968-module-3-3-0` | Dapr Dev Dashboard 0.0.32 and its start flags in the module, the re-rendered `image.sh`, this section | first; safe, because every lab still pins the published `3.2.0` |
+| **PR 2** | `dev-917-actors-track` | the `dapr-actors` lab, its suites and CI, and `version = "3.3.0"` in all seven labs (`dapr-workflow-aspire` included; its AppHost starts its own Dapr Dev Dashboard, which gets the same two flags) | only after `3.3.0` is published (step 4) |
 
 **Do not merge PR 2 or import the lab before step 4 is done**, for the reason given under module
 3.2.0: PR 2 syncs all six live labs.
@@ -812,7 +812,7 @@ The work is in two PRs, merged in this order, as for module 3.2.0:
    - the first `dapr run -f .` in every language starts without a long build or package download;
    - page 2's `actor` mode always answers 100 and `direct` mode clearly less (1 or 2 locally); Python
      answers every frenzy without an error;
-   - the Actors pages of the **Dev Dashboard** show what each page describes, in every language.
+   - the Actors pages of the **Dapr Dev Dashboard** show what each page describes, in every language.
 
    - Setup time: ______ s
    - Time: ______ min (language: ______, date: ______)
@@ -836,7 +836,7 @@ image is published.
 
 ### Toolchain bump
 
-For a new .NET, JDK, Node, Dapr CLI, code-server, Dev Dashboard or prewarmed runtime version, and
+For a new .NET, JDK, Node, Dapr CLI, code-server, Dapr Dev Dashboard or prewarmed runtime version, and
 for any change to `modules/dapr-sandbox/scripts/sandbox-setup.sh` or `prewarm.sh`: both are
 installed in the image, so a change to either only reaches a lab after an image rebuild (steps 2
 to 4) and a new module version (step 6).

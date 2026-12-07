@@ -1,6 +1,6 @@
 """dapr-workflow-aspire/scripts/lab-setup.sh is the lab's whole startup script: the module inlines
 it after its shared setup, in one strict-mode subshell, with ASPIRE_CLI_VERSION from the module's
-lab_environment input (LAB_ASPIRE_CLI_VERSION). It stops the module's Dev Dashboard (Aspire runs its own on 9090), installs
+lab_environment input (LAB_ASPIRE_CLI_VERSION). It stops the module's Dapr Dev Dashboard (Aspire runs its own on 9090), installs
 the Aspire CLI at the pin, starts a background warm-up in a temp folder, and opts out of telemetry.
 
 `systemctl`, `curl` (which "downloads" a fake installer), the installed `aspire` and `dotnet` are

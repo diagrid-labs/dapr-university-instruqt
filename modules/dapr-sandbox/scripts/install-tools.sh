@@ -14,7 +14,7 @@
 #   jq                labs pipe curl output through it
 #   git               lab setup scripts clone the demo repo
 #   code-server       VS Code in the browser, the labs' Editor tab (started by lab setup)
-#   Dev Dashboard     Diagrid's Dapr Dev Dashboard, the labs' Dev Dashboard tab (started by lab
+#   Dapr Dev Dashboard     Diagrid's Dapr Dev Dashboard, the labs' Dapr Dev Dashboard tab (started by lab
 #                     setup)
 #
 # Container images are pulled by prewarm.sh, but never initialised or started here: the Image

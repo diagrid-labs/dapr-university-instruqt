@@ -25,12 +25,12 @@ resource "secret" "openai_api_key" {
 # `instruqt lab validate` cannot resolve registry sources, so validate through
 # tools/track-tester/ci/validate-lab.sh, which swaps in a local copy of the module.
 # The module's shared setup (sandbox-setup.sh in the image: Docker/DNS wait, demo clone, Editor,
-# Dev Dashboard, dapr init) runs first. The lab script is lab-setup.sh (writes secrets.json, starts
+# Dapr Dev Dashboard, dapr init) runs first. The lab script is lab-setup.sh (writes secrets.json, starts
 # the demo pre-build in the background); the module inlines it into the VM startup script because
 # the lab's files are not on the VM. `template_file` renders the {{OPENAI_API_KEY}} placeholder in it.
 # The demos need no service of their own: state, pub/sub and workflows live in the Redis container
 # that `dapr init` starts.
-# 3.2.0 pre-pulls Dapr runtime 1.19.2; 3.3.1 has Dev Dashboard 0.0.32 (image dapr-sandbox-8:v1).
+# 3.2.0 pre-pulls Dapr runtime 1.19.2; 3.3.1 has Dapr Dev Dashboard 0.0.32 (image dapr-sandbox-8:v1).
 # 3.3.0 is published but broken: its image has no sandbox-setup.sh, so never pin it.
 # Publish the module version in Instruqt (Building blocks > Modules > Publish version) BEFORE
 # merging a change to `version` here. Every push syncs the lab and resolves this exact version; a

@@ -33,7 +33,7 @@ variable "code_server_version" {
 }
 
 variable "dev_dashboard_version" {
-  description = "Diagrid Dapr Dev Dashboard release (github.com/diagridio/dev-dashboard), the labs' Dev Dashboard tab. 0.0.32 is the first version with Actor pages for .NET Dapr.Actors.Next and the --no-promotion and --resources-collapsed flags."
+  description = "Diagrid Dapr Dev Dashboard release (github.com/diagridio/dev-dashboard), the labs' Dapr Dev Dashboard tab. 0.0.32 is the first version with Actor pages for .NET Dapr.Actors.Next and the --no-promotion and --resources-collapsed flags."
   default     = "0.0.32"
 }
 

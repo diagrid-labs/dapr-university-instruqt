@@ -6,7 +6,7 @@ In this lab, you'll run a hull sensor as a Dapr actor and its self-test as a Dap
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
 Every demo in this track uses the app IDs `sensor-grid` and `engineering`, and Dapr stores state per app ID, so each lab starts by clearing the previous run's data, with no app running.
 
@@ -171,11 +171,11 @@ If an app fails because `tsx` or a package is not found, the sandbox is still in
 > [!IMPORTANT]
 > Wait until both applications are running before continuing. The Java applications can take a little longer to start.
 >
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
+> Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
 
 ## 3. Send node-a1 three readings
 
-Open the **Actors** page of the **Dev Dashboard**. It lists the actor type `HullSensor`, hosted by `sensor-grid`, with **0** in the **Active** column. The page refreshes by itself every few seconds.
+Open the **Actors** page of the **Dapr Dev Dashboard**. It lists the actor type `HullSensor`, hosted by `sensor-grid`, with **0** in the **Active** column. The page refreshes by itself every few seconds.
 
 Use the **curl** window to send `node-a1` three hull temperatures:
 
@@ -239,7 +239,7 @@ The three checks take about 3 seconds, so the first read may say `RUNNING`. Run 
 }
 ```
 
-Open the **Workflows** page of the **Dev Dashboard** and select `diag-001`. Its status is `COMPLETED`, and **Event history** lists 12 events: one `TaskScheduled` and one `TaskCompleted` per check, plus the start, the end and the `OrchestratorStarted` events. That is the history Dapr saved step by step. **Replays** shows `3`: after each check, Dapr ran the workflow code again from the top and used the saved results to get to the next step.
+Open the **Workflows** page of the **Dapr Dev Dashboard** and select `diag-001`. Its status is `COMPLETED`, and **Event history** lists 12 events: one `TaskScheduled` and one `TaskCompleted` per check, plus the start, the end and the `OrchestratorStarted` events. That is the history Dapr saved step by step. **Replays** shows `3`: after each check, Dapr ran the workflow code again from the top and used the saved results to get to the next step.
 
 ## 5. Still there, and over
 
@@ -296,7 +296,7 @@ curl -s http://localhost:3530/v1.0/metadata | jq .actorRuntime
 }
 ```
 
-`retentioner` is the internal actor that applies a retention policy to old workflow history. `engineering` has no actor code, yet the list includes the actor types `dapr.internal.default.engineering.workflow` and `dapr.internal.default.engineering.activity`, in any order. Dapr runs each workflow instance as an internal actor with the run ID as its actor ID, and each activity call as an actor of the activity type. On the **Actors** page of the **Dev Dashboard**, tick **Show internal** to see these rows under `engineering`, tagged `internal`. That's why both apps load a state store component with `actorStateStore: "true"`.
+`retentioner` is the internal actor that applies a retention policy to old workflow history. `engineering` has no actor code, yet the list includes the actor types `dapr.internal.default.engineering.workflow` and `dapr.internal.default.engineering.activity`, in any order. Dapr runs each workflow instance as an internal actor with the run ID as its actor ID, and each activity call as an actor of the activity type. On the **Actors** page of the **Dapr Dev Dashboard**, tick **Show internal** to see these rows under `engineering`, tagged `internal`. That's why both apps load a state store component with `actorStateStore: "true"`.
 
 Now count the keys both apps wrote in Redis. Use the **curl** window:
 

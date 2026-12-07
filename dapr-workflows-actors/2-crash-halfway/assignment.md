@@ -6,7 +6,7 @@ In this lab, you'll roll new firmware out to three hull sensors with an actor an
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
 Then use the **Dapr CLI** window to clear the previous run's data, as in the first lab:
 
@@ -161,7 +161,7 @@ If an app fails because `tsx` or a package is not found, the sandbox is still in
 > [!IMPORTANT]
 > Wait until both applications are running before continuing. The Java applications can take a little longer to start.
 >
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
+> Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
 
 Use the **curl** window to read the firmware of the three nodes:
 
@@ -301,7 +301,7 @@ curl -s http://localhost:5601/hubs/hub-a | jq
 
 All three nodes now show `"firmware": "2.4"`. The workflow finished its own rollout, and with it the one the actor rollout left half done.
 
-Open the **Workflows** page of the **Dev Dashboard** and select `rollout-001`. It's `COMPLETED`, and after the restart its **Event history** carries on with `InstallFirmwareActivity` for `node-a2` and `node-a3` and ends with `ExecutionCompleted`. On the **Actors** page, select `HullSensor`: it now lists all three nodes, and each node's **State** shows `firmware` `"2.4"`.
+Open the **Workflows** page of the **Dapr Dev Dashboard** and select `rollout-001`. It's `COMPLETED`, and after the restart its **Event history** carries on with `InstallFirmwareActivity` for `node-a2` and `node-a3` and ends with `ExecutionCompleted`. On the **Actors** page, select `HullSensor`: it now lists all three nodes, and each node's **State** shows `firmware` `"2.4"`.
 
 ![After the crash and the restart, the actor rollout of SensorHub hub-a leaves node-a1 on 2.4 and node-a2 and node-a3 on 2.3, and nothing resumes. The workflow rollout rollout-001 resumes and ends COMPLETED, with all three nodes on 2.4.](https://www.diagrid.io/university-images/dapr-workflows-actors/2-crash-halfway/crash-v1.png)
 

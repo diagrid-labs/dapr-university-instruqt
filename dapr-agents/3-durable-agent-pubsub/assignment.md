@@ -1,6 +1,6 @@
 # A durable agent triggered by pub/sub
 
-In this lab, you'll run the same `DurableAgent` as in the previous lab, but without an HTTP endpoint: it listens to a pub/sub topic, and a message on that topic starts a task. You'll publish a message with `dapr publish` and follow the workflow on the Dev Dashboard. This hands-on lab takes about 6 minutes to complete.
+In this lab, you'll run the same `DurableAgent` as in the previous lab, but without an HTTP endpoint: it listens to a pub/sub topic, and a message on that topic starts a task. You'll publish a message with `dapr publish` and follow the workflow on the Dapr Dev Dashboard. This hands-on lab takes about 6 minutes to complete.
 
 ## Before you start
 
@@ -55,7 +55,7 @@ Run the application using the Dapr CLI:
 dapr run -f .
 ```
 
-Wait until the agent has subscribed to its topic before continuing. Open the **Dev Dashboard** tab, go to the **Subscriptions** page and look for a row with App `durable-agent-subscriber` and Topic `weather.requests`. The row appears a few seconds after you start the app, once the app has called `runner.subscribe`. The `Started Dapr with app id "durable-agent-subscriber"` line in the **Dapr CLI** window and a green dot on the **Applications** page only mean that the Dapr sidecar is up, not that the agent is listening yet.
+Wait until the agent has subscribed to its topic before continuing. Open the **Dapr Dev Dashboard** tab, go to the **Subscriptions** page and look for a row with App `durable-agent-subscriber` and Topic `weather.requests`. The row appears a few seconds after you start the app, once the app has called `runner.subscribe`. The `Started Dapr with app id "durable-agent-subscriber"` line in the **Dapr CLI** window and a green dot on the **Applications** page only mean that the Dapr sidecar is up, not that the agent is listening yet.
 
 ## 4. Publish a message
 
@@ -94,11 +94,11 @@ WeatherAgent(assistant):
 The current temperature in London is 73°F.
 ```
 
-The words of the answer and the temperature will differ. What matters is the structure: the task came in as a message, the LLM asked for the tool `slow_weather_func`, the tool ran, and the LLM turned its result into an answer. The agent may print a short summary after that as well. The first block starts with `on-behalf-of durable-agent-subscriber(user):` instead of `user:`, because the task came from a message instead of an HTTP request. The whole run takes about 10 seconds. You can also follow the same conversation on the **Logs** page of the Dev Dashboard: select the app `durable-agent-subscriber`.
+The words of the answer and the temperature will differ. What matters is the structure: the task came in as a message, the LLM asked for the tool `slow_weather_func`, the tool ran, and the LLM turned its result into an answer. The agent may print a short summary after that as well. The first block starts with `on-behalf-of durable-agent-subscriber(user):` instead of `user:`, because the task came from a message instead of an HTTP request. The whole run takes about 10 seconds. You can also follow the same conversation on the **Logs** page of the Dapr Dev Dashboard: select the app `durable-agent-subscriber`.
 
-## 5. See the workflow on the Dev Dashboard
+## 5. See the workflow on the Dapr Dev Dashboard
 
-Open the **Dev Dashboard** tab and go to the **Workflows** page. The **Workflow executions** list has a row for the `dapr.agents.WeatherAgent.workflow` instance that the message started, with the app `durable-agent-subscriber` and the status `COMPLETED`. If it says `RUNNING`, refresh the page after a few seconds.
+Open the **Dapr Dev Dashboard** tab and go to the **Workflows** page. The **Workflow executions** list has a row for the `dapr.agents.WeatherAgent.workflow` instance that the message started, with the app `durable-agent-subscriber` and the status `COMPLETED`. If it says `RUNNING`, refresh the page after a few seconds.
 
 Select the instance. The details show the **Input** (your task), the **Output** (the answer) and the **Events**: the same activities as in the previous lab, from `record_initial_entry` to `finalize_workflow`, with a `run_tool` for the weather tool in between.
 

@@ -3,7 +3,7 @@
 # `( export <inputs>; source /usr/local/lib/dapr-sandbox/sandbox-setup.sh; <this lab script> )`
 # under `set -euo pipefail`, and writes the ready marker itself once the subshell succeeds. So the
 # module's shared setup has already run when this file starts: Docker is up, DNS and outbound HTTPS
-# work, the demo repo is cloned at the pinned ref, the Editor and Dev Dashboard run, and
+# work, the demo repo is cloned at the pinned ref, the Editor and Dapr Dev Dashboard run, and
 # `dapr init` is done. Available here: the functions `log`, `die`, `bounded`, `wait_for_docker`
 # and the variables HOME, TRACKS_SRC_DIR, LAB_SETUP_LOG. -e/-u/pipefail are inherited, `exit` only
 # leaves the subshell, and nothing here may touch the marker.

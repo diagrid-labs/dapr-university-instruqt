@@ -16,7 +16,7 @@ Documentation     Drift test for dapr-workflows-actors page 4: demo 4 runs the s
 ...               WORKFLOW_ERROR and the suite follows the page's fallback (terminate, purge, start again).
 ...               After that every value is the README's.
 ...
-...               On the Dev Dashboard (spec section B2, row 4, with the fallback from the workflows-actors
+...               On the Dapr Dev Dashboard (spec section B2, row 4, with the fallback from the workflows-actors
 ...               notes that every language uses): the `repair-001` actor page shows `stage` "CURING" with
 ...               the reminder `CureComplete`, then "AWAITING_INSPECTION" with `InspectionTimeout`, then
 ...               "COMPLETED" with `result` "RESTORED" and no reminders. The `repair-002` workflow page's

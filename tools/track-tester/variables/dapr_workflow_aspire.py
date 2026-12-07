@@ -27,8 +27,8 @@ LAB_FOLDER = "/root/university-labs/workflow-aspire"
 WORKSPACE = os.path.join(TRACKS_SRC_DIR, "workflow-aspire")
 SOLUTION_DIR = os.path.join(WORKSPACE, "MeridianDiagnostics")
 
-# The Engineering API (apphost.cs: .WithHttpEndpoint(port: 5411)) and the Dev Dashboard that the
-# AppHost runs as the dev-dashboard resource. The Dev Dashboard only answers a loopback Host header.
+# The Engineering API (apphost.cs: .WithHttpEndpoint(port: 5411)) and the Dapr Dev Dashboard that the
+# AppHost runs as the dev-dashboard resource. The Dapr Dev Dashboard only answers a loopback Host header.
 APP_URL = "http://localhost:5411"
 DEV_DASHBOARD_URL = "http://localhost:9090"
 

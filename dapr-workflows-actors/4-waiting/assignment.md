@@ -6,7 +6,7 @@ In this lab, you'll run the same hull repair as an actor with reminders and as a
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
 Then use the **Dapr CLI** window to clear the previous run's data, as in the first lab:
 
@@ -159,7 +159,7 @@ If an app fails because `tsx` or a package is not found, the sandbox is still in
 > [!IMPORTANT]
 > Wait until both applications are running before continuing. The Java applications can take a little longer to start.
 >
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
+> Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
 
 ## 3. The old repair system
 
@@ -190,7 +190,7 @@ curl -s -w ' %{http_code}\n' -X POST http://localhost:5601/actor-repairs/repair-
 
 The start takes about 2 seconds, because the drone and the patch run inside the actor's turn. The inspection came during the cure, and the actor refused it with `409`: it only accepts an inspection in `AWAITING_INSPECTION`.
 
-Open the **Actors** page of the **Dev Dashboard**, select `HullRepair`, and then `repair-001`. Its **State** shows `stage` `"CURING"`, and **Reminders** shows `CureComplete`, due `10s`.
+Open the **Actors** page of the **Dapr Dev Dashboard**, select `HullRepair`, and then `repair-001`. Its **State** shows `stage` `"CURING"`, and **Reminders** shows `CureComplete`, due `10s`.
 
 About 10 seconds after the start, `CureComplete` fires and moves the stage on. Use the **curl** window to read the repair again:
 
@@ -233,7 +233,7 @@ The actor page shows `stage` `"COMPLETED"`, `result` `"RESTORED"` and no reminde
 
 ## 4. The repair workflow
 
-Open the **Workflows** page of the **Dev Dashboard** first, so you can select the repair as soon as it starts. Then use the **curl** window to start the workflow repair:
+Open the **Workflows** page of the **Dapr Dev Dashboard** first, so you can select the repair as soon as it starts. Then use the **curl** window to start the workflow repair:
 
 ```bash,run
 curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs -H 'Content-Type: application/json' -d '{"repairId": "repair-002", "sensorId": "node-a2"}' | jq

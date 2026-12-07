@@ -3,7 +3,7 @@ Name              Ch1 Cargo Holds
 Documentation     Drift test for dapr-actors page 1: demo 1 runs `operations`, whose `CargoHold`
 ...               actors keep a crate count per hold ID. The suite clears earlier runs' state (the
 ...               page has no clean start, it is the first lab), loads `hold-a` and `hold-b` with the
-...               page's curl commands, and checks on the Dev Dashboard what the page tells the learner
+...               page's curl commands, and checks on the Dapr Dev Dashboard what the page tells the learner
 ...               to look at: the active `CargoHold` count going 0, 1, 2 while the holds load and back
 ...               to 0 after the 15 s idle timeout, both IDs and `crates` = 8 after deactivation, the
 ...               State page record under its full key, and the count going back to 1 when the page's

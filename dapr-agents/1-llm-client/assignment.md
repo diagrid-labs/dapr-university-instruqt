@@ -124,9 +124,9 @@ The words of the answer will differ. The model has no tools in this lab, so it c
 
 After the answer, the script ends with `Exited App successfully`. The app has stopped, but its Dapr sidecar keeps running until you press `Ctrl+C`.
 
-## 5. See the components on the Dev Dashboard
+## 5. See the components on the Dapr Dev Dashboard
 
-Open the **Dev Dashboard** tab and go to the **Components** page. It lists the components that Dapr loaded, including:
+Open the **Dapr Dev Dashboard** tab and go to the **Components** page. It lists the components that Dapr loaded, including:
 
 - `llm-provider`, with the type `conversation.openai`
 - `local-secret-store`, with the type `secretstores.local.file`
