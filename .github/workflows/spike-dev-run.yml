@@ -1,0 +1,111 @@
+# Second half of the DEV-1032 spike: prove `diagrid dev run` establishes a local app
+# connection from a GitHub-hosted runner, the way CI will need it to.
+#
+# workflow_dispatch only, on purpose. This is a throwaway spike, not coverage, and it
+# cannot run until the DIAGRID_API_KEY and OPENAI_API_KEY repository secrets exist. Delete
+# it once the spike is answered -- the real workflow is test-durable-agents.yml, written
+# in Part B.
+name: spike-dev-run
+
+on:
+  workflow_dispatch:
+
+jobs:
+  dev-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Fail early with a useful message if the secrets are missing
+        env:
+          DIAGRID_API_KEY: ${{ secrets.DIAGRID_API_KEY }}
+        run: |
+          if [ -z "${DIAGRID_API_KEY}" ]; then
+            echo "DIAGRID_API_KEY is not set. This spike needs it; adding it is the owner step that also gates Part A's smoke tests and Part B's CI." >&2
+            exit 1
+          fi
+
+      - name: Check out the demos
+        uses: actions/checkout@v4
+        with:
+          repository: diagrid-labs/university-labs
+          # The merge of PR #21, so durable-agents/ and its six demos exist.
+          ref: 55ee47eb36669c7f1745a871040d4e67cdbff4e3
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install the Diagrid CLI
+        run: |
+          curl -fsSL -o- https://downloads.diagrid.io/cli/install.sh | bash
+          sudo mv ./diagrid /usr/local/bin/diagrid
+          diagrid version
+
+      # The sandbox half of this spike uses the device-code flow, because a VM has no
+      # browser. A runner uses the API key instead -- same connection, different login.
+      - name: Log in
+        env:
+          DIAGRID_API_KEY: ${{ secrets.DIAGRID_API_KEY }}
+        run: diagrid login --api-key "${DIAGRID_API_KEY}"
+
+      - name: Create a project for this run
+        id: project
+        run: |
+          name="spike-dev-run-${GITHUB_RUN_ID}"
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
+          diagrid project create "${name}" --wait --use
+          diagrid agent create damage-control --wait
+
+      - name: Start the app and wait for the readiness line
+        env:
+          # A placeholder is enough: the READY line comes from a workflow round trip
+          # through Diagrid and never reaches a model. A real key is only needed to POST
+          # an actual run, which the next step does when one is available.
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY || 'sk-placeholder-not-a-real-key' }}
+        run: |
+          cd durable-agents/langgraph/demo1-damage-control
+          printf 'OPENAI_API_KEY=%s\n' "${OPENAI_API_KEY}" > damage-control/.env
+          diagrid dev run -f dev-damage-control.yaml --approve > /tmp/dev-run.log 2>&1 &
+          echo $! > /tmp/dev-run.pid
+
+          # The whole point of the spike: does this line ever appear?
+          for _ in $(seq 1 120); do
+            if grep -q 'READY: damage-control accepts runs' /tmp/dev-run.log; then
+              echo "CONNECTED"
+              grep -n 'Uvicorn running\|READY:' /tmp/dev-run.log
+              exit 0
+            fi
+            sleep 1
+          done
+
+          echo "READY never appeared in 120s. This is the finding -- the log follows." >&2
+          cat /tmp/dev-run.log >&2
+          exit 1
+
+      # The `secrets` context is not available in a step `if:`, so the key is read into
+      # env and the step decides for itself whether there is one.
+      - name: Trigger a real run, if there is a real key
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -z "${OPENAI_API_KEY}" ]; then
+            echo "No OPENAI_API_KEY secret; the connection was already proved by the READY line. Skipping the live run."
+            exit 0
+          fi
+          curl -sS -X POST http://localhost:5601/agent/run \
+            -H 'Content-Type: application/json' \
+            -d '{"task": "Hull plating alarm on deck 7, fault deck7-plating"}' | tee /tmp/run.json
+          for t in 'TOOL 1' 'TOOL 2' 'TOOL 3'; do
+            grep -q "$t" /tmp/dev-run.log || { echo "missing: $t" >&2; cat /tmp/dev-run.log >&2; exit 1; }
+          done
+
+      - name: Show the app log
+        if: always()
+        run: cat /tmp/dev-run.log || true
+
+      # Deletes only the project this run created, by the exact name. Never by pattern:
+      # the org is shared with colleagues.
+      - name: Delete the project
+        if: always()
+        run: |
+          [ -n "${{ steps.project.outputs.name }}" ] || exit 0
+          diagrid project delete "${{ steps.project.outputs.name }}" --yes --wait || \
+            echo "::warning::could not delete ${{ steps.project.outputs.name }} -- delete it by hand"
