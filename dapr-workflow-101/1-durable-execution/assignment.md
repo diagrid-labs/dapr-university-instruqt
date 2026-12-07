@@ -6,7 +6,7 @@ In this lab, you'll start a workflow, crash the app in the middle of it, and wat
 
 ## 1. Workflows and activities
 
-In this lab the workflow `ChargeWarpCoreWorkflow` charges the warp core in five stages. It calls one activity, `ChargeStageActivity`, five times in a plain loop. Each stage takes about three seconds and then logs a line.
+In this lab the workflow `ChargeWarpCoreWorkflow` on the ship's engineering console (the `engineering` app) charges the warp core in five stages. It calls one activity, `ChargeStageActivity`, five times in a plain loop. Each stage takes about three seconds and then logs a line.
 
 Every workflow app has two building blocks:
 

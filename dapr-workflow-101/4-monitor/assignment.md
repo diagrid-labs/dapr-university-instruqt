@@ -318,7 +318,7 @@ Use the **Dapr CLI** window to stop the application by pressing `Ctrl+C`.
 
 ---
 
-You ran a workflow that checks, waits on a durable timer and restarts itself with continue-as-new, until the core was stable. Nothing in the pre-jump sequence needs a person now, except the one thing that should: no jump goes without Captain Ilsa Varn's word.
+You ran a workflow that checks, waits on a durable timer and restarts itself with continue-as-new, until the core was stable. Nothing in the pre-jump sequence needs a person now, except the one thing that should: the call that stays with Captain Ilsa Varn.
 
 ## What's next?
 

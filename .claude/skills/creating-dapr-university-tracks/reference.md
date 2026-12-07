@@ -160,9 +160,10 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
 ### Every page
 
 1. **H1** with the page title, identical to `pages.hcl`.
-2. **Story opener** (themed tracks with a full or light arc only): a paragraph in italics, 2 to 3
-   present-tense sentences, starting *Ship's log, ISV Meridian.* and naming the officer who gives the
-   learner the job. It sits in its own paragraph directly above the intro. Never put story and
+2. **Story opener** (themed tracks with a full or light arc only): a short paragraph of 2 to 3
+   present-tense sentences. Only the lead, *Ship's log, ISV Meridian.*, is in italics, not the whole
+   paragraph. It names the officer who gives the learner the job. It sits in its own paragraph
+   directly above the intro. Never put story and
    concept in the same paragraph here: the top of the page is where the learner hunts for the
    instruction. A track with motive sentences only has no opener; it usually puts one motive sentence in
    the intro paragraph. See `AGENTS.md` → The ISV Meridian story → Story arcs.
@@ -252,8 +253,9 @@ In a track with a full arc, two things change (the closing rule in `AGENTS.md` �
 - Device 3: a story-closing line goes first after the `---`, either as its own line before the
   concept sentence or merged into it, for example by ending on the question the next page answers.
   The two-paragraph rule governs the opener only, so a merged closing is fine.
-- Device 4: "What's next?" is also a story beat: it says what the officer needs next, then what the
-  learner will do. A light arc and motive sentences leave the closing exactly as above.
+- Device 4: "What's next?" is also a story beat: it carries the story beat forward, leading with the officer's need or weaving it into what the
+  learner does next. Naming the officer is optional. A light arc and motive sentences leave the
+  closing exactly as above.
 
 ### The final page
 

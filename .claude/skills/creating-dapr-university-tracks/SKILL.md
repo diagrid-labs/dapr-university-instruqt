@@ -104,7 +104,7 @@ commit or something the image lacks.
 ## Assignment quick reference
 
 Every page: an **H1** equal to its `pages.hcl` title; an intro ending "This hands-on lab takes
-about N minutes to complete." (themed arc tracks put an italic *Ship's log* story opener above it);
+about N minutes to complete." (themed arc tracks put a story opener that leads with an italic *Ship's log* tag above it);
 numbered `## N. Title` sections; `---` and a close. Full anatomy,
 including the final page, in reference.md → Page anatomy.
 
