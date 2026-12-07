@@ -1,6 +1,6 @@
 # Actors calling actors
 
-*Ship's log, ISV Meridian.* The cargo is aboard, and some of it went into the wrong cargo hold. The quartermaster moves crates between them, and when a hold is asked for more crates than it has, the move has to come back refused, with nothing moved.
+*Ship's log, Meridian.* The cargo is aboard, and some of it went into the wrong cargo hold. The quartermaster moves crates between them, and when a hold is asked for more crates than it has, the move has to come back refused, with nothing moved.
 
 In this lab, a quartermaster actor moves crates between cargo holds by calling the hold actors, and you'll call a hold yourself from the Dapr Dev Dashboard. This hands-on lab takes about 8 minutes to complete.
 
@@ -18,7 +18,7 @@ dapr scheduler delete-all actor/LifeSupport
 
 ## 1. The quartermaster
 
-The *ISV Meridian* has one quartermaster: the actor type `Quartermaster` with the ID `meridian`. It moves crates from one hold to another. To do that, it calls two `CargoHold` actors through proxies, the same way the app's endpoints call actors: first `RemoveCrates` on the hold it takes from, then `AddCrates` on the hold it adds to. Each of those calls is a turn on the hold it calls, and the transfer itself is a turn on the quartermaster.
+The *Meridian* has one quartermaster: the actor type `Quartermaster` with the ID `meridian`. It moves crates from one hold to another. To do that, it calls two `CargoHold` actors through proxies, the same way the app's endpoints call actors: first `RemoveCrates` on the hold it takes from, then `AddCrates` on the hold it adds to. Each of those calls is a turn on the hold it calls, and the transfer itself is a turn on the quartermaster.
 
 ![POST /transfers calls the Quartermaster actor meridian, which counts the transfer, calls RemoveCrates on CargoHold hold-a first and then AddCrates on CargoHold hold-b.](https://www.diagrid.io/university-images/dapr-actors/3-quartermaster/transfer-v1.png)
 

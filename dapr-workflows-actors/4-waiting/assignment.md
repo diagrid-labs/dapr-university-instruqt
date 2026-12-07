@@ -1,6 +1,6 @@
 # Waiting
 
-*Ship's log, ISV Meridian.* A micrometeorite holes a hull plate at frame 12, right next to `node-a2`. You'll patch it three times, once with the old repair system and twice with the new repair workflow. Every patch needs Lieutenant Commander Dayo Okafor's inspection, but he's on the bridge, so his sign-off will come late or early.
+*Ship's log, Meridian.* A micrometeorite holes a hull plate at frame 12, right next to `node-a2`. You'll patch it three times, once with the old repair system and twice with the new repair workflow. Every patch needs Lieutenant Commander Dayo Okafor's inspection, but he's on the bridge, so his sign-off will come too late, or too early.
 
 In this lab, you'll run the same hull repair as an actor with reminders and as a workflow with a timer and an external event, and see which one tells you what it's waiting on. This hands-on lab takes about 9 minutes to complete.
 

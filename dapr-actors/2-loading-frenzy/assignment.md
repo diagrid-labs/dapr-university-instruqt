@@ -1,6 +1,6 @@
 # Turn-based concurrency
 
-*Ship's log, ISV Meridian.* The deck crew works the same cargo hold all at once, to get the ship loaded in time. Two of them can read the same count, add one each, and write the same number back, so crates go aboard that the manifest never records. The quartermaster needs a count that survives the rush.
+*Ship's log, Meridian.* The deck crew works the same cargo hold all at once, to get the ship loaded in time. Two of them can read the same count, add one each, and write the same number back, so crates go aboard that never reach the manifest. The quartermaster needs a count that survives the rush.
 
 In this lab, you'll send 100 loads to one cargo hold at the same time, once through the actor and once without it, and see what Dapr's one-call-at-a-time rule protects you from, and what it costs. This hands-on lab takes about 7 minutes to complete.
 

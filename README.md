@@ -32,7 +32,7 @@ The tracks are not intended to be run locally — they are hosted on Instruqt an
 
 ## The story of the 2.0 tracks
 
-The newer Instruqt 2.0 tracks share one sci-fi story. Learners work on board the starship *ISV Meridian*, and the demo apps are its ship systems. The `engineering` console logs warp-core readings and pings a subspace beacon in `dapr-bindings`, and it prepares every warp jump as a workflow in `dapr-workflow-101`. Captain Ilsa Varn authorizes the jumps, and the default destination is Vesper Reach. See [AGENTS.md](AGENTS.md#the-isv-meridian-story) for the crew, the ship systems and the naming rules.
+The newer Instruqt 2.0 tracks share one sci-fi story. Learners work on board the starship *Meridian*, and the demo apps are its ship systems. The `engineering` console logs warp-core readings and pings a subspace beacon in `dapr-bindings`, and it prepares every warp jump as a workflow in `dapr-workflow-101`. Captain Ilsa Varn authorizes the jumps, and the default destination is Vesper Reach. See [AGENTS.md](AGENTS.md#the-isv-meridian-story) for the crew, the ship systems and the naming rules.
 
 ## Testing
 

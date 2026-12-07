@@ -1,6 +1,6 @@
 # Task chaining
 
-*Ship's log, ISV Meridian.* The run to Vesper Reach takes four steps, and each one needs what the step before it produced. Today that means reading a course off one screen and typing it into the next. Okafor wants the whole run behind a single request.
+*Ship's log, Meridian.* The run to Vesper Reach takes four steps, and each one needs what the step before it produced. Today that means reading a course off one screen and typing it into the next. Okafor wants the whole run behind a single request.
 
 In this lab, you'll run a workflow that chains four activities, with the result of each one passed on to the next. This hands-on lab takes about 6 minutes to complete.
 
@@ -10,7 +10,7 @@ The terminals, and the applications running in them, stay as they are when you m
 
 ## 1. The chain
 
-Before the *ISV Meridian* can jump, the **engineering** console has to run four steps in a fixed order. The step after one needs what the previous one produced. In this lab the workflow `JumpWorkflow` runs four activities in sequence, and each activity's result is the next one's input. This is the **task chaining** pattern.
+Before the *Meridian* can jump, the **engineering** console has to run four steps in a fixed order. The step after one needs what the previous one produced. In this lab the workflow `JumpWorkflow` runs four activities in sequence, and each activity's result is the next one's input. This is the **task chaining** pattern.
 
 | Step | Activity | Gets | Returns |
 |---|---|---|---|

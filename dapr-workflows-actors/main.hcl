@@ -16,7 +16,7 @@ resource "lab" "main" {
 
     New to Dapr workflows or actors? Complete the Dapr Workflow 101 and Dapr Actors tracks first. They help, but you don't need them.
 
-    *Ship's log, ISV Meridian.* Hours into the Tessaly Drift, a micrometeorite field, the hull sensors in section A disagree with each other. Captain Ilsa Varn won't take the ship any deeper until engineering can trust the hull readings.
+    *Ship's log, Meridian.* Hours into the Tessaly Drift, a micrometeorite field, the hull sensors in section A disagree with each other. Captain Ilsa Varn won't take the ship any deeper until engineering can trust the hull readings.
 
     Lieutenant Commander Dayo Okafor, the chief engineer, has put you on it. You'll bring the sensor grid back up and find out why section A can't agree, and you'll pick the right Dapr tool for each job on the way.
 

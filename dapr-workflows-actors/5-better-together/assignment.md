@@ -1,6 +1,6 @@
 # Better together
 
-*Ship's log, ISV Meridian.* The patch at frame 12 holds, but hours of the Drift are still ahead, and nobody can watch every gauge for that long. Captain Ilsa Varn wants the hull to call for help on its own. Lieutenant Commander Dayo Okafor puts it in one line: "A sensor that runs hot sends one drone, not ten. Connect the two."
+*Ship's log, Meridian.* The patch at frame 12 holds, but hours of the Drift are still ahead, and nobody can watch every gauge for that long. Captain Ilsa Varn wants the hull to call for help on its own. Lieutenant Commander Dayo Okafor puts it in one line: "A sensor that runs hot sends one drone, not ten. Connect the two."
 
 In this final lab, you'll let the `HullSensor` actor start its own repair workflow when a reading runs hot, see the actor's state stop a second repair, and watch the workflow hand the sensor back. This hands-on lab takes about 8 minutes to complete.
 
