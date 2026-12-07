@@ -179,7 +179,7 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 | --- | --- | --- |
 | Captain Ilsa Varn | Commanding officer. Authorizes warp jumps. | `dapr-workflow-101` page 5 (`"officer": "Captain Ilsa Varn"` in the authorize request) and pages 4 and 5 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and page 5 (story) |
 | Commander Anja Lindqvist | First officer, on the bridge. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` page 3 (story) |
-| Lieutenant Commander Dayo Okafor | Chief engineer. Runs the engineering console. | `dapr-workflow-101` start screen and pages 1, 2, 4, 5 and 6 (story); `dapr-workflow-aspire` start screen and every page (story), and page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and every page (story) |
+| Lieutenant Commander Dayo Okafor | Chief engineer. Runs the engineering console. | `dapr-workflow-101` start screen and pages 1, 2, 4, 5 and 6 (story); `dapr-workflow-aspire` start screen and every page (story), and page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and every page (story); `dapr-actors` start screen and page 4 (story) |
 | Ensign Mira Varga | Navigation officer. Plots courses and scans the route. | `dapr-workflow-101` pages 3 and 6 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`) |
 
 **The ship systems.**
@@ -195,8 +195,8 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 | Life support and shields | Checked with the warp core in the pre-jump diagnostics. | `DiagnoseSubsystemActivity` with `WarpCore`, `LifeSupport` and `Shields` (`dapr-workflow-aspire` page 2) |
 | Operations console (`operations`) | Runs the cargo holds, the quartermaster and life support. Log lines start with `operations`, for example `operations CargoHold hold-a activated`. | `dapr-actors` |
 | Cargo holds (`hold-a`, `hold-b`) | One `CargoHold` actor per hold, with a crate count. | `dapr-actors` pages 1 to 3 |
-| Quartermaster (`meridian`) | The `Quartermaster` actor that moves crates between holds. | `dapr-actors` page 3 |
-| Life support (`deck-7`) | A `LifeSupport` actor per deck: an `AirCheck` timer and a `ScrubberCycle` reminder. | `dapr-actors` page 4 |
+| Quartermaster (`meridian`) | The `Quartermaster` actor that moves crates between holds. In the story the quartermaster is also the officer who runs the loading. | `dapr-actors` page 3; start screen and pages 1 to 3 (story) |
+| Life support (`deck-7`) | A `LifeSupport` actor per deck: an `AirCheck` timer and a `ScrubberCycle` reminder. Deck 7 is the deck the cargo holds are on. | `dapr-actors` page 4; start screen (story) |
 | Hull sensor grid (`sensor-grid`) | The sensors on the hull, run as actors. Log lines start with `sensor-grid`, for example `sensor-grid HullSensor node-a1 ...`. | `dapr-workflows-actors` |
 | Hull sensor nodes (`node-a1`, `node-a2`, `node-a3`) | One `HullSensor` actor per node in hull section A, with a last reading and a firmware version. The text never calls them "sensor arrays", which are the route scanners of `dapr-workflow-101`. | `dapr-workflows-actors` pages 1 to 5 |
 | Sensor hub (`hub-a`) | The `SensorHub` actor, the old rollout tool: it pushes firmware to the nodes itself. Deliberately the wrong tool. | `dapr-workflows-actors` page 2 |
@@ -254,6 +254,7 @@ Items 1 to 4 are what the learner skims before clicking Start. Items 5 to 7 are 
 | `dapr-workflows-actors` | Investigation | Full arc | Why do the hull sensors in section A disagree? |
 | `dapr-workflow-101` | Mission | Full arc | Get the engineering console ready for a long-range jump. |
 | `dapr-workflow-aspire` | Mission | Full arc | Build engineering a pre-jump diagnostics console and prove it before the next crossing. |
+| `dapr-actors` | Mission | Light arc | Load and secure the ship at Calder Station before a long run out. |
 
 ## Track & challenge anatomy
 

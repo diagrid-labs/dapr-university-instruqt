@@ -1,5 +1,7 @@
 # Actor identity and lifecycle
 
+*Ship's log, ISV Meridian.* The *Meridian* is docked at Calder Station, taking on cargo before a long run out. The quartermaster wants a running count for every cargo hold. Each hold should keep its own, and nothing should have to stay open between loads.
+
 In this lab, you'll load crates into the cargo holds of a starship, where every hold is its own Dapr actor, and watch on the Dev Dashboard how Dapr activates the holds and puts them away again. This hands-on lab takes about 6 minutes to complete.
 
 ## 1. What is an actor?
@@ -10,7 +12,7 @@ You never create an actor yourself. Your app asks the Dapr SDK for a *proxy* wit
 
 ![A call activates hold-a and puts it in memory; after 15 seconds without a call, Dapr deactivates it. Its crates stay in statestore the whole time.](https://www.diagrid.io/university-images/dapr-actors/1-cargo-holds/lifecycle-v1.png)
 
-The demos in this track tell one story. The **operations** console of the starship *ISV Meridian* runs the ship's cargo holds, a quartermaster who moves crates between them, and life support on the decks. Each of them is an actor. In this lab you'll start with the cargo holds.
+The **operations** console runs the ship's cargo holds, a quartermaster who moves crates between them, and life support on the decks. Each of them is an actor. In this lab you'll start with the cargo holds.
 
 ## 2. The cargo hold actor
 
