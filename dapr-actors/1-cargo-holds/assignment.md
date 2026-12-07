@@ -1,6 +1,6 @@
 # Actor identity and lifecycle
 
-*Ship's log, ISV Meridian.* The *Meridian* is at Calder Station, taking on cargo for the crossing. The quartermaster wants a running count for every hold. Each hold should keep its own, and nothing should have to stay open between loads.
+*Ship's log, ISV Meridian.* The *Meridian* is docked at Calder Station, taking on cargo before a long run out. The quartermaster wants a running count for every cargo hold. Each hold should keep its own, and nothing should have to stay open between loads.
 
 In this lab, you'll load crates into the cargo holds of a starship, where every hold is its own Dapr actor, and watch on the Dev Dashboard how Dapr activates the holds and puts them away again. This hands-on lab takes about 6 minutes to complete.
 

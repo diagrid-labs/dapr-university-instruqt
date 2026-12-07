@@ -254,7 +254,7 @@ Items 1 to 4 are what the learner skims before clicking Start. Items 5 to 7 are 
 | `dapr-workflows-actors` | Investigation | Full arc | Why do the hull sensors in section A disagree? |
 | `dapr-workflow-101` | Mission | Full arc | Get the engineering console ready for a long-range jump. |
 | `dapr-workflow-aspire` | Mission | Full arc | Build engineering a pre-jump diagnostics console and prove it before the next crossing. |
-| `dapr-actors` | Mission | Light arc | Load and secure the ship at Calder Station before the crossing. |
+| `dapr-actors` | Mission | Light arc | Load and secure the ship at Calder Station before a long run out. |
 
 ## Track & challenge anatomy
 
