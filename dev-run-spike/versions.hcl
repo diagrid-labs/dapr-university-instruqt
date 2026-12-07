@@ -30,8 +30,13 @@ module "sandbox" {
     # listener as UID 0; see scripts/lab-setup.sh. This sets it on the VM resource. The
     # probe says whether a terminal attached to that VM inherits it, which is the one
     # thing a Part C module change would need to know.
+    #
+    # OPENAI_API_KEY is a PLACEHOLDER here and only because this spike needs no real
+    # key -- the READY line costs no OpenAI call. A real key must never go in
+    # lab_environment: learners can read it. Part B has to find another route.
     lab_environment = {
       DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK = "true"
+      OPENAI_API_KEY                           = "sk-placeholder-not-a-real-key"
       LAB_PROBE_VM_ENV                         = "1"
     }
   }

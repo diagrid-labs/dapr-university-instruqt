@@ -17,8 +17,13 @@ chmod +x /usr/local/bin/diagrid
 # the thing this spike measures -- the READY line -- costs no OpenAI call: the readiness
 # probe creates and purges a workflow through Diagrid and never reaches the model. A real
 # key is only needed for the optional POST /agent/run at the end.
+#
+# It must be an ENVIRONMENT VARIABLE. The first version of this script wrote a .env file
+# in the app folder; nothing read it. The apps call os.environ.get("OPENAI_API_KEY")
+# directly and no demo imports python-dotenv, and the README documents
+# `export OPENAI_API_KEY=sk-...`. So it goes through the same four delivery mechanisms as
+# the UID override below, and the same probe says which one arrived.
 DEMO=/root/university-labs/durable-agents/langgraph/demo1-damage-control/damage-control
-echo 'OPENAI_API_KEY=sk-placeholder-not-a-real-key' > "$DEMO/.env"
 
 echo "dev-run-spike: pre-building the LangGraph demo 1 app"
 ( cd "$DEMO" && uv sync ) >/var/log/lab-prebuild.log 2>&1 &
@@ -48,6 +53,7 @@ echo "dev-run-spike: pre-building the LangGraph demo 1 app"
 cat > /etc/profile.d/diagrid-dev-run.sh <<'PROFILE'
 # See scripts/lab-setup.sh for why. Sandbox VMs run as root; Dapr's UID check is for K8s.
 export DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true
+export OPENAI_API_KEY=sk-placeholder-not-a-real-key
 export LAB_PROBE_PROFILED=1
 PROFILE
 chmod 0644 /etc/profile.d/diagrid-dev-run.sh
@@ -58,6 +64,7 @@ cat >> /etc/bash.bashrc <<'BASHRC'
 
 # dev-run spike: see scripts/lab-setup.sh
 export DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true
+export OPENAI_API_KEY=sk-placeholder-not-a-real-key
 export LAB_PROBE_BASHRC=1
 BASHRC
 
@@ -67,6 +74,7 @@ cat >> /root/.bashrc <<'ROOTRC'
 
 # dev-run spike: see scripts/lab-setup.sh
 export DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true
+export OPENAI_API_KEY=sk-placeholder-not-a-real-key
 export LAB_PROBE_ROOTRC=1
 ROOTRC
 
