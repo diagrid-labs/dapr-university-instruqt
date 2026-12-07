@@ -186,7 +186,7 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 
 | System | What it does | Where |
 | --- | --- | --- |
-| Engineering console (`engineering`) | The main app in every themed track. Logs warp-core readings, runs pre-jump checks and prepares each warp jump. Log lines start with `engineering`, for example `engineering jump-001 leg 4/10 complete`. | `dapr-bindings`, `dapr-workflow-101` |
+| Engineering console (`engineering`) | The main app in every themed track. Logs warp-core readings, runs pre-jump checks and prepares each warp jump. Log lines start with `engineering`, for example `engineering jump-001 leg 4/10 complete`. | `dapr-bindings`, `dapr-workflow-101`, `dapr-workflow-aspire` |
 | Warp core | Charged in stages before a jump, read on a schedule, and watched until its temperature is stable. | `warp-core-scan` cron binding and `warp_core_readings` table (`dapr-bindings`); `ChargeWarpCoreActivity`, `ReadCoreTempActivity` (`dapr-workflow-101`) |
 | Ship database (`ship-db`) | PostgreSQL behind an output binding, with the tables `warp_core_readings` and `comms_log`. | `dapr-bindings` |
 | Subspace beacon (`subspace-beacon`) | Opens a communications channel. A plain HTTP app that answers `GET /ping` with a signal strength. | `dapr-bindings` page 4 |
