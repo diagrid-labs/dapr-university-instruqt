@@ -177,7 +177,7 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 
 | Crew member | Role | Where |
 | --- | --- | --- |
-| Captain Ilsa Varn | Commanding officer. Authorizes warp jumps. | `dapr-workflow-101` page 5 (`"officer": "Captain Ilsa Varn"` in the authorize request), pages 4 and 5 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and pages 1 and 5 (story) |
+| Captain Ilsa Varn | Commanding officer. Authorizes warp jumps. | `dapr-workflow-101` page 5 (`"officer": "Captain Ilsa Varn"` in the authorize request) and pages 4 and 5 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and pages 1 and 5 (story) |
 | Commander Anja Lindqvist | First officer, on the bridge. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` page 3 (story) |
 | Lieutenant Commander Dayo Okafor | Chief engineer. Runs the engineering console. | `dapr-workflow-101` start screen and pages 1, 2, 4, 5 and 6 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and every page (story) |
 | Ensign Mira Varga | Navigation officer. Plots courses and scans the route. | `dapr-workflow-101` page 3 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`) |
@@ -229,7 +229,7 @@ The six devices, taken from `dapr-workflows-actors`:
 | # | Device | Where |
 | --- | --- | --- |
 | 1 | Start-screen brief: the situation, the stakes, who assigns the job | `main.hcl` `description` |
-| 2 | *Ship's log, ISV Meridian.* opener, 2 to 3 sentences, in italics | top of each `assignment.md`, in its own paragraph above "In this lab, you'll…" |
+| 2 | Opener with the italic *Ship's log, ISV Meridian.* lead, 2 to 3 sentences. The italics are on the lead, not the whole paragraph | top of each `assignment.md`, in its own paragraph above "In this lab, you'll…" |
 | 3 | Story-closing line | first line after the `---`, before the concept summary, or merged into it |
 | 4 | "What's next" that is also a story beat | the `## What's next?` section |
 | 5 | Final recap under a story heading, keeping the technical content | the last page, a story `##` heading above "Here is what you did in this track:" |
@@ -252,7 +252,7 @@ Items 1 to 4 are what the learner skims before clicking Start. Items 5 to 7 are 
 | Track | Frame | Level | Mission or question |
 | --- | --- | --- | --- |
 | `dapr-workflows-actors` | Investigation | Full arc | Why do the hull sensors in section A disagree? |
-| `dapr-workflow-101` | Mission | Full arc | Get the jump console ready for a long-range jump. Each page closes a gap the next page builds on; the run to Vesper Reach stays the routine hop it already is in the demos. |
+| `dapr-workflow-101` | Mission | Full arc | Get the jump console ready for a long-range jump. |
 
 ## Track & challenge anatomy
 
