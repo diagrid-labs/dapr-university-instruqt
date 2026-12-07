@@ -177,10 +177,10 @@ New 2.0 tracks share one sci-fi story, so a learner who moves from one track to 
 
 | Crew member | Role | Where |
 | --- | --- | --- |
-| Captain Ilsa Varn | Commanding officer. Authorizes warp jumps. | `dapr-workflow-101` page 5 (`"officer": "Captain Ilsa Varn"` in the authorize request); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and pages 1 and 5 (story) |
+| Captain Ilsa Varn | Commanding officer. Authorizes warp jumps. | `dapr-workflow-101` page 5 (`"officer": "Captain Ilsa Varn"` in the authorize request), pages 4 and 5 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and pages 1 and 5 (story) |
 | Commander Anja Lindqvist | First officer, on the bridge. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` page 3 (story) |
-| Lieutenant Commander Dayo Okafor | Chief engineer. Runs the engineering console. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and every page (story) |
-| Ensign Mira Varga | Navigation officer. Plots courses. | `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`) |
+| Lieutenant Commander Dayo Okafor | Chief engineer. Runs the engineering console. | `dapr-workflow-101` start screen and pages 1, 2, 4, 5 and 6 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`); `dapr-workflows-actors` start screen and every page (story) |
+| Ensign Mira Varga | Navigation officer. Plots courses and scans the route. | `dapr-workflow-101` page 3 (story); `dapr-workflow-aspire` page 2 (`NotifyBridgeActivity`) |
 
 **The ship systems.**
 
@@ -252,6 +252,7 @@ Items 1 to 4 are what the learner skims before clicking Start. Items 5 to 7 are 
 | Track | Frame | Level | Mission or question |
 | --- | --- | --- | --- |
 | `dapr-workflows-actors` | Investigation | Full arc | Why do the hull sensors in section A disagree? |
+| `dapr-workflow-101` | Mission | Full arc | Get the jump console ready for a long-range jump. Each page closes a gap the next page builds on; the run to Vesper Reach stays the routine hop it already is in the demos. |
 
 ## Track & challenge anatomy
 

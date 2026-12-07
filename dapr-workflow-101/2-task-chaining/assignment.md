@@ -1,5 +1,7 @@
 # Task chaining
 
+*Ship's log, ISV Meridian.* The run to Vesper Reach takes four steps, and each one needs what the step before it produced. Today that means reading a course off one screen and typing it into the next. Okafor wants the whole run behind a single request.
+
 In this lab, you'll run a workflow that chains four activities, with the result of each one passed on to the next. This hands-on lab takes about 6 minutes to complete.
 
 ## Before you start
@@ -292,8 +294,8 @@ Use the **Dapr CLI** window to stop the application by pressing `Ctrl+C`.
 
 ---
 
-You chained four activities with a few lines of ordinary code, and every step passed its result to the next one.
+You chained four activities with a few lines of ordinary code, and every step passed its result to the next one. The run goes from plot to arrival on one request now, and the route in front of it is still checked one sensor array at a time.
 
 ## What's next?
 
-In the next lab you'll run several activities at the same time and wait for all of them: the fan-out/fan-in pattern.
+In the next lab you'll scan the route with all five sensor arrays at once instead of in turn: several activities at the same time, and one wait for all of them, the fan-out/fan-in pattern.
