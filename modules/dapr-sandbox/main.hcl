@@ -33,6 +33,11 @@ variable "lab_startup_script" {
   default     = ""
 }
 
+variable "mode" {
+  description = "Sandbox kind: \"dapr\" (default) boots Dapr -- it waits for Docker, starts the Dev Dashboard and runs `dapr init`. \"diagrid\" does none of those and does not require dapr_runtime_version; use it for labs whose workflow backend is Diagrid's managed one."
+  default     = "dapr"
+}
+
 variable "lab_environment" {
   description = "Environment variables for the lab startup script. Learners can read these, so never pass credentials."
   default     = {}
@@ -52,7 +57,7 @@ resource "vm" "sandbox" {
   # message first. The shared setup (sourced from the image) and the lab script run in a subshell so an early
   # `exit` in them cannot skip or fake the marker;
   # a failing lab script fails this script (set -e) before the marker is written.
-  startup_script = "#!/usr/bin/env bash\nset -euo pipefail\n[ -r /usr/local/lib/dapr-sandbox/sandbox-setup.sh ] || { echo \"lab-setup: ERROR: the sandbox image has no /usr/local/lib/dapr-sandbox/sandbox-setup.sh; image_ref predates module 2.0.0\" >&2; exit 1; }\n(\nexport DAPR_RUNTIME_VERSION='${variable.dapr_runtime_version}'\nexport DEMO_REPO_URL='${variable.demo_repo_url}'\nexport DEMO_REPO_REF='${variable.demo_repo_ref}'\nexport EDITOR_FOLDER='${variable.editor_folder}'\nsource /usr/local/lib/dapr-sandbox/sandbox-setup.sh\n${variable.lab_startup_script}\n)\nmkdir -p /var/lib/lab-setup\ntouch /var/lib/lab-setup/ready\n"
+  startup_script = "#!/usr/bin/env bash\nset -euo pipefail\n[ -r /usr/local/lib/dapr-sandbox/sandbox-setup.sh ] || { echo \"lab-setup: ERROR: the sandbox image has no /usr/local/lib/dapr-sandbox/sandbox-setup.sh; image_ref predates module 2.0.0\" >&2; exit 1; }\n(\nexport SANDBOX_MODE='${variable.mode}'\nexport DAPR_RUNTIME_VERSION='${variable.dapr_runtime_version}'\nexport DEMO_REPO_URL='${variable.demo_repo_url}'\nexport DEMO_REPO_REF='${variable.demo_repo_ref}'\nexport EDITOR_FOLDER='${variable.editor_folder}'\nsource /usr/local/lib/dapr-sandbox/sandbox-setup.sh\n${variable.lab_startup_script}\n)\nmkdir -p /var/lib/lab-setup\ntouch /var/lib/lab-setup/ready\n"
   environment    = variable.lab_environment
 
   # No health_check: Instruqt keeps the sandbox in "Creating sandbox" until startup_script has

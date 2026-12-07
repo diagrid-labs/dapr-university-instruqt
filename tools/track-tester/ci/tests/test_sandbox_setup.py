@@ -149,3 +149,72 @@ def test_dev_dashboard_starts_with_sandbox_display_flags(tmp_path):
         time.sleep(0.1)
     assert starts, "the Dapr Dev Dashboard was never started"
     assert all("--no-promotion" in c and "--resources-collapsed" in c for c in starts), starts
+# --- mode: "dapr" (default, every existing lab) vs "diagrid" (DEV-1033) ---------------
+#
+# The riskiest failure in this change is a regression in the fourteen live labs that set
+# no mode at all, so the first test here asserts the status quo and is expected to pass
+# before the branch exists.
+
+
+def _wait_for_code_server(tmp_path, seconds=5):
+    """code-server is started in the background; give it a moment to be recorded."""
+    deadline = time.time() + seconds
+    while True:
+        calls = (tmp_path / "calls").read_text().splitlines()
+        if any(c.startswith("code-server ") for c in calls) or time.time() > deadline:
+            return calls
+        time.sleep(0.1)
+
+
+def test_dapr_mode_still_runs_dapr_init_and_the_dashboard(tmp_path):
+    r, calls = run_script(tmp_path)  # SANDBOX_MODE unset: the existing labs
+    assert r.returncode == 0, r.stderr
+    assert any(c.startswith("dapr init") for c in calls)
+    assert any("dev-dashboard" in c for c in calls)
+    assert any(c.startswith("docker info") for c in calls)
+
+
+def test_diagrid_mode_skips_dapr_init_the_dashboard_and_the_docker_wait(tmp_path):
+    r, _ = run_script(tmp_path, SANDBOX_MODE="diagrid")
+    assert r.returncode == 0, r.stderr
+    calls = _wait_for_code_server(tmp_path)
+    assert not any(c.startswith("dapr init") for c in calls)
+    assert not any("dev-dashboard" in c for c in calls)
+    assert not any(c.startswith("docker info") for c in calls)
+    # The Editor tab is still used by the lab, so code-server must still start.
+    assert any(c.startswith("code-server ") for c in calls)
+
+
+def test_diagrid_mode_does_not_require_a_runtime_version(tmp_path):
+    r, _ = run_script(tmp_path, SANDBOX_MODE="diagrid", DAPR_RUNTIME_VERSION="")
+    assert r.returncode == 0, r.stderr
+
+
+def test_dapr_mode_still_requires_a_runtime_version(tmp_path):
+    # The guard rail for the test above: optional in one mode, never in the other.
+    r, _ = run_script(tmp_path, DAPR_RUNTIME_VERSION="")
+    assert r.returncode != 0
+    assert "DAPR_RUNTIME_VERSION" in r.stderr
+
+
+def test_unknown_mode_fails_with_a_named_error(tmp_path):
+    r, _ = run_script(tmp_path, SANDBOX_MODE="catalyst")
+    assert r.returncode != 0
+    assert "catalyst" in r.stderr
+
+
+def test_diagrid_mode_exports_the_uid_override_to_bashrc(tmp_path):
+    # Asserted on the FILE, not on a log line: both DEV-1032 failures had a setup script
+    # that ran happily and delivered nothing, and the symptom arrived minutes later as a
+    # tunnel error carrying a Kubernetes message.
+    r, _ = run_script(tmp_path, SANDBOX_MODE="diagrid")
+    assert r.returncode == 0, r.stderr
+    bashrc = (tmp_path / ".bashrc").read_text()
+    assert "export DAPR_UNSAFE_SKIP_CONTAINER_UID_GID_CHECK=true" in bashrc
+
+
+def test_dapr_mode_does_not_export_the_uid_override(tmp_path):
+    r, _ = run_script(tmp_path)
+    assert r.returncode == 0, r.stderr
+    bashrc = tmp_path / ".bashrc"
+    assert not bashrc.exists() or "DAPR_UNSAFE_SKIP" not in bashrc.read_text()
