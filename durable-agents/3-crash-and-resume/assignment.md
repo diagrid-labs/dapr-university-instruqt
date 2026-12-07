@@ -336,4 +336,4 @@ The officer was killed mid-repair and finished the job anyway. You started a run
 
 ## What's next?
 
-The run recovered on its own, which is the good case. The next lab is the other one: a run that is going wrong, and what you can do about it from the Console and the CLI — find it, stop it, run it again, and throw its history away.
+The run recovered on its own, which is the good case. The next lab is the other one: a run that is going wrong, and what you can do about it from the CLI — find it, stop it, run it again, and throw its history away, reading each result in the Console.
