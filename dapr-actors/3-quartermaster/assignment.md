@@ -1,5 +1,7 @@
 # Actors calling actors
 
+*Ship's log, ISV Meridian.* The cargo is aboard, and the ship sits badly trimmed: one hold is heavy, another is light. The quartermaster moves crates between them, and when a hold is asked for more than it holds, the move has to come back refused, with nothing moved.
+
 In this lab, a quartermaster actor moves crates between cargo holds by calling the hold actors, and you'll call a hold yourself from the Dev Dashboard. This hands-on lab takes about 8 minutes to complete.
 
 ## Before you start

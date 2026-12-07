@@ -13,6 +13,10 @@ resource "lab" "main" {
 
     The sandbox is available for 30 minutes in total, and you can extend that time by 10 minutes. If you are inactive for 10 minutes, the sandbox times out. After a timeout, you need to restart the track.
 
+    *Ship's log, ISV Meridian.* The *Meridian* is at Calder Station, loading for the crossing. The quartermaster has a deck crew working the holds at once and a manifest that has to come out right. Lieutenant Commander Dayo Okafor, the chief engineer, wants the air on the hold deck handled before the ship leaves.
+
+    Over four labs you'll build that into the ship's console: a running count per hold that doesn't need the hold kept open, a count that stays right when the whole crew loads at once, a quartermaster that moves crates between holds and refuses a move it cannot make, and a scrubber cycle on deck 7 that comes back after the console restarts.
+
     Complete the track to collect the Dapr University Dapr Actors badge.
 
     <img src="https://www.diagrid.io/university-images/dapr-actors/4-life-support/Diagrid-Dapr-Uni-badge-actors_x300-v1.png" alt="Dapr University Dapr Actors badge" width="192" height="192">

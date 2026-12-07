@@ -1,5 +1,7 @@
 # Timers and reminders
 
+*Ship's log, ISV Meridian.* The holds are loaded, and deck 7 carries them, so there is more air to scrub than there was with the holds empty. Lieutenant Commander Dayo Okafor wants life support down there checking the air on a schedule and cycling the scrubbers on its own. The console gets restarted before the crossing, and the cycle has to come back with it.
+
 In this final lab, you'll give life support on deck 7 a timer and a reminder, restart the app, and see on the Dev Dashboard which of the two survives. This hands-on lab takes about 7 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
 
 ## Before you start
