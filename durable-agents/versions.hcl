@@ -8,8 +8,8 @@
 # tools/track-tester/ci/tests/test_read_pin.py skips labs in diagrid mode for exactly this reason.
 
 variable "tracks_src_ref" {
-  description = "Commit of diagrid-labs/university-labs that the lab checks out after cloning. 55ee47e is the merge of PR #21, the first commit with durable-agents/ and its six demos."
-  default     = "55ee47eb36669c7f1745a871040d4e67cdbff4e3"
+  description = "Commit of diagrid-labs/university-labs that the lab checks out after cloning. a4d93a7 is the merge of PR #22, which moved the six demos to gpt-4.1-mini; the OpenAI project behind CI has no access to gpt-4o-mini."
+  default     = "a4d93a7355357e34fd73124e965840732ee0ff28"
 }
 
 # Shared sandbox module, published as diagrid/dapr-sandbox (source: ../modules/dapr-sandbox).
