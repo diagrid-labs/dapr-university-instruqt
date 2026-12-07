@@ -8,6 +8,8 @@ The terminals, and the applications running in them, stay as they are when you m
 
 ## 1. Where the database comes from
 
+Readings that only ever reach the console log are no use to anyone else on the ship, so engineering writes them into the ship's database.
+
 The sandbox started a PostgreSQL container for you when it booted, with this command:
 
 ```text,nocopy

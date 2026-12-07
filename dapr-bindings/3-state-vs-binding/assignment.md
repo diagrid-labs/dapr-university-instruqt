@@ -8,6 +8,8 @@ The terminals, and the applications running in them, stay as they are when you m
 
 ## 1. Two components, one database
 
+The bridge wants the warp-core log in a form it can query, and engineering has to recommend one of the two ways of storing it.
+
 Dapr has a building block for storing data, the State API, and it supports PostgreSQL as a state store. So why use a binding at all? This demo lets you see both side by side.
 
 Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo3-StateVsBinding`, `python/demo3-state-vs-binding` or `java/demo3-state-vs-binding`. Open `statestore.yaml` in the `resources` folder of the demo:
