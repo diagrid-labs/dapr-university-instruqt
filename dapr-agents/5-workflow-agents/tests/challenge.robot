@@ -5,7 +5,7 @@ Documentation     Drift test for dapr-agents page 5: demo 5 runs three apps, `tr
 ...               `support_workflow`, which calls the two agents as child workflows. The suite starts
 ...               the demo as the learner does (`dapr run -f .` in the demo
 ...               folder), waits for the final log line and checks the log markers
-...               (`get_customer_info`, `Triage result`, `Recommendation`), that the Dev Dashboard
+...               (`get_customer_info`, `Triage result`, `Recommendation`), that the Dapr Dev Dashboard
 ...               lists the parent as COMPLETED and exactly two agent child workflows, and that the
 ...               parent's activity history is the two child workflow calls.
 ...

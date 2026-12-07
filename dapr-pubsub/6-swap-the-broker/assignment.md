@@ -4,7 +4,7 @@ In this final lab, you'll run the apps of the previous lab against RabbitMQ inst
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example `order-api` and `shipping` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the apps in this lab. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example `order-api` and `shipping` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the apps in this lab. Then go back to the **Editor** tab.
 
 ## 1. Start RabbitMQ
 
@@ -129,7 +129,7 @@ dapr run -f .
 
 ###
 
-Wait until `order-api` and `shipping` show a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `order-api` and `shipping` show a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 The **Dapr CLI** window should show these lines when the sidecars have started. The port numbers can differ, and your applications' logs follow:
 
@@ -170,7 +170,7 @@ Expected output:
 
 ## 5. Read the log and look in the broker
 
-Open the **Dev Dashboard** tab, go to the **Logs** page, select `shipping` in the application drop-down and type `order o-60` in the search bar. Wait a few seconds for the last line. The output is the same as in the previous lab:
+Open the **Dapr Dev Dashboard** tab, go to the **Logs** page, select `shipping` in the application drop-down and type `order o-60` in the search bar. Wait a few seconds for the last line. The output is the same as in the previous lab:
 
 ```text,nocopy
 == APP - shipping == shipping standard order o-6001

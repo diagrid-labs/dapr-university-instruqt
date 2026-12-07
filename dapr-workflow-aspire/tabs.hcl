@@ -18,7 +18,7 @@ resource "service" "aspire_dashboard" {
   path   = "/"
 }
 
-# The Dev Dashboard tab: Diagrid's Dapr Dev Dashboard. lab-setup.sh stops the module's copy, and the
+# The Dapr Dev Dashboard tab: Diagrid's Dapr Dev Dashboard. lab-setup.sh stops the module's copy, and the
 # AppHost runs it as the dev-dashboard resource on port 9090 (page 3), so the tab is empty until
 # `aspire run`. Outside container posture it rejects a non-loopback Host header ("forbidden:
 # non-local Host header") and cross-origin writes, so the tab presents itself as localhost.

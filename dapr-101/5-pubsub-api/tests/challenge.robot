@@ -3,7 +3,7 @@ Name              Ch5 Pub Sub
 Documentation     Drift test for dapr-101 page 5: `checkout-sdk` publishes orders to the `orders` topic and
 ...               `order-processor-sdk` receives them, started with `dapr run -f .` from the demo folder.
 ...               The subscription must show up in the sidecar metadata, and a message published through the
-...               sidecar (what the Dev Dashboard Publish dialog does) must reach the subscriber.
+...               sidecar (what the Dapr Dev Dashboard Publish dialog does) must reach the subscriber.
 Resource          ../../../tools/track-tester/resources/dapr.resource
 Variables         ../../../tools/track-tester/variables/dapr_101.py
 Suite Teardown    Terminate All Processes    kill=True

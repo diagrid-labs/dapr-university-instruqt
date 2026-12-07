@@ -531,7 +531,7 @@ def test_page3_api_fails_on_a_server_error(tmp_path, http_server):
 
 
 def test_page3_dev_dashboard_sends_a_loopback_host(tmp_path, http_server):
-    # The Dev Dashboard rejects a non-loopback Host header when it binds 0.0.0.0.
+    # The Dapr Dev Dashboard rejects a non-loopback Host header when it binds 0.0.0.0.
     dd = http_server(200)
     rc, out = p3("dev-dashboard", tmp_path, DEV_DASHBOARD_URL=dd.url)
     assert rc == 0, out

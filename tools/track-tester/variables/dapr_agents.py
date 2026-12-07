@@ -17,5 +17,5 @@ DEMO5 = "demo5-workflow-agents"
 # Demos 2 and 5 serve the agent's HTTP endpoints on this port (demo 5: the triage agent; the
 # expert agent uses 5502). The Dapr HTTP ports are 3550-3552.
 AGENT_URL = "http://localhost:5501"
-# The Dev Dashboard the suites check (libraries/dev_dashboard.py reads the same variable).
+# The Dapr Dev Dashboard the suites check (libraries/dev_dashboard.py reads the same variable).
 DEV_DASHBOARD_URL = os.environ.get("DEV_DASHBOARD_URL") or "http://localhost:9090"

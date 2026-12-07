@@ -19,7 +19,7 @@ SENSOR_DAPR_GRPC_PORT = 50360
 ENG_DAPR_HTTP_PORT = 3530
 ENG_DAPR_GRPC_PORT = 50330
 DOTNET_ACTOR_PORT = 5602
-# The Dev Dashboard the suites check (libraries/dev_dashboard.py reads the same variable). The
+# The Dapr Dev Dashboard the suites check (libraries/dev_dashboard.py reads the same variable). The
 # actor keywords take app_id sensor-grid, the workflow keywords app engineering.
 DEV_DASHBOARD_URL = os.environ.get("DEV_DASHBOARD_URL") or "http://localhost:9090"
 SENSOR_APP = "sensor-grid"

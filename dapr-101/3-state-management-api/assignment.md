@@ -53,9 +53,9 @@ The output should contain these lines. The gRPC port number can differ:
 ℹ️  Writing log files to directory : /root/university-labs/dapr-101/state-management/.dapr/logs
 ```
 
-The warning is expected, since the template has no `command`. Because you started the sidecar from a run template, the Dapr CLI writes the sidecar logs to a file in the `.dapr/logs` folder instead of the terminal, and the **Dev Dashboard** shows them. A plain `dapr run` without a template only prints the logs in the terminal.
+The warning is expected, since the template has no `command`. Because you started the sidecar from a run template, the Dapr CLI writes the sidecar logs to a file in the `.dapr/logs` folder instead of the terminal, and the **Dapr Dev Dashboard** shows them. A plain `dapr run` without a template only prints the logs in the terminal.
 
-Open the **Dev Dashboard** tab and go to the **Applications** page: `myapp` is listed there, and its sidecar is ready when the **Health** column shows a green dot.
+Open the **Dapr Dev Dashboard** tab and go to the **Applications** page: `myapp` is listed there, and its sidecar is ready when the **Health** column shows a green dot.
 
 Now go to the **Logs** page, select `myapp` in the application drop-down, and type `Component loaded` in the search bar. The page shows the `app` and `daprd` (sidecar) logs together, and you'll find this sidecar line, which tells you what type of storage Dapr is using in this demo:
 
@@ -96,9 +96,9 @@ The output should be:
 "Bruce Wayne"
 ```
 
-## 4. Inspect the state on the Dev Dashboard
+## 4. Inspect the state on the Dapr Dev Dashboard
 
-Now look at how the state is stored. Open the **Dev Dashboard** tab and go to the **State** page. It lists the records in the state store: find the record with the key `name` and the app prefix `myapp`. Its value, `"Bruce Wayne"`, is shown in the list. Then go back to the **Editor** tab.
+Now look at how the state is stored. Open the **Dapr Dev Dashboard** tab and go to the **State** page. It lists the records in the state store: find the record with the key `name` and the app prefix `myapp`. Its value, `"Bruce Wayne"`, is shown in the list. Then go back to the **Editor** tab.
 
 > [!NOTE]
 > Note that the record belongs to the app `myapp`: Dapr stores the key with the `app-id` as prefix (`myapp||name`). This is the default behaviour in Dapr. Every application manages their data via the `app-id` prefix. If you want multiple applications to access the same data you can change this by configuring the state store component, see [Specifying a state prefix strategy](https://docs.dapr.io/developing-applications/building-blocks/state-management/howto-share-state/) in the Dapr Docs.
@@ -113,7 +113,7 @@ curl -v -X DELETE -H "Content-Type: application/json" http://localhost:3500/v1.0
 
 ## 6. Verify the state is deleted
 
-Open the **Dev Dashboard** tab and go to the **State** page again. The record with the key `name` is gone.
+Open the **Dapr Dev Dashboard** tab and go to the **State** page again. The record with the key `name` is gone.
 
 ## 7. Stop the applications
 
@@ -129,7 +129,7 @@ The output should be:
 
 Dapr knows to use Redis as the default state store when `statestore` is used in the State Management API endpoint because Dapr reads a component file that contains this definition. When Dapr is initialized with the CLI, several default component files are placed in the `.dapr/components` folder in the user profile. The sidecar loaded them because the run template has no `resourcesPaths`.
 
-Open the **Dev Dashboard** tab and go to the **Components** page. It lists the components in `~/.dapr/components`. Select the `statestore` item to load its YAML file:
+Open the **Dapr Dev Dashboard** tab and go to the **Components** page. It lists the components in `~/.dapr/components`. Select the `statestore` item to load its YAML file:
 
 ```yaml,nocopy
 apiVersion: dapr.io/v1alpha1

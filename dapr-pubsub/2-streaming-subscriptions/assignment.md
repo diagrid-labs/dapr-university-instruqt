@@ -4,7 +4,7 @@ In this lab, you'll run a subscriber that has no port and no `Subscription` file
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example `order-api`, `shipping` and `invoicing` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example `order-api`, `shipping` and `invoicing` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. Then go back to the **Editor** tab.
 
 ## 1. A subscriber without a port
 
@@ -114,7 +114,7 @@ dapr run -f .
 
 ###
 
-Wait until `order-api` and `warehouse` show a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `order-api` and `warehouse` show a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 The **Dapr CLI** window should show these lines when the sidecars have started. The port numbers can differ, and your applications' logs follow:
 
@@ -169,7 +169,7 @@ Expected output:
 }
 ```
 
-The warehouse logged the order. Open the **Dev Dashboard** tab, go to the **Logs** page, select `warehouse` in the application drop-down and type `o-2001` in the search bar:
+The warehouse logged the order. Open the **Dapr Dev Dashboard** tab, go to the **Logs** page, select `warehouse` in the application drop-down and type `o-2001` in the search bar:
 
 ```text,nocopy
 == APP - warehouse == warehouse received order o-2001
@@ -186,7 +186,7 @@ curl -s -w '%{http_code}\n' -X POST http://localhost:3510/v1.0/publish/pubsub/or
   -H 'Content-Type: text/plain' -d 'not an order'
 ```
 
-The sidecar answers `204`, which means it accepted the message. On the **Logs** page of the **Dev Dashboard** tab, select `warehouse` and search for `unreadable`:
+The sidecar answers `204`, which means it accepted the message. On the **Logs** page of the **Dapr Dev Dashboard** tab, select `warehouse` and search for `unreadable`:
 
 ```text,nocopy
 == APP - warehouse == warehouse dropped unreadable event

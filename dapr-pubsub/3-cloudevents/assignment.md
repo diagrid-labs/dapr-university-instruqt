@@ -4,7 +4,7 @@ In this lab, you'll publish one order normally and one as a raw payload, and see
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example `order-api` and `warehouse` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example `order-api` and `warehouse` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. Then go back to the **Editor** tab.
 
 ## 1. Two subscriptions on one subscriber
 
@@ -117,7 +117,7 @@ dapr run -f .
 
 ###
 
-Wait until `order-api` and `shipping` show a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `order-api` and `shipping` show a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 The **Dapr CLI** window should show these lines when the sidecars have started. The port numbers can differ, and your applications' logs follow:
 
@@ -144,7 +144,7 @@ Expected output:
 }
 ```
 
-`shipping` logs the request body exactly as Dapr sent it. Open the **Dev Dashboard** tab, go to the **Logs** page, select `shipping` in the application drop-down and type `o-3001` in the search bar. The log line is on one line. It is wrapped here so you can read it:
+`shipping` logs the request body exactly as Dapr sent it. Open the **Dapr Dev Dashboard** tab, go to the **Logs** page, select `shipping` in the application drop-down and type `o-3001` in the search bar. The log line is on one line. It is wrapped here so you can read it:
 
 ```text,nocopy
 == APP - shipping == shipping received with envelope:

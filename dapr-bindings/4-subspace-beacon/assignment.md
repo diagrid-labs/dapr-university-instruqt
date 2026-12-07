@@ -4,7 +4,7 @@ In this final lab, you'll run two apps: a cron binding makes `engineering` call 
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the apps in this lab. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the apps in this lab. Then go back to the **Editor** tab.
 
 ## 1. Two apps, three building blocks
 
@@ -128,7 +128,7 @@ dapr run -f .
 
 ###
 
-Wait until `engineering` and `subspace-beacon` show a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `engineering` and `subspace-beacon` show a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 The **Dapr CLI** window should show these lines when the sidecars have started. The gRPC ports can differ, and your applications' logs follow:
 
@@ -170,7 +170,7 @@ This list has both `ship-db` and `beacon-ping`, so only `engineering` gets the t
 
 ## 4. Watch the channel open
 
-On the **Logs** page of the **Dev Dashboard** tab, select `engineering` and search for `pinged`:
+On the **Logs** page of the **Dapr Dev Dashboard** tab, select `engineering` and search for `pinged`:
 
 ```text,nocopy
 == APP - engineering == engineering pinged relay-theta-9 signalStrength=12 message="static"

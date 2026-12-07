@@ -6,7 +6,7 @@ In this lab, you'll run a workflow that checks the warp core until it is stable,
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the app in this lab. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the app in this lab. Then go back to the **Editor** tab.
 
 ## 1. The monitor
 
@@ -119,7 +119,7 @@ dapr run -f .
 
 ###
 
-Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 ## 3. Start a jump
 
@@ -146,7 +146,7 @@ Expected output:
 
 The monitor needs about 20 seconds in total. While it runs, the status is `RUNNING`, also in the moments between two checks.
 
-Open the **Dev Dashboard** tab, go to the **Workflows** page and select the `jump-001` instance of `CoreStabilityWorkflow`. Its **Event history** shows one check:
+Open the **Dapr Dev Dashboard** tab, go to the **Workflows** page and select the `jump-001` instance of `CoreStabilityWorkflow`. Its **Event history** shows one check:
 
 - An `ExecutionStarted` event. Its input has the jump ID and the check number.
 - A `TaskScheduled` and a `TaskCompleted` event for `ReadCoreTempActivity`. Expand the `TaskCompleted` event to see the temperature of this check.

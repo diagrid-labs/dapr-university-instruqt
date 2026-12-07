@@ -100,7 +100,7 @@ Walk Through Life Support
     ${before}=    Deck Status
     Should Be True    $before['airChecks'] >= 2
 
-    # 4. The Dev Dashboard: both counters in State, and the timer and the reminder with their
+    # 4. The Dapr Dev Dashboard: both counters in State, and the timer and the reminder with their
     # periods. Then the sidecar and the Scheduler list the same.
     ${air}=    Actor State Value    LifeSupport    deck-7    airChecks
     Should Be True    ${air} >= 2

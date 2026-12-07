@@ -52,7 +52,7 @@ config uses different words: the whole thing is a `lab` resource, which holds a 
 <lab>/                         e.g. dapr-pubsub/
   main.hcl                     the lab resource: title, description, settings, chapter and pages
   pages.hcl                    one page resource per page (title + file)
-  layouts.hcl                  instructions left; Dev Dashboard + Editor tabs; Dapr CLI + curl terminals
+  layouts.hcl                  instructions left; Dapr Dev Dashboard + Editor tabs; Dapr CLI + curl terminals
   tabs.hcl                     the editor and dev_dashboard services, the dapr_cli and curl terminals
   versions.hcl                 lab pins + the module "sandbox" block (exact version)
   scripts/lab-setup.sh         only this lab's own boot steps (pre-build, seeding)
@@ -135,10 +135,10 @@ asides. `> [!WARNING]` for a caveat such as an alpha API. Instruqt has no INFO t
    folder spellings.
 4. One `<details>` block per language, each naming the window and its own folder.
 5. `###`, then (page 1 only) the `[!NOTE]` about the Editor's port popup, which always comes after
-   the `dapr run` commands, then `[!IMPORTANT]` "Wait until … running" pointing to the **Dev Dashboard** Applications
+   the `dapr run` commands, then `[!IMPORTANT]` "Wait until … running" pointing to the **Dapr Dev Dashboard** Applications
    page, then the expected sidecar lines as `text,nocopy`.
 
-Name the window on every command ("Use the **curl** window to…"). Read logs on the Dev Dashboard
+Name the window on every command ("Use the **curl** window to…"). Read logs on the Dapr Dev Dashboard
 Logs page.
 
 ## State carries over between pages
@@ -154,7 +154,7 @@ page, or miss state a page it assumes was done. Write every page for both:
 - **Apps and ports**: pages reuse the same ports. Each page ends with `## N. Stop the applications`
   (`Ctrl+C` in the **Dapr CLI** window), unless the next page reuses the app on purpose and its
   "What's next?" says so (`dapr-secrets` page 1). A page that starts apps opens with
-  `## Before you start` (check the Dev Dashboard, stop what runs); a page that reuses the previous
+  `## Before you start` (check the Dapr Dev Dashboard, stop what runs); a page that reuses the previous
   page's app opens with a "Check that the application is running" section with a restart fallback
   (`dapr-secrets` page 2).
 - **Containers**: a Run block that starts one removes it first (`docker rm -f <name> >/dev/null 2>&1

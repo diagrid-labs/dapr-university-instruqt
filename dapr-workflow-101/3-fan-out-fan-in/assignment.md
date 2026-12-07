@@ -6,7 +6,7 @@ In this lab, you'll run a workflow that starts five activities at the same time 
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the app in this lab. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the app in this lab. Then go back to the **Editor** tab.
 
 ## 1. The scan
 
@@ -117,7 +117,7 @@ dapr run -f .
 
 ###
 
-Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 ## 3. Start a jump
 
@@ -151,7 +151,7 @@ If the status is still `RUNNING`, wait a moment and run the status command again
 curl -s http://localhost:5301/jumps/jump-001 | jq
 ```
 
-Open the **Dev Dashboard** tab, go to the **Workflows** page and select the `jump-001` instance of `RouteScanWorkflow`. Look at the times of the events in its **Event history**:
+Open the **Dapr Dev Dashboard** tab, go to the **Workflows** page and select the `jump-001` instance of `RouteScanWorkflow`. Look at the times of the events in its **Event history**:
 
 - Five `TaskScheduled` events for `ScanSectorActivity`, all at about the same moment. Expand one to see which sensor array it scans.
 - Five `TaskCompleted` events, about two seconds later. Expand one to see the hazard score of its array. The order of these events can differ from the order of the `TaskScheduled` events.

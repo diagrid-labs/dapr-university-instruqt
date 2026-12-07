@@ -6,7 +6,7 @@ In this final lab, you'll manage a long jump from the outside: pause it, resume 
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the app in this lab. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the app in this lab. Then go back to the **Editor** tab.
 
 ## 1. A jump long enough to manage
 
@@ -115,7 +115,7 @@ dapr run -f .
 
 ###
 
-Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 ## 3. Pause a jump
 
@@ -149,7 +149,7 @@ The pause takes effect a moment after the `202`. If the status is still `RUNNING
 curl -s http://localhost:5301/jumps/jump-001 | jq
 ```
 
-Open the **Dev Dashboard** tab, go to the **Workflows** page and select the `jump-001` instance of `LongRangeJumpWorkflow`. In its **Event history**, each leg is a `TaskScheduled` and a `TaskCompleted` event for `EngageLegActivity`, followed by a `TimerCreated` and a `TimerFired` event for the 5-second wait. Expand a `TaskScheduled` event to see the leg number in its input. Before the pause, the jump completed one or two legs.
+Open the **Dapr Dev Dashboard** tab, go to the **Workflows** page and select the `jump-001` instance of `LongRangeJumpWorkflow`. In its **Event history**, each leg is a `TaskScheduled` and a `TaskCompleted` event for `EngageLegActivity`, followed by a `TimerCreated` and a `TimerFired` event for the 5-second wait. Expand a `TaskScheduled` event to see the leg number in its input. Before the pause, the jump completed one or two legs.
 
 The pause added an `ExecutionSuspended` event. Look at the history again after a while: no new `TaskScheduled` event appears. The timer of the current leg still fires, because Dapr stores it, but the workflow only continues after it is resumed.
 
@@ -170,7 +170,7 @@ Expected output:
 500
 ```
 
-Dapr refused the purge. A refused call doesn't change the workflow, so it isn't in the event history. The reason is in the app's log: go to the **Logs** page of the **Dev Dashboard** tab, select `engineering` and search for `workflow call failed`. The warning contains `orchestration has not yet completed`. Use the **curl** window to check that the jump is still paused:
+Dapr refused the purge. A refused call doesn't change the workflow, so it isn't in the event history. The reason is in the app's log: go to the **Logs** page of the **Dapr Dev Dashboard** tab, select `engineering` and search for `workflow call failed`. The warning contains `orchestration has not yet completed`. Use the **curl** window to check that the jump is still paused:
 
 ```bash,run
 curl -s http://localhost:5301/jumps/jump-001 | jq
@@ -519,7 +519,7 @@ LongRangeJumpWorkflow  jump-003  RUNNING    5s
 
 With TypeScript, the list also has a `CUSTOM STATUS` column with `""` in it, because the TypeScript SDK sets an empty custom status.
 
-`jump-002` isn't listed, because you purged it. Open the **Dev Dashboard** tab and go to the **Workflows** page: it lists the same `LongRangeJumpWorkflow` runs and their status.
+`jump-002` isn't listed, because you purged it. Open the **Dapr Dev Dashboard** tab and go to the **Workflows** page: it lists the same `LongRangeJumpWorkflow` runs and their status.
 
 Use the **curl** window to suspend `jump-003` with the CLI:
 

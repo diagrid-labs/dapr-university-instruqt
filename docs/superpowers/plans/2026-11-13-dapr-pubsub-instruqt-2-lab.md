@@ -4,7 +4,7 @@
 
 **Goal:** Move the shared sandbox setup into `modules/dapr-sandbox` (with `dapr-secrets` moved onto it), then ship `dapr-pubsub`, a six-page Instruqt 2.0 lab on the six `ai-agent-tracks-instruqt/pubsub` demos, with drift tests and CI.
 
-**Architecture:** The module gains a `sandbox-setup.sh` that does everything lab-agnostic (Docker/DNS readiness, demo clone, code-server, Dev Dashboard, `dapr init`) and runs before the lab's own `lab_startup_script` in the same strict-mode subshell. The image gains jq, the RabbitMQ image and warm package caches for the pubsub demos. `dapr-pubsub/` copies the `dapr-secrets` lab shape: HCL at the root, one folder per page with `assignment.md`, check scripts, `solve.sh` and a Robot suite.
+**Architecture:** The module gains a `sandbox-setup.sh` that does everything lab-agnostic (Docker/DNS readiness, demo clone, code-server, Dapr Dev Dashboard, `dapr init`) and runs before the lab's own `lab_startup_script` in the same strict-mode subshell. The image gains jq, the RabbitMQ image and warm package caches for the pubsub demos. `dapr-pubsub/` copies the `dapr-secrets` lab shape: HCL at the root, one folder per page with `assignment.md`, check scripts, `solve.sh` and a Robot suite.
 
 **Tech Stack:** Instruqt 2.0 HCL + CLI, bash, Python 3.12 + pytest, Robot Framework, GitHub Actions, Dapr 1.19.1, Redis, RabbitMQ 4.4.0.
 
@@ -101,7 +101,7 @@ docs/instruqt-2-spike-checklist.md, docs/instruqt-2-runbook.md, AGENTS.md, READM
 **Interfaces:**
 - Consumes: S1 from Task 1.
 - Produces:
-  - `sandbox-setup.sh` requires env `DAPR_RUNTIME_VERSION`, `DEMO_REPO_URL`, `DEMO_REPO_REF`, `EDITOR_FOLDER` (each `: "${X:?X must be set}"`). Defines and leaves defined for the lab script: `log`, `die`, `bounded`, `wait_for_docker`, and exports `HOME`, `TRACKS_SRC_DIR=/root/ai-agent-tracks-instruqt` (as `$HOME/ai-agent-tracks-instruqt`), `LAB_SETUP_LOG`. Steps, in order and behavior-identical to today: HOME, logging, Docker, DNS workaround, HTTPS probe, clone `DEMO_REPO_URL` at `DEMO_REPO_REF` into `TRACKS_SRC_DIR` (only when absent), code-server on 8888 opened on `$TRACKS_SRC_DIR/$EDITOR_FOLDER`, Dev Dashboard on 9090, `dapr init --runtime-version "$DAPR_RUNTIME_VERSION"` unless the three containers run.
+  - `sandbox-setup.sh` requires env `DAPR_RUNTIME_VERSION`, `DEMO_REPO_URL`, `DEMO_REPO_REF`, `EDITOR_FOLDER` (each `: "${X:?X must be set}"`). Defines and leaves defined for the lab script: `log`, `die`, `bounded`, `wait_for_docker`, and exports `HOME`, `TRACKS_SRC_DIR=/root/ai-agent-tracks-instruqt` (as `$HOME/ai-agent-tracks-instruqt`), `LAB_SETUP_LOG`. Steps, in order and behavior-identical to today: HOME, logging, Docker, DNS workaround, HTTPS probe, clone `DEMO_REPO_URL` at `DEMO_REPO_REF` into `TRACKS_SRC_DIR` (only when absent), code-server on 8888 opened on `$TRACKS_SRC_DIR/$EDITOR_FOLDER`, Dapr Dev Dashboard on 9090, `dapr init --runtime-version "$DAPR_RUNTIME_VERSION"` unless the three containers run.
   - `main.hcl` new input variables `dapr_runtime_version`, `demo_repo_url` (default the demo repo URL), `demo_repo_ref`, `editor_folder`. `startup_script` becomes: shebang, `set -euo pipefail`, `(`, `export` lines for the four env vars from those inputs, the module script (via `file()` or `source /usr/local/lib/dapr-sandbox/sandbox-setup.sh` per S1), then `variable.lab_startup_script`, `)`, then the marker as today.
   - If S1 = `image`: `render-image-script.sh` writes the script to `/usr/local/lib/dapr-sandbox/sandbox-setup.sh` (mode 0755).
 

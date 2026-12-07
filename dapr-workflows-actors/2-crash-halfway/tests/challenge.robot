@@ -11,7 +11,7 @@ Documentation     Drift test for dapr-workflows-actors page 2: demo 2 rolls firm
 ...               second restart and no new request completes, with all three nodes on 2.4. Then the
 ...               page's purge.
 ...
-...               On the Dev Dashboard it checks what the page tells the learner to look at (spec section
+...               On the Dapr Dev Dashboard it checks what the page tells the learner to look at (spec section
 ...               B2, row 2, with the fallback of the workflows-actors notes): the mixed fleet comes from
 ...               the app (the actor pages can't show the default 2.3, which is never saved); after the
 ...               workflow rollout the `HullSensor` type page lists the three nodes and each actor page

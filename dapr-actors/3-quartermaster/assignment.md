@@ -2,7 +2,7 @@
 
 *Ship's log, ISV Meridian.* The cargo is aboard, and some of it went into the wrong cargo hold. The quartermaster moves crates between them, and when a hold is asked for more crates than it has, the move has to come back refused, with nothing moved.
 
-In this lab, a quartermaster actor moves crates between cargo holds by calling the hold actors, and you'll call a hold yourself from the Dev Dashboard. This hands-on lab takes about 8 minutes to complete.
+In this lab, a quartermaster actor moves crates between cargo holds by calling the hold actors, and you'll call a hold yourself from the Dapr Dev Dashboard. This hands-on lab takes about 8 minutes to complete.
 
 ## Before you start
 
@@ -145,7 +145,7 @@ dapr run -f .
 
 ###
 
-Wait until `operations` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `operations` shows a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 ## 3. Move crates
 
@@ -205,15 +205,15 @@ curl -s -X POST http://localhost:5401/transfers -H 'Content-Type: application/js
 
 The status of this answer is `409`. `hold-a` refused, the quartermaster passed the refusal on, and nothing moved: the quartermaster still counts 1 transfer.
 
-## 4. Both actor types on the Dev Dashboard
+## 4. Both actor types on the Dapr Dev Dashboard
 
-Open the **Dev Dashboard** tab and go to the **Actors** page. It now lists two actor types hosted by `operations`: `CargoHold` and `Quartermaster`. Their **Active** counts drop to 0 about 15 seconds after the last call, as in the first lab; the state stays.
+Open the **Dapr Dev Dashboard** tab and go to the **Actors** page. It now lists two actor types hosted by `operations`: `CargoHold` and `Quartermaster`. Their **Active** counts drop to 0 about 15 seconds after the last call, as in the first lab; the state stays.
 
 Select `CargoHold` and then `hold-a` and `hold-b`: their `crates` are `0` and `10`. Go back to the **Actors** page, select `Quartermaster` and then `meridian`: its state, `transfers`, is `1`. Each actor keeps its own state, also when one actor changes another one's state by calling it.
 
-## 5. Call a hold from the Dev Dashboard
+## 5. Call a hold from the Dapr Dev Dashboard
 
-You don't need an endpoint in your app to call an actor: the Dapr sidecar has an HTTP API for it, and the Dev Dashboard uses it. Go to the actor page of `hold-b` (**Actors**, `CargoHold`, `hold-b`) and click **Invoke**. In the dialog, the **Actor ID** is `hold-b`. Leave the **HTTP verb** at `POST` and the **Body** empty, and enter the method name of your language in **Method**:
+You don't need an endpoint in your app to call an actor: the Dapr sidecar has an HTTP API for it, and the Dapr Dev Dashboard uses it. Go to the actor page of `hold-b` (**Actors**, `CargoHold`, `hold-b`) and click **Invoke**. In the dialog, the **Actor ID** is `hold-b`. Leave the **HTTP verb** at `POST` and the **Body** empty, and enter the method name of your language in **Method**:
 
 <details>
    <summary><b>.NET</b></summary>
@@ -257,7 +257,7 @@ curl -s -X POST http://localhost:5401/holds/hold-a/crates -H 'Content-Type: appl
 for i in $(seq 1 10); do curl -s -o /dev/null -X POST http://localhost:5401/transfers -H 'Content-Type: application/json' -d '{"from": "hold-a", "to": "hold-b", "count": 1}' & done; wait
 ```
 
-Read the holds and the quartermaster again with the three `curl` commands of section 3, or on the **Dev Dashboard**: `hold-a` has 0 crates, `hold-b` has 20, and the quartermaster counts 11 transfers. No crate was lost or counted twice. The quartermaster takes one transfer at a time, and so does each hold.
+Read the holds and the quartermaster again with the three `curl` commands of section 3, or on the **Dapr Dev Dashboard**: `hold-a` has 0 crates, `hold-b` has 20, and the quartermaster counts 11 transfers. No crate was lost or counted twice. The quartermaster takes one transfer at a time, and so does each hold.
 
 > [!NOTE]
 > Two things actors don't give you:

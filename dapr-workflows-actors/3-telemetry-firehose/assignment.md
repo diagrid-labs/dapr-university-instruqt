@@ -6,7 +6,7 @@ In this lab, you'll send one hull sensor 100 readings as actor calls and as 100 
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
 Then use the **Dapr CLI** window to clear the previous run's data, as in the first lab:
 
@@ -164,7 +164,7 @@ If an app fails because `tsx` or a package is not found, the sandbox is still in
 > [!IMPORTANT]
 > Wait until both applications are running before continuing. The Java applications can take a little longer to start.
 >
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
+> Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
 
 ## 3. The actor way
 
@@ -257,7 +257,7 @@ engineering||dapr.internal.default.engineering.workflow||reading-28fd5390-100||m
 
 The part after `reading-` is a burst ID, which is different on every run, followed by the reading's number. The six history events are the workflow starting, a marker for each of the two times the workflow code ran, the activity being scheduled, the activity completing and the workflow completing. That history is what lets a workflow resume after a crash, as the rollout did in the previous lab, and every workflow writes it, even one with a single step.
 
-Open the **Workflows** page of the **Dev Dashboard** and type `reading-` in the search box. The **Completed** tab counts **100**, one finished workflow per reading. The list shows pages of rows, so read the count on the **Completed** tab, not the rows on screen. The count can take up to 10 seconds to update.
+Open the **Workflows** page of the **Dapr Dev Dashboard** and type `reading-` in the search box. The **Completed** tab counts **100**, one finished workflow per reading. The list shows pages of rows, so read the count on the **Completed** tab, not the rows on screen. The count can take up to 10 seconds to update.
 
 The workflow way also does more work per reading: it starts a workflow, schedules an activity and writes the history. How long that takes depends on the machine and the language, and this lab doesn't compare the two `durationMs` values. Compare the keys.
 

@@ -69,7 +69,7 @@ in `<page>/scripts/check-*.sh`. No other lab gets page checks.
 ### layouts.hcl
 
 Copy `dapr-secrets/layouts.hcl`, which has only the `main` layout. (`dapr-pubsub/layouts.hcl` also
-has a `broker` layout for its RabbitMQ tab; drop it unless the new lab needs the same.) Instructions take the left 40; the right 60 has a top row with the **Dev Dashboard**
+has a `broker` layout for its RabbitMQ tab; drop it unless the new lab needs the same.) Instructions take the left 40; the right 60 has a top row with the **Dapr Dev Dashboard**
 tab and then the **Editor** tab, and a bottom row with the **Dapr CLI** and **curl** terminals side
 by side. The Editor is declared last with `active = true`, because declaring it first did not make
 it open by default. Both terminals stay visible because Run buttons only send commands to a terminal
@@ -86,7 +86,7 @@ Copy `dapr-secrets/tabs.hcl` (dapr-pubsub's adds a `rabbitmq` service; drop it) 
 their folder across pages, which is why every run section starts with the anchored `cd` (SKILL.md →
 State carries over between pages). It defines `service "editor"` (code-server on port
 8888), `service "dev_dashboard"` (port 9090, with the `Host` and `Origin` custom request headers the
-Dev Dashboard needs, see the comment), and the `terminal "dapr_cli"` and `terminal "curl"`
+Dapr Dev Dashboard needs, see the comment), and the `terminal "dapr_cli"` and `terminal "curl"`
 resources. Add a `service` for any extra tab, targeting `module.sandbox.output.vm`.
 
 ### versions.hcl
@@ -137,7 +137,7 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
 - The module builds the VM startup script as
   `( export <inputs>; source /usr/local/lib/dapr-sandbox/sandbox-setup.sh; <this script> )` under
   `set -euo pipefail`. When this script starts, Docker, DNS, the demo clone at the pinned ref, the
-  Editor, the Dev Dashboard and `dapr init` are already done.
+  Editor, the Dapr Dev Dashboard and `dapr init` are already done.
 - Available: `log`, `die`, `bounded`, `wait_for_docker`, `TRACKS_SRC_DIR`, `LAB_SETUP_LOG`.
   `exit` only leaves the subshell. Never touch the ready marker (`/var/lib/lab-setup/ready`).
 - Only this lab's own steps. Safe to run again.
@@ -170,7 +170,7 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
 3. **Intro**: "In this lab, you'll <what>. This hands-on lab takes about <N> minutes to complete."
 4. **Opening for pages after page 1**, one of:
    - `## Before you start` when the page starts its own apps: "The terminals, and the applications
-     running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab
+     running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab
      and look at which applications are running. If any are, … use the **Dapr CLI** window to stop
      them by pressing `Ctrl+C`. Then go back to the **Editor** tab." (`dapr-pubsub` pages 2 to 6)
    - A "Check that the application is running" section with an "If the application is not running"
@@ -207,7 +207,7 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
    > [!IMPORTANT]
    > Wait until <the apps> are running before continuing. The Java applications can take a little longer to start.
    >
-   > Open the **Dev Dashboard** tab and check the application health on the **Applications** page: <apps> are ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+   > Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: <apps> are ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
    ```
 
    followed by the expected "Started Dapr with app id" lines as `text,nocopy`.
@@ -217,7 +217,7 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
    before any relative `cd`; `check_doc_sync.py --require-anchored-cd` fails otherwise.
 7. **Commands**: name the window on each ("Use the **curl** window to send an order…"). JSON
    responses end in `| jq`, and the expected output is a `json,nocopy` block after "Expected
-   output:". Logs: the **Dev Dashboard** Logs page (pick the app, type a search term), not `tail`.
+   output:". Logs: the **Dapr Dev Dashboard** Logs page (pick the app, type a search term), not `tail`.
 8. **Callouts**: `[!IMPORTANT]` only for things the learner must do or must not skip; `[!NOTE]` for
    asides (and the "Expand the language-specific instructions" lead-in); `[!WARNING]` for caveats
    such as an alpha API. No INFO type exists.
@@ -336,7 +336,7 @@ spelling; two languages means two blocks. The suite tags and CI matrix legs shri
   folder has a `dapr.yaml` Multi-App Run file and a `resources/` folder. Pin the commit as
   `tracks_src_ref`. Never commit demo code to this repo.
 - The sandbox image provides the toolchain (Docker, Dapr CLI, .NET, JDK and Maven, Python and uv,
-  Node, jq, git, code-server, Dev Dashboard) and pre-pulls container images
+  Node, jq, git, code-server, Dapr Dev Dashboard) and pre-pulls container images
   (`modules/dapr-sandbox/scripts/install-tools.sh` and `prewarm.sh`).
 - **Every container image a lab runs must already be in the sandbox image**, wherever the lab starts
   it (`lab-setup.sh` or a page's Run block). RabbitMQ and Vault are pre-pulled by `prewarm.sh`, so

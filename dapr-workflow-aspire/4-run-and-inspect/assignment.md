@@ -2,7 +2,7 @@
 
 *Ship's log, ISV Meridian.* The console takes its first real pre-jump diagnostics, and Okafor follows every step of it. Then comes the question he actually cares about: what happens when the app dies partway through a run, and whether the readings it already took are still there when it comes back.
 
-In this final lab, you'll start diagnostics runs with curl, follow them in the Dev Dashboard, and stop the `engineering` app in the middle of a run to see the workflow carry on where it left off. This hands-on lab takes about 8 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
+In this final lab, you'll start diagnostics runs with curl, follow them in the Dapr Dev Dashboard, and stop the `engineering` app in the middle of a run to see the workflow carry on where it left off. This hands-on lab takes about 8 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
 
 ## 1. Start a diagnostics run
 
@@ -69,16 +69,16 @@ Wait a few seconds and run the status command again. Once the run has completed,
 
 `bridgeNotified` is only `true` when the priority is `Urgent`: for `Elevated` or `Routine` the workflow skips `NotifyBridgeActivity`.
 
-## 2. Inspect the run in the Dev Dashboard
+## 2. Inspect the run in the Dapr Dev Dashboard
 
-Open the **Dev Dashboard** tab and go to the **Workflows** page. It lists the `jump-001` instance of `DiagnosticsWorkflow`, with the status `Completed`. Select it to see its details:
+Open the **Dapr Dev Dashboard** tab and go to the **Workflows** page. It lists the `jump-001` instance of `DiagnosticsWorkflow`, with the status `Completed`. Select it to see its details:
 
 - **Input and output.** The input is the ID and stardate that you sent to `/start`, and the output is the result that the status endpoint returned.
 - **Event history.** Every step the sidecar saved, in order. `ExecutionStarted` comes first. Then three `TaskScheduled` events for `DiagnoseSubsystemActivity`, all at the same time: that's the fan-out. Their three `TaskCompleted` events follow, then a `TimerCreated` event and, about 15 seconds later, `TimerFired`. After that come `PrioritizeDiagnosticsActivity`, `NotifyBridgeActivity` when the priority was `Urgent`, and `ExecutionCompleted` at the end.
 
-The Dev Dashboard reads all of this from the Redis state store, where the sidecar saved it.
+The Dapr Dev Dashboard reads all of this from the Redis state store, where the sidecar saved it.
 
-You can also read the app's own log lines. On the **Logs** page of the **Dev Dashboard** tab, select `engineering` in the application drop-down and type `47634.4` in the search bar. You'll see `Starting diagnostics for stardate 47634.4` and the `done` line with the priority. Search for `reads` instead to get the reading of each subsystem, or for `Notifying the bridge` to get the name of the officer, which the app only logs when the run was urgent.
+You can also read the app's own log lines. On the **Logs** page of the **Dapr Dev Dashboard** tab, select `engineering` in the application drop-down and type `47634.4` in the search bar. You'll see `Starting diagnostics for stardate 47634.4` and the `done` line with the priority. Search for `reads` instead to get the reading of each subsystem, or for `Notifying the bridge` to get the name of the officer, which the app only logs when the run was urgent.
 
 ## 3. Stop the app in the middle of a run
 
@@ -92,7 +92,7 @@ curl -s -X POST http://localhost:5411/start -H 'Content-Type: application/json' 
 
 Right away, within 15 seconds, stop the `engineering` app: in the **Aspire** tab, go to the **Resources** page and select **Stop** in the **Actions** column of the `engineering` row. Its state changes to `Finished`. The `engineering-dapr-cli` row stays `Running`: only the app stops, and its Dapr sidecar keeps running.
 
-Go to the **Workflows** page of the **Dev Dashboard** tab and select `jump-002`. It's still `Running`. Its **Event history** has the three `TaskCompleted` events of `DiagnoseSubsystemActivity` and a `TimerCreated` event, but no `TimerFired` and no `ExecutionCompleted`: the workflow stopped while it waited.
+Go to the **Workflows** page of the **Dapr Dev Dashboard** tab and select `jump-002`. It's still `Running`. Its **Event history** has the three `TaskCompleted` events of `DiagnoseSubsystemActivity` and a `TimerCreated` event, but no `TimerFired` and no `ExecutionCompleted`: the workflow stopped while it waited.
 
 If `jump-002` already shows `Completed`, you stopped the app after the timer had fired. Start the app again as in section 4, then repeat this section with a new ID, such as `jump-003`: change the ID in the curl command before you run it, and use that ID in the rest of this lab.
 
@@ -100,7 +100,7 @@ If `jump-002` already shows `Completed`, you stopped the app after the timer had
 
 In the **Aspire** tab, go to the **Resources** page and select **Start** in the **Actions** column of the `engineering` row. After a few seconds its state is `Running` again.
 
-Don't start a new run. Go back to the **Workflows** page of the **Dev Dashboard** tab: `jump-002` now shows `Completed`. If it still shows `Running`, wait a few seconds: the page updates by itself. The workflow carried on by itself as soon as the app was back. If the app was stopped for longer than the timer's 15 seconds, the timer was already due, so the run completes right after the restart.
+Don't start a new run. Go back to the **Workflows** page of the **Dapr Dev Dashboard** tab: `jump-002` now shows `Completed`. If it still shows `Running`, wait a few seconds: the page updates by itself. The workflow carried on by itself as soon as the app was back. If the app was stopped for longer than the timer's 15 seconds, the timer was already due, so the run completes right after the restart.
 
 Select `jump-002` and look at its **Event history** again. There is still exactly one `TaskScheduled` event for each subsystem, all from before the stop. The new events come after them: `TimerFired`, `PrioritizeDiagnosticsActivity`, `NotifyBridgeActivity` when the priority was `Urgent`, and `ExecutionCompleted`.
 
@@ -120,7 +120,7 @@ The check below calls the `engineering` app on port 5411 and looks for a complet
 
 ---
 
-You ran a Dapr workflow that Aspire started, followed every step of it in the Dev Dashboard, and saw it carry on from its last completed step after the app stopped in the middle of a run. Engineering gets its pre-jump checks without a clipboard, and a stop partway through a run costs it nothing. Okafor signs the console off.
+You ran a Dapr workflow that Aspire started, followed every step of it in the Dapr Dev Dashboard, and saw it carry on from its last completed step after the app stopped in the middle of a run. Engineering gets its pre-jump checks without a clipboard, and a stop partway through a run costs it nothing. Okafor signs the console off.
 
 ## What engineering has now
 
@@ -128,8 +128,8 @@ Here is what you did in this track:
 
 1. **Create the solution:** you created a single-file Aspire AppHost with `aspire new` and added the `Engineering` web project with the `Dapr.Workflow` package, which gave the console somewhere to live.
 2. **Write the workflow:** you wrote a workflow that checks three subsystems in parallel, waits on a durable timer, prioritizes the readings and notifies the bridge when it's urgent, which is Okafor's hand-worked check written down once.
-3. **Orchestrate with Aspire:** you described the app, its Dapr sidecar, the Redis state store and the Dev Dashboard in `apphost.cs`, and started them all with `aspire run`, so the whole console comes up on one command.
-4. **Run and inspect:** you started diagnostics runs, read their history in the Dev Dashboard, and stopped the app in the middle of a run to see the workflow resume, which is why an interrupted run still finishes instead of starting over.
+3. **Orchestrate with Aspire:** you described the app, its Dapr sidecar, the Redis state store and the Dapr Dev Dashboard in `apphost.cs`, and started them all with `aspire run`, so the whole console comes up on one command.
+4. **Run and inspect:** you started diagnostics runs, read their history in the Dapr Dev Dashboard, and stopped the app in the middle of a run to see the workflow resume, which is why an interrupted run still finishes instead of starting over.
 
 ## Collect your badge & provide feedback
 
@@ -153,7 +153,7 @@ We have more opportunities for you to learn and share knowledge:
 
 ### Stop the app
 
-Press `Ctrl+C` in the **Aspire CLI** window to stop `aspire run`. It stops the `engineering` app, its Dapr sidecar and the Dev Dashboard.
+Press `Ctrl+C` in the **Aspire CLI** window to stop `aspire run`. It stops the `engineering` app, its Dapr sidecar and the Dapr Dev Dashboard.
 
 ### Collect the badge
 

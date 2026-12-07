@@ -19,10 +19,10 @@ The tracks are not intended to be run locally — they are hosted on Instruqt an
 - `dapr-pubsub/` — Dapr Pub/Sub track: subscription types, streaming subscriptions, CloudEvents, bulk messages, routing and dead letters, and swapping the broker without changing application code.
 - `dapr-bindings/` — Dapr Bindings track: a cron input binding, a PostgreSQL output binding, the State API compared with a binding, and bindings combined with service invocation.
 - `dapr-workflow-101/` — Dapr Workflow 101 track: durable execution, task chaining, fan-out/fan-in, monitor, human in the loop, and workflow management, with .NET, Python, Java and TypeScript demos.
-- `dapr-actors/` — Dapr Actors track: actor identity and lifecycle, turn-based concurrency, actors calling actors, and timers vs reminders, each checked on the Dev Dashboard, with .NET, Python, Java and TypeScript demos.
-- `dapr-workflows-actors/` — Dapr Workflows and Actors track: when to use which and how they work together: a thing and a process, a crash halfway, the telemetry firehose, waiting, and an actor that starts a workflow, each checked on the Dev Dashboard, with .NET, Python, Java and TypeScript demos.
+- `dapr-actors/` — Dapr Actors track: actor identity and lifecycle, turn-based concurrency, actors calling actors, and timers vs reminders, each checked on the Dapr Dev Dashboard, with .NET, Python, Java and TypeScript demos.
+- `dapr-workflows-actors/` — Dapr Workflows and Actors track: when to use which and how they work together: a thing and a process, a crash halfway, the telemetry firehose, waiting, and an actor that starts a workflow, each checked on the Dapr Dev Dashboard, with .NET, Python, Java and TypeScript demos.
 - `dapr-workflow/` — Dapr Workflow track (durable execution, task chaining, fan-out/fan-in, monitor, external events, child workflows, resiliency, workflow management).
-- `dapr-workflow-aspire/` — Dapr Workflow with .NET Aspire track: build a Dapr Workflow app from scratch with Aspire 17, a single-file AppHost, a Redis state store and the Dev Dashboard (.NET).
+- `dapr-workflow-aspire/` — Dapr Workflow with .NET Aspire track: build a Dapr Workflow app from scratch with Aspire 17, a single-file AppHost, a Redis state store and the Dapr Dev Dashboard (.NET).
 - `dapr-dotnet-aspire/` — Dapr + .NET Aspire integration track.
 - `dapr-agents/` — Dapr Agents track: LLM calls through Dapr, durable agents (HTTP and pub/sub), an LLM workflow and a workflow of agents, with Python demos.
 - `dapr-agents-web-context/` — Dapr Agents Advanced track: build a Chainlit-powered expert agent that uses a `before_llm_call` hook to inject fresh Tavily web-search results into every prompt.
@@ -49,13 +49,13 @@ Ten workflows in [`.github/workflows/`](.github/workflows/) run the suites autom
 | --- | --- | --- | --- |
 | [`test-dapr-101.yml`](.github/workflows/test-dapr-101.yml) | `dapr-101` | 06:00 daily | dotnet, java, python, javascript + a language-agnostic `shared` leg (doc-sync + per-language matrix) |
 | [`test-dapr-workflow.yml`](.github/workflows/test-dapr-workflow.yml) | `dapr-workflow` | 06:15 daily | dotnet, java, python (doc-sync + per-language matrix) |
-| [`test-dapr-workflow-aspire.yml`](.github/workflows/test-dapr-workflow-aspire.yml) | `dapr-workflow-aspire` | 06:30 daily | doc-sync + one `build-and-run` leg (.NET 10, Aspire CLI, Dev Dashboard) that runs the pages in order |
+| [`test-dapr-workflow-aspire.yml`](.github/workflows/test-dapr-workflow-aspire.yml) | `dapr-workflow-aspire` | 06:30 daily | doc-sync + one `build-and-run` leg (.NET 10, Aspire CLI, Dapr Dev Dashboard) that runs the pages in order |
 | [`test-dapr-secrets.yml`](.github/workflows/test-dapr-secrets.yml) | `dapr-secrets` | 06:45 daily | dotnet, java, python + a language-agnostic `shared` leg (doc-sync + per-language matrix, HashiCorp Vault) |
 | [`test-dapr-pubsub.yml`](.github/workflows/test-dapr-pubsub.yml) | `dapr-pubsub` | 07:00 daily | dotnet, java, python + a language-agnostic `shared` leg (doc-sync + per-language matrix, RabbitMQ in challenge 6) |
 | [`test-dapr-bindings.yml`](.github/workflows/test-dapr-bindings.yml) | `dapr-bindings` | 07:15 daily | dotnet, java, python + a language-agnostic `shared` leg (doc-sync + per-language matrix, Postgres started by the setup script) |
 | [`test-dapr-workflow-101.yml`](.github/workflows/test-dapr-workflow-101.yml) | `dapr-workflow-101` | 07:30 daily | dotnet, java, python, typescript + a language-agnostic `shared` leg (doc-sync + per-language matrix) |
-| [`test-dapr-actors.yml`](.github/workflows/test-dapr-actors.yml) | `dapr-actors` | 07:45 daily | dotnet, java, python, typescript + a language-agnostic `shared` leg (doc-sync + per-language matrix; the setup starts the Dev Dashboard, whose Actor data every page checks) |
-| [`test-dapr-workflows-actors.yml`](.github/workflows/test-dapr-workflows-actors.yml) | `dapr-workflows-actors` | 08:00 daily | dotnet, java, python, typescript + a language-agnostic `shared` leg (doc-sync + per-language matrix; the setup starts the Dev Dashboard, whose Actors and Workflows data the pages check) |
+| [`test-dapr-actors.yml`](.github/workflows/test-dapr-actors.yml) | `dapr-actors` | 07:45 daily | dotnet, java, python, typescript + a language-agnostic `shared` leg (doc-sync + per-language matrix; the setup starts the Dapr Dev Dashboard, whose Actor data every page checks) |
+| [`test-dapr-workflows-actors.yml`](.github/workflows/test-dapr-workflows-actors.yml) | `dapr-workflows-actors` | 08:00 daily | dotnet, java, python, typescript + a language-agnostic `shared` leg (doc-sync + per-language matrix; the setup starts the Dapr Dev Dashboard, whose Actors and Workflows data the pages check) |
 | [`test-dapr-agents.yml`](.github/workflows/test-dapr-agents.yml) | `dapr-agents` | 07:45 Mondays | one `python` job (doc-sync + the challenges; needs the `OPENAI_API_KEY` repo secret, skipped with a notice when it is absent) |
 
 ## Contributing

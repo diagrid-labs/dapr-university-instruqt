@@ -16,7 +16,7 @@ Documentation     Drift test for dapr-workflows-actors page 3: demo 3 sends the 
 ...               terminals' and tracks' finished `engineering` workflows. It purges only the
 ...               `reading-` instance IDs it finds in the store, then runs the page's count.
 ...
-...               On the Dev Dashboard (spec section B2, row 3, optional claim, see the workflows-actors
+...               On the Dapr Dev Dashboard (spec section B2, row 3, optional claim, see the workflows-actors
 ...               notes) it checks the Workflows page's count: with the search `reading-` the
 ...               Completed tab counts 100. The list itself pages (99 rows plus Next with the search), so
 ...               the page and the suite use the count, not the rows.

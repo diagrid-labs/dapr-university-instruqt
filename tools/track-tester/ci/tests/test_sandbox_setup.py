@@ -147,5 +147,5 @@ def test_dev_dashboard_starts_with_sandbox_display_flags(tmp_path):
         if starts:
             break
         time.sleep(0.1)
-    assert starts, "the Dev Dashboard was never started"
+    assert starts, "the Dapr Dev Dashboard was never started"
     assert all("--no-promotion" in c and "--resources-collapsed" in c for c in starts), starts

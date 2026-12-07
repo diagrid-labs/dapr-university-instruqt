@@ -4,7 +4,7 @@ In this lab, you'll save each reading twice into the same PostgreSQL database, o
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the apps in this lab. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the apps in this lab. Then go back to the **Editor** tab.
 
 ## 1. Two components, one database
 
@@ -121,9 +121,9 @@ dapr run -f .
 
 ###
 
-Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
-On the **Logs** page of the **Dev Dashboard** tab, select `engineering` and search for `wc-0001`. Each tick writes the reading twice. Your values will differ:
+On the **Logs** page of the **Dapr Dev Dashboard** tab, select `engineering` and search for `wc-0001`. Each tick writes the reading twice. Your values will differ:
 
 ```text,nocopy
 == APP - engineering == engineering warp-core scan wc-0001 stardate=85737.4 coreTempK=875 plasmaFlow=0.87

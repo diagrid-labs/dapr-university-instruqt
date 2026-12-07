@@ -4,7 +4,7 @@ Documentation     Drift test for dapr-agents page 2: demo 2 runs `durable-agent`
 ...               over HTTP by AgentRunner on port 5501. The suite starts the demo
 ...                as the learner does (`dapr run -f .` in the demo folder), starts a task with
 ...               `curl` and checks that an instance ID comes back, that the instance reaches COMPLETED
-...               (status endpoint and Dev Dashboard), that the log shows the `slow_weather_func` call
+...               (status endpoint and Dapr Dev Dashboard), that the log shows the `slow_weather_func` call
 ...               and that the Dashboard history has the activities the page names.
 ...
 ...               The same flow runs twice in a row (the second attempt must still read right: the

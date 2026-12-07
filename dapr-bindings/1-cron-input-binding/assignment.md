@@ -144,7 +144,7 @@ dapr run -f .
 > [!IMPORTANT]
 > Wait until the application is running before continuing. The Java application can take a little longer to start.
 >
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `engineering` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+> Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: `engineering` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
 
 The **Dapr CLI** window should show this line when the sidecar has started. The gRPC port can differ, and your application's logs follow:
 
@@ -154,9 +154,9 @@ The **Dapr CLI** window should show this line when the sidecar has started. The 
 
 ## 4. Watch the scans
 
-Ten seconds after the app starts, and then every ten seconds, `engineering` logs a warp-core scan. `dapr run -f .` writes the log of the app and its sidecar to a file in the `.dapr/logs` folder of the app, and the **Dev Dashboard** reads that file for you:
+Ten seconds after the app starts, and then every ten seconds, `engineering` logs a warp-core scan. `dapr run -f .` writes the log of the app and its sidecar to a file in the `.dapr/logs` folder of the app, and the **Dapr Dev Dashboard** reads that file for you:
 
-1. Open the **Dev Dashboard** tab and go to the **Logs** page.
+1. Open the **Dapr Dev Dashboard** tab and go to the **Logs** page.
 2. Select `engineering` in the application drop-down.
 3. Type `warp-core scan` in the search bar.
 
@@ -192,7 +192,7 @@ Expected output:
 
 The sidecar loaded one component, the cron binding, and lists it as an `INPUT_BINDING`. The `dapr.yaml` of demo 1 loads only the demo's own `resources` folder, so there is no database yet.
 
-You can also find the component in the **Dev Dashboard** tab. Go to the **Components** page: `warp-core-scan` is at the bottom of the component list, with the type `bindings.cron`.
+You can also find the component in the **Dapr Dev Dashboard** tab. Go to the **Components** page: `warp-core-scan` is at the bottom of the component list, with the type `bindings.cron`.
 
 > [!NOTE]
 > A cron tick is fire and forget. If the handler answers with an error, Dapr does not retry that tick and does not move the schedule: the next tick arrives on time. The sidecar logs nothing about it at its default log level, so a failure only shows in the app's own log. That is why the handlers in the next labs log their own errors.
@@ -226,7 +226,7 @@ The Editor saves the file automatically. Use the **Dapr CLI** window to start th
 dapr run -f .
 ```
 
-On the **Logs** page of the **Dev Dashboard** tab, select `engineering` again and search for `warp-core scan`. The counter starts again at `wc-0001`, because it belongs to the app process, and the scans now arrive every three seconds. The code did not change; only the component did.
+On the **Logs** page of the **Dapr Dev Dashboard** tab, select `engineering` again and search for `warp-core scan`. The counter starts again at `wc-0001`, because it belongs to the app process, and the scans now arrive every three seconds. The code did not change; only the component did.
 
 > [!NOTE]
 > The schedule also accepts cron expressions, such as `0 */5 * * * *` for every five minutes, and shortcuts such as `@hourly`.

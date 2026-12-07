@@ -1,7 +1,7 @@
 """Robot keywords that read the Dapr Dev Dashboard's API, for the dapr-actors and
 dapr-workflows-actors suites.
 
-The pages send learners to the Dev Dashboard to see their actors and workflows: the active count
+The pages send learners to the Dapr Dev Dashboard to see their actors and workflows: the active count
 per actor type, the IDs, each actor's state, reminders and timers, Invoke, a plain state key on the
 State page, and on the Workflows page the instances, their status, custom status, event history
 and the Waiting on list. These keywords read the same data from the Dashboard's own API, so a suite
@@ -181,7 +181,7 @@ def state_value(key, base_url=None, app_id=APP_ID):
     raise AssertionError(f"{full_key} not found in the active state stores ({ids})")
 
 
-# --- Workflows page (Dev Dashboard 0.0.32; field names from the workflows-actors notes) ---
+# --- Workflows page (Dapr Dev Dashboard 0.0.32; field names from the workflows-actors notes) ---
 
 def _workflow_path(app_id, instance_id):
     return (f"/api/workflows/{urllib.parse.quote(app_id, safe='')}"
@@ -353,7 +353,7 @@ def workflow_waiting_on(app_id, instance_id, base_url=None):
 
 # --- Workflows and applications (dapr-agents suites) -------------------------------------------
 # Endpoints and shapes recorded in the daily-work spike notes 2026-12-02-dapr-agents-spike.md
-# (Dev Dashboard 0.0.32): GET /api/workflows?appId=..., GET /api/workflows/{appId}/{instanceId},
+# (Dapr Dev Dashboard 0.0.32): GET /api/workflows?appId=..., GET /api/workflows/{appId}/{instanceId},
 # GET /api/workflows/appids, GET /api/apps, GET /api/apps/{appId}.
 
 

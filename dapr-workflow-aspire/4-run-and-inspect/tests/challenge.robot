@@ -1,7 +1,7 @@
 *** Settings ***
 Name              Ch4 Run And Inspect
 Documentation     Drift test for dapr-workflow-aspire page 4: the learner starts diagnostics runs with curl,
-...               reads their status and their history in the Dev Dashboard, and stops and starts the
+...               reads their status and their history in the Dapr Dev Dashboard, and stops and starts the
 ...               engineering resource in the middle of a run to see the workflow carry on.
 ...
 ...               The suite starts from page 3's end state (rebuilt from pages 1 to 3 when SOLUTION_DIR
@@ -41,7 +41,7 @@ ${VM_CHECKOUT}      /root/university-labs
 ${APPHOST}          ${SOLUTION_DIR}${/}apphost.cs
 ${ENGINEERING}      ${SOLUTION_DIR}${/}Engineering
 ${LOG}              ${OUTPUT DIR}${/}aspire-run.log
-# The engineering API, the Dev Dashboard and the Aspire dashboard.
+# The engineering API, the Dapr Dev Dashboard and the Aspire dashboard.
 @{APP_PORTS}        5411    9090    17000
 @{SUBSYSTEMS}       WarpCore    LifeSupport    Shields
 @{PRIORITIES}       Urgent    Elevated    Routine
@@ -93,7 +93,7 @@ The Run Completes And The Check Passes
     ${check}=    Run Completed Check
     Should Be Equal As Integers    ${check.rc}    0    msg=check-completed.sh failed after the run completed:\n${check.stdout}
 
-The Dev Dashboard Lists jump-001 With Its History
+The Dapr Dev Dashboard Lists jump-001 With Its History
     ${list}=    Capture Command Output    curl -sf -H 'Host: localhost:9090' ${DEV_DASHBOARD_URL}/api/workflows
     ${items}=    Evaluate    [w for w in json.loads($list)["items"] if w["instanceId"] == "jump-001" and w["appId"] == "engineering"]
     ...    modules=json
@@ -148,7 +148,7 @@ Starting Engineering Again Resumes The Run
     [Documentation]    Risk 2: the page's Start action brings engineering back, jump-002 completes
     ...    without a new start, and the three diagnoses did not run again: one TaskScheduled each,
     ...    all from before the stop, with the same results.
-    # Stay stopped past the timer's due time, as a learner who reads the Dev Dashboard first does.
+    # Stay stopped past the timer's due time, as a learner who reads the Dapr Dev Dashboard first does.
     Sleep    16s
     # The time before the start: the run carries on while the resource still reports Running.
     ${started_at}=    Evaluate    datetime.datetime.now(datetime.timezone.utc)    modules=datetime
@@ -257,7 +257,7 @@ Output Should Have The Page Shape
     Should Be Equal    ${keys}    ${{ ["bridgeNotified", "priority", "starDate", "summary"] }}
 
 History Of
-    # The Dev Dashboard's view of one run (it reads the history from Redis, so it also answers while
+    # The Dapr Dev Dashboard's view of one run (it reads the history from Redis, so it also answers while
     # engineering is stopped), as a dict: status, event types, the activities scheduled in order,
     # the times the diagnoses were scheduled, their results in order, when the timer fired (or
     # None), and how long the timer waited.

@@ -15,7 +15,7 @@ APP_URL = "http://localhost:5401"
 DAPR_HTTP_PORT = 3540
 DAPR_GRPC_PORT = 50340
 DOTNET_ACTOR_PORT = 5402
-# The Dev Dashboard the suites check (libraries/dev_dashboard.py reads the same variable).
+# The Dapr Dev Dashboard the suites check (libraries/dev_dashboard.py reads the same variable).
 DEV_DASHBOARD_URL = os.environ.get("DEV_DASHBOARD_URL") or "http://localhost:9090"
 # The clean start every page runs first, in the Dapr CLI window: it deletes app operations' keys
 # from the dapr init Redis and the Demo 4 reminders from the Scheduler. Kept here verbatim so the

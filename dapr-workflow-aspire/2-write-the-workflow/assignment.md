@@ -209,4 +209,4 @@ You wrote the diagnostics workflow and its three activities, registered them in 
 
 ## What's next?
 
-In the next lab you'll describe the app in the AppHost, with the state store, the `engineering` project and its Dapr sidecar, and the Dev Dashboard, and start it all with `aspire run`. That is the first time the console comes up.
+In the next lab you'll describe the app in the AppHost, with the state store, the `engineering` project and its Dapr sidecar, and the Dapr Dev Dashboard, and start it all with `aspire run`. That is the first time the console comes up.

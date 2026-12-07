@@ -6,7 +6,7 @@ In this lab, you'll send 100 loads to one cargo hold at the same time, once thro
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, for example `operations` from the previous lab, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If an application is running, for example `operations` from the previous lab, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
 Then clear the state of earlier labs, as in the first lab. Use the **Dapr CLI** window, with no app running:
 
@@ -151,7 +151,7 @@ dapr run -f .
 
 ###
 
-Wait until `operations` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `operations` shows a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 ## 4. Start the frenzy
 
@@ -189,9 +189,9 @@ curl -s -X POST 'http://localhost:5401/holds/hold-a/frenzy?mode=direct' | jq
 
 Your `durationMs` values will differ. Run each command a few more times: `actor` stays at 100, and `direct` stays at 1, now and then 2. All 100 direct tasks read 0 before any task wrote, so every task wrote 0 + 1.
 
-## 5. Both counts on the Dev Dashboard
+## 5. Both counts on the Dapr Dev Dashboard
 
-Open the **Dev Dashboard** tab, go to the **Actors** page and select `CargoHold`, then `hold-a`. Its `crates` is `100`.
+Open the **Dapr Dev Dashboard** tab, go to the **Actors** page and select `CargoHold`, then `hold-a`. Its `crates` is `100`.
 
 Now go to the **State** page. It lists the records of the state store; find the record with the key `frenzy-hold-a` and the app prefix `operations`. Its value is the `actual` of your last direct run, 1 or 2.
 
@@ -216,4 +216,4 @@ A hundred loads at once all landed through the actor, because Dapr ran them one 
 
 ## What's next?
 
-In the next lab, a quartermaster actor moves crates between holds by calling the hold actors, and you'll call an actor straight from the Dev Dashboard.
+In the next lab, a quartermaster actor moves crates between holds by calling the hold actors, and you'll call an actor straight from the Dapr Dev Dashboard.

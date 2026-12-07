@@ -4,7 +4,7 @@ The goal of this lab is to run two Dapr applications using the Dapr CLI and unde
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. The Dapr sidecar from the previous lab, `myapp`, may still be running in the **Dapr CLI** window if you skipped the stop step in the previous lab, and it holds port 3500. Open the **Dev Dashboard** tab and look at the **Applications** page. If `myapp` is listed, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. The Dapr sidecar from the previous lab, `myapp`, may still be running in the **Dapr CLI** window if you skipped the stop step in the previous lab, and it holds port 3500. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If `myapp` is listed, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`. Then go back to the **Editor** tab.
 
 ## 1. Choose a language
 
@@ -170,7 +170,7 @@ dapr run -f .
 > [!IMPORTANT]
 > Wait until both applications have started before continuing. The Java applications can take a little longer to start.
 >
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `order-processor` is ready when the **Health** column shows a green dot. `checkout` is a console application that stops after it has sent its requests, so its **Health** column shows `app down`. That is expected. You can also inspect the output of the **Dapr CLI** window.
+> Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: `order-processor` is ready when the **Health** column shows a green dot. `checkout` is a console application that stops after it has sent its requests, so its **Health** column shows `app down`. That is expected. You can also inspect the output of the **Dapr CLI** window.
 
 The **Dapr CLI** window should show these lines when the sidecars have started. The port numbers can differ, and your applications' logs follow:
 
@@ -181,9 +181,9 @@ The **Dapr CLI** window should show these lines when the sidecars have started. 
 
 ## 6. Read the logs
 
-Regardless of the language you use, the logs should contain statements from the `order-processor` and `checkout` apps. `dapr run -f .` writes the log of every app and every sidecar to a file in the `.dapr/logs` folder of the app, and the **Dev Dashboard** reads those files for you:
+Regardless of the language you use, the logs should contain statements from the `order-processor` and `checkout` apps. `dapr run -f .` writes the log of every app and every sidecar to a file in the `.dapr/logs` folder of the app, and the **Dapr Dev Dashboard** reads those files for you:
 
-1. Open the **Dev Dashboard** tab and go to the **Logs** page.
+1. Open the **Dapr Dev Dashboard** tab and go to the **Logs** page.
 2. Select `order-processor` in the target drop-down. The `app` chip shows the application's own log and the `daprd` chip shows the log of its sidecar.
    Type `Order received` in the search bar to show only the lines that the `/orders` endpoint logged.
 3. Then select `checkout` and look at its `app` log.

@@ -6,7 +6,7 @@ In this lab, you'll run a workflow that waits for the captain to authorize a jum
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the app in this lab. Then go back to the **Editor** tab.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at which applications are running. If any are, for example `engineering` from the previous lab, use the **Dapr CLI** window to stop them by pressing `Ctrl+C`. They use the same ports as the app in this lab. Then go back to the **Editor** tab.
 
 ## 1. Waiting for the captain
 
@@ -122,7 +122,7 @@ dapr run -f .
 
 ###
 
-Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dev Dashboard** before you continue.
+Wait until `engineering` shows a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
 ## 3. Approve a jump
 
@@ -147,7 +147,7 @@ Expected output:
 }
 ```
 
-Open the **Dev Dashboard** tab, go to the **Workflows** page and select the `jump-001` instance of `AuthorizedJumpWorkflow`. Its **Event history** shows how far the jump got:
+Open the **Dapr Dev Dashboard** tab, go to the **Workflows** page and select the `jump-001` instance of `AuthorizedJumpWorkflow`. Its **Event history** shows how far the jump got:
 
 - An `ExecutionStarted` event.
 - A `TaskScheduled` and a `TaskCompleted` event for `PlotCourseActivity`: the course is plotted.
@@ -439,7 +439,7 @@ dapr workflow purge --all -a engineering
 ```
 
 > [!TIP]
-> You can also purge workflows from the Dapr Dev Dashboard instead of the CLI. On the **Workflows** page of the **Dev Dashboard** tab, select the checkbox of each run you want to remove and click **Purge via Dapr API**. A run that is still running or suspended is terminated first and then purged, so you don't need a separate terminate. Like the CLI, the dashboard does this through the app's sidecar, so do it before you stop the app.
+> You can also purge workflows from the Dapr Dev Dashboard instead of the CLI. On the **Workflows** page of the **Dapr Dev Dashboard** tab, select the checkbox of each run you want to remove and click **Purge via Dapr API**. A run that is still running or suspended is terminated first and then purged, so you don't need a separate terminate. Like the CLI, the dashboard does this through the app's sidecar, so do it before you stop the app.
 
 ## 9. Stop the applications
 

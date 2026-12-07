@@ -3,7 +3,7 @@
 # `( export <inputs>; source /usr/local/lib/dapr-sandbox/sandbox-setup.sh; <this lab script> )`
 # under `set -euo pipefail`, and writes the ready marker itself once the subshell succeeds. So the
 # module's shared setup has already run when this file starts: Docker is up, DNS and outbound HTTPS
-# work, the demo repo is cloned at the pinned ref, the Editor and Dev Dashboard run, and
+# work, the demo repo is cloned at the pinned ref, the Editor and Dapr Dev Dashboard run, and
 # `dapr init` is done. Available here: the functions `log`, `die`, `bounded`, `wait_for_docker`
 # and the variables HOME, TRACKS_SRC_DIR, LAB_SETUP_LOG. -e/-u/pipefail are inherited, `exit` only
 # leaves the subshell, and nothing here may touch the marker. LAB_ASPIRE_CLI_VERSION comes from the
@@ -12,7 +12,7 @@
 #
 # The learner builds the app from scratch in $TRACKS_SRC_DIR/workflow-aspire, so this script never
 # writes there. Its steps:
-#   1. Stop the module's Dev Dashboard: the AppHost runs its own copy on port 9090 (page 3).
+#   1. Stop the module's Dapr Dev Dashboard: the AppHost runs its own copy on port 9090 (page 3).
 #   2. Install the Aspire CLI at the pin, on the default PATH of every terminal.
 #   3. Warm up the CLI's template package and every NuGet package the pages use, in the background,
 #      in a temp folder.
@@ -25,11 +25,11 @@ if [ ! -d "$TRACKS_SRC_DIR/workflow-aspire" ]; then
     die "$TRACKS_SRC_DIR/workflow-aspire not found. Is $TRACKS_SRC_DIR a current clone of diagrid-labs/university-labs?"
 fi
 
-# 1. The module runs the Dev Dashboard as the systemd unit dev-dashboard-lab on port 9090. Page 3's
-# AppHost starts the Dev Dashboard as an Aspire resource on the same port, so stop the module's copy.
-# The Dev Dashboard tab stays empty until `aspire run`; the pages say so. A missing unit is fine.
+# 1. The module runs the Dapr Dev Dashboard as the systemd unit dev-dashboard-lab on port 9090. Page 3's
+# AppHost starts the Dapr Dev Dashboard as an Aspire resource on the same port, so stop the module's copy.
+# The Dapr Dev Dashboard tab stays empty until `aspire run`; the pages say so. A missing unit is fine.
 systemctl stop dev-dashboard-lab >/dev/null 2>&1 || true
-log "stopped the module's Dev Dashboard (dev-dashboard-lab); Aspire runs its own on port 9090"
+log "stopped the module's Dapr Dev Dashboard (dev-dashboard-lab); Aspire runs its own on port 9090"
 
 # 2. The Aspire CLI at the pin. The installer puts the CLI and its files in one folder; a symlink in
 # /usr/local/bin puts it on the default PATH of every terminal (--skip-path: no profile edits).

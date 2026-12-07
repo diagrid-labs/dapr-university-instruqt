@@ -6,7 +6,7 @@ In this final lab, you'll let the `HullSensor` actor start its own repair workfl
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
+The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
 Then use the **Dapr CLI** window to clear the previous run's data, as in the first lab:
 
@@ -152,7 +152,7 @@ If an app fails because `tsx` or a package is not found, the sandbox is still in
 > [!IMPORTANT]
 > Wait until both applications are running before continuing. The Java applications can take a little longer to start.
 >
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
+> Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
 
 A repair you didn't finish, in the previous lab or in an earlier attempt at this one, carries on in this lab's `engineering` app and changes what you see. Use the **curl** window to check that none is left:
 
@@ -211,7 +211,7 @@ Python and Java write `80.0`. A reading of 80.0 isn't over the limit, so nothing
 
 ## 4. A hot reading
 
-Open the **Workflows** page of the **Dev Dashboard** first, so you see the repair appear. Then use the **curl** window to send a hot reading and read the repair it starts:
+Open the **Workflows** page of the **Dapr Dev Dashboard** first, so you see the repair appear. Then use the **curl** window to send a hot reading and read the repair it starts:
 
 ```bash,run
 curl -s -X POST http://localhost:5601/sensors/node-a2/readings -H 'Content-Type: application/json' -d '{"hullTempC": 95.0}' | jq

@@ -10,7 +10,7 @@ resource "layout" "main" {
     instructions {}
   }
 
-  # Right side: one panel on top with two tabs, the Dev Dashboard and the Editor (open by default),
+  # Right side: one panel on top with two tabs, the Dapr Dev Dashboard and the Editor (open by default),
   # each replacing the other when selected; underneath, the two terminals side by
   # side, so both stay visible (the assignments' Run buttons only send commands to a terminal that
   # is shown on the current page). The terminal columns have no width so they share the row equally.
@@ -21,11 +21,11 @@ resource "layout" "main" {
       height = "60"
 
       # The Editor is declared last on purpose: with the Editor declared first and
-      # `active = true`, the lab still opened on the last tab in the panel. So the Dev Dashboard
+      # `active = true`, the lab still opened on the last tab in the panel. So the Dapr Dev Dashboard
       # comes first and the Editor, the tab the pages start on, comes last.
       tab "dev_dashboard" {
         target = resource.service.dev_dashboard
-        title  = "Dev Dashboard"
+        title  = "Dapr Dev Dashboard"
         active = false
       }
 
@@ -58,7 +58,7 @@ resource "layout" "main" {
   }
 }
 
-# Page 6: the `main` layout plus the RabbitMQ management tab between the Dev Dashboard and the
+# Page 6: the `main` layout plus the RabbitMQ management tab between the Dapr Dev Dashboard and the
 # Editor (the Editor stays last, see the comment in `main`).
 resource "layout" "broker" {
   column {
@@ -75,7 +75,7 @@ resource "layout" "broker" {
 
       tab "dev_dashboard" {
         target = resource.service.dev_dashboard
-        title  = "Dev Dashboard"
+        title  = "Dapr Dev Dashboard"
         active = false
       }
 

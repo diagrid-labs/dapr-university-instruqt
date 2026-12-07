@@ -1,6 +1,6 @@
 # An LLM workflow
 
-In this lab, you'll run a Dapr workflow that chains two LLM calls in a fixed order: first an outline, then a blog post based on that outline. You'll see the result in the **Dapr CLI** window and the two steps on the Dev Dashboard. This hands-on lab takes about 6 minutes to complete.
+In this lab, you'll run a Dapr workflow that chains two LLM calls in a fixed order: first an outline, then a blog post based on that outline. You'll see the result in the **Dapr CLI** window and the two steps on the Dapr Dev Dashboard. This hands-on lab takes about 6 minutes to complete.
 
 ## Before you start
 
@@ -77,11 +77,11 @@ The workflow starts by itself, and the result appears after about 15 seconds. Th
 
 The text of the blog post will differ. What matters is the structure: the workflow started, the outline came first, and the final blog post is the result of the workflow. The outline line can show up twice. The `print` is in the workflow code itself, and Dapr runs that code again (a replay) to rebuild its state after an activity completes. The activities themselves run once. The result is the raw response object of the LLM call, not plain text, because the demo converts the response with `str()`.
 
-The app exits when it's done. The Dapr sidecar keeps running, so the Dev Dashboard can still show the workflow.
+The app exits when it's done. The Dapr sidecar keeps running, so the Dapr Dev Dashboard can still show the workflow.
 
-## 5. See the workflow on the Dev Dashboard
+## 5. See the workflow on the Dapr Dev Dashboard
 
-Open the **Dev Dashboard** tab and go to the **Workflows** page. The **Workflow executions** list has a row for `analyze_topic` with the app `workflow-llms` and the status `COMPLETED`. If you ran the workflow before, there is a row for each run: pick the newest one.
+Open the **Dapr Dev Dashboard** tab and go to the **Workflows** page. The **Workflow executions** list has a row for `analyze_topic` with the app `workflow-llms` and the status `COMPLETED`. If you ran the workflow before, there is a row for each run: pick the newest one.
 
 Select the instance. The details show the **Input** (`AI Agents`), the **Output** (the blog post) and the **Events**: a `create_outline` activity, followed by a `write_blog` activity. These are the two steps of the workflow, in the order they ran.
 

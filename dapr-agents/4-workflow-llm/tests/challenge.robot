@@ -4,7 +4,7 @@ Documentation     Drift test for dapr-agents page 4: demo 4 runs `workflow-llms`
 ...               (`analyze_topic`) with two LLM activities (`create_outline`, `write_blog`). The app has
 ...               no app port and starts the workflow itself, so the suite starts the demo as the learner
 ...               does (`dapr run -f .` in the demo folder), waits for the `Final Blog Post` log line and
-...               checks that the Dev Dashboard lists the instance as COMPLETED with its two activities.
+...               checks that the Dapr Dev Dashboard lists the instance as COMPLETED with its two activities.
 ...
 ...               The words of the LLM answer are never asserted, only structure: log markers, the
 ...               instance status and the activity names.

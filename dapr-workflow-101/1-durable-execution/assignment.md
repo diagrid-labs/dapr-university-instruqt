@@ -126,19 +126,19 @@ If the app fails because `tsx` or a package is not found, the sandbox is still i
 > [!IMPORTANT]
 > Wait until the application is running before continuing. The Java application can take a little longer to start.
 >
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `engineering` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+> Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: `engineering` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
 
 ## 3. Start a jump and crash the ship
 
 In this step you start a jump, and you stop the app while the workflow is still running. You'll use three windows:
 
-- The **Logs** page of the **Dev Dashboard** tab, where you watch the charge stages complete.
+- The **Logs** page of the **Dapr Dev Dashboard** tab, where you watch the charge stages complete.
 - The **curl** window, where you start the jump.
 - The **Dapr CLI** window, where you stop the app with `Ctrl+C`.
 
 Timing matters here, so set everything up first and keep your eyes on the **Logs** page once the jump has started.
 
-Open the **Dev Dashboard** tab, go to the **Logs** page and select `engineering`. Type `jump-001` in the search box. No lines match yet, but every new log line that contains `jump-001` will show up here as soon as the app writes it.
+Open the **Dapr Dev Dashboard** tab, go to the **Logs** page and select `engineering`. Type `jump-001` in the search box. No lines match yet, but every new log line that contains `jump-001` will show up here as soon as the app writes it.
 
 Use the **curl** window to start a jump with the ID `jump-001`:
 
@@ -155,7 +155,7 @@ That stops the app and its sidecar while stage 3 is running. In Python you may s
 
 If you were a little late and stage 3 or 4 also completed before the crash, that's fine. Fewer stages are left after the restart, and the rest of the lab works the same way.
 
-Now look at what the workflow has recorded so far. On the **Workflows** page of the **Dev Dashboard** tab, select the `jump-001` instance of `ChargeWarpCoreWorkflow`. It's still marked as running, because it never finished. Look at its **Event history**: there is a `TaskScheduled` and a `TaskCompleted` event for each stage that completed, but no `ExecutionCompleted` event at the end, because the app crashed first.
+Now look at what the workflow has recorded so far. On the **Workflows** page of the **Dapr Dev Dashboard** tab, select the `jump-001` instance of `ChargeWarpCoreWorkflow`. It's still marked as running, because it never finished. Look at its **Event history**: there is a `TaskScheduled` and a `TaskCompleted` event for each stage that completed, but no `ExecutionCompleted` event at the end, because the app crashed first.
 
 ### If the jump finished before the crash
 
@@ -322,7 +322,7 @@ dapr workflow purge jump-001 -a engineering
 If you started a jump with another ID, run the same command with that ID.
 
 > [!TIP]
-> You can also purge workflows from the Dapr Dev Dashboard instead of the CLI. On the **Workflows** page of the **Dev Dashboard** tab, select the checkbox of each run you want to remove and click **Purge via Dapr API**. Like the CLI, the dashboard purges through the app's sidecar, so do this before you stop the app.
+> You can also purge workflows from the Dapr Dev Dashboard instead of the CLI. On the **Workflows** page of the **Dapr Dev Dashboard** tab, select the checkbox of each run you want to remove and click **Purge via Dapr API**. Like the CLI, the dashboard purges through the app's sidecar, so do this before you stop the app.
 
 ## 7. Stop the applications
 

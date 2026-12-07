@@ -16,7 +16,7 @@ Documentation     Drift test for dapr-workflows-actors page 5: demo 5 puts the t
 ...               check after Run the demo lists it as RUNNING, and the suite follows the page: it terminates
 ...               and purges every RUNNING `repair-` workflow the list shows and lists again.
 ...
-...               On the Dev Dashboard (spec section B2, row 5): `repair-node-a2-1` is on the Workflows page,
+...               On the Dapr Dev Dashboard (spec section B2, row 5): `repair-node-a2-1` is on the Workflows page,
 ...               Running, right after the hot reading, and it is the only repair there after the second hot
 ...               reading too. `node-a2`'s actor page shows `mode` "maintenance" and `repairs` 1 after the hot
 ...               reading, then `mode` "active", `repairs` 1 and `lastRepairResult` "RESTORED" after the

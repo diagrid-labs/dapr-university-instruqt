@@ -144,7 +144,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       # Runs a full `dapr init`, fails if the runtime that came up is not the pinned MAJOR.MINOR,
       # writes agents/python/secrets.json from OPENAI_API_KEY (value not shown), pre-builds each
-      # demo app with `uv sync`, and starts the Dev Dashboard at the image's pin with the sandbox's
+      # demo app with `uv sync`, and starts the Dapr Dev Dashboard at the image's pin with the sandbox's
       # arguments. The Dapr install is deliberately unpinned (see the script): a new Dapr minor
       # turns the runtime guard red, which is the intended signal. Output is teed to a log so the
       # failing reason can be recorded.

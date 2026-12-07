@@ -2,7 +2,7 @@
 
 *Ship's log, ISV Meridian.* The *Meridian* is docked at Calder Station, taking on cargo before a long run out. The quartermaster wants a running count for every cargo hold. Each hold should keep its own, and nothing should have to stay open between loads.
 
-In this lab, you'll load crates into the cargo holds of a starship, where every hold is its own Dapr actor, and watch on the Dev Dashboard how Dapr activates the holds and puts them away again. This hands-on lab takes about 6 minutes to complete.
+In this lab, you'll load crates into the cargo holds of a starship, where every hold is its own Dapr actor, and watch on the Dapr Dev Dashboard how Dapr activates the holds and puts them away again. This hands-on lab takes about 6 minutes to complete.
 
 ## 1. What is an actor?
 
@@ -160,11 +160,11 @@ If the app fails because `tsx` or a package is not found, the sandbox is still i
 > [!IMPORTANT]
 > Wait until the application is running before continuing. The Java application can take a little longer to start.
 >
-> Open the **Dev Dashboard** tab and check the application health on the **Applications** page: `operations` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
+> Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: `operations` is ready when the **Health** column shows a green dot. You can also inspect the output of the **Dapr CLI** window.
 
 ## 4. Load two holds
 
-Open the **Dev Dashboard** tab and go to the **Actors** page, before you call the holds. It lists the actor type `CargoHold`, hosted by `operations`, with **0** in the **Active** column: no hold has had a call yet. Keep this page open while you run the commands below. It refreshes by itself every few seconds.
+Open the **Dapr Dev Dashboard** tab and go to the **Actors** page, before you call the holds. It lists the actor type `CargoHold`, hosted by `operations`, with **0** in the **Active** column: no hold has had a call yet. Keep this page open while you run the commands below. It refreshes by itself every few seconds.
 
 Use the **curl** window to load 5 crates into `hold-a`:
 
@@ -197,7 +197,7 @@ The **Active** count of `CargoHold` is now **2**: `hold-a` and `hold-b` are in m
 
 ## 5. Look at the hold details
 
-On the **Actors** page of the **Dev Dashboard**, select `CargoHold`. The actor type page lists the two actor IDs, `hold-a` and `hold-b`. They are still listed, even though Dapr deactivated them.
+On the **Actors** page of the **Dapr Dev Dashboard**, select `CargoHold`. The actor type page lists the two actor IDs, `hold-a` and `hold-b`. They are still listed, even though Dapr deactivated them.
 
 Select `hold-a`. Its **State** section has one entry, `crates`, with the value `8`: deactivation doesn't touch the state.
 
@@ -209,11 +209,11 @@ To see where that value lives in the state store, go to the **State** page. It l
 The key is the app ID, the actor type, the actor ID and the state name. Actor state is ordinary keys in your state store, the Redis container that `dapr init` started. The component in the `resources` folder of your language, `statestore.yaml`, has one extra line, `actorStateStore: "true"`, which makes it the store where the sidecar keeps actor state.
 
 > [!NOTE]
-> The .NET SDK, `Dapr.Actors.Next`, saves actor state through the regular State API with its own key format, and wraps each value in a small JSON envelope that records how it was serialized. The Dev Dashboard shows the value inside the envelope, `8`, as it does for the other languages.
+> The .NET SDK, `Dapr.Actors.Next`, saves actor state through the regular State API with its own key format, and wraps each value in a small JSON envelope that records how it was serialized. The Dapr Dev Dashboard shows the value inside the envelope, `8`, as it does for the other languages.
 
 ## 6. Activate a hold again
 
-Go back to the **Actors** page of the **Dev Dashboard**. The **Active** count of `CargoHold` is **0**. Keep this page open, and use the **curl** window to read `hold-a`:
+Go back to the **Actors** page of the **Dapr Dev Dashboard**. The **Active** count of `CargoHold` is **0**. Keep this page open, and use the **curl** window to read `hold-a`:
 
 ```bash,run
 curl -s http://localhost:5401/holds/hold-a | jq
@@ -226,7 +226,7 @@ curl -s http://localhost:5401/holds/hold-a | jq
 }
 ```
 
-The call activated `hold-a` again, and the **Active** count on the **Actors** page goes back to **1**. The hold read its 8 crates back from the state store. The app also logs every activation and deactivation, as `operations CargoHold hold-a activated` and `operations CargoHold hold-a deactivated`; you can find those lines on the **Logs** page of the **Dev Dashboard**.
+The call activated `hold-a` again, and the **Active** count on the **Actors** page goes back to **1**. The hold read its 8 crates back from the state store. The app also logs every activation and deactivation, as `operations CargoHold hold-a activated` and `operations CargoHold hold-a deactivated`; you can find those lines on the **Logs** page of the **Dapr Dev Dashboard**.
 
 ## 7. Stop the applications
 
