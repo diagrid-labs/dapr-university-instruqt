@@ -27,7 +27,7 @@ Demo 2 is the same officer. Same three tools, same slow one in the middle, same 
 >
 > That leaves **nothing to poll**. There is no `GET` here to ask how a run is getting on. The Console is where you watch a run, and posting the same `id` again is how you collect its answer at the end.
 
-**Nothing is armed.** The crash is something you ask for. `POST /crash/run` takes a `kill_after_seconds` field, and the clock it starts runs *inside* `check_power_routing`, so the crash lands at a known point in the slow tool instead of wherever your reflexes put it. Leave the field out and nothing is armed at all; the run waits for you and you crash the app yourself with `POST /crash/kill`.
+**Nothing is armed.** The crash is something you ask for. `POST /crash/run` takes a `kill_after_seconds` field, and the clock it starts runs *inside* `check_power_routing`, so the crash lands at a known point in the slow tool instead of wherever your reflexes put it. Leave the field out and nothing is armed at all: `TOOL 2` says so in its own log line, and you have its ten seconds to crash the app yourself with `POST /crash/kill` from a second terminal.
 
 This lab arms it, for a plain reason: `POST /crash/run` blocks until the run answers, so the **curl** window is busy for as long as the run lasts, and there is no third terminal to send the kill from. Letting the app kill itself is the same crash without the race.
 
@@ -151,11 +151,14 @@ diagrid workflow list --id damage-control
 ```
 
 ```text,nocopy
-APP ID            WORKFLOW ID    NAME                                     START AT                          END AT    STATUS
-damage-control    fault-4471     dapr.langgraph.DamageControl.workflow    2026-12-04T16:26:30.519714236Z              running
+APP ID            WORKFLOW ID                NAME                                     START AT                          END AT                            STATUS
+damage-control    graph-6c190342-281c6199    dapr.langgraph.DamageControl.workflow    2026-12-04T16:23:33.249172000Z    2026-12-04T16:23:48.587433000Z    completed
+damage-control    fault-4471                 dapr.langgraph.DamageControl.workflow    2026-12-04T16:26:30.519714236Z                                      running
 ```
 
-A start time, no end time, and a status of `running` — for a run whose worker died a minute ago. Nothing is executing it; it is simply unfinished, and it will stay unfinished until something connects that can carry on.
+**Two rows, because both labs' apps are the same agent.** The first is the deck 7 run you made on the previous lab, which finished: both demos register as `damage-control`, so the project files their runs together and the one project carries the whole track. Yours carry whatever IDs and timestamps your own runs got, and they may come back in either order.
+
+The row that matters here is the second one. A start time, no end time, and a status of `running` — for a run whose worker died a minute ago. Nothing is executing it; it is simply unfinished, and it will stay unfinished until something connects that can carry on.
 
 Now open the **Diagrid Console** tab, go to **Agents**, select `damage-control` and open **Executions**. `fault-4471` is in that list, and it has not completed. Select it to see what the project recorded before the app died — how much of the run is drawn there while it is still unfinished is something you'll find out by looking, and the listing above is the same fact in a form that is certain either way.
 
@@ -324,7 +327,12 @@ This does not start a second run. The app finds `fault-4471` already there, atta
 
 Three fields, always. `message` is where this endpoint says where the answer came from, and it carries the run's status in full — `WorkflowStatus.COMPLETED`, the stringified Dapr enum, rather than a bare `COMPLETED`.
 
-**`result` is an object**, and your framework's own shape rather than this track's: it is the answer the previous lab's agent handed back, nested one level down. So the fields that lab's table names — the one holding the officer's assessment, and the counts beside it — are inside `result` here. What doesn't vary is the repair order. The assessment in there names **`RO-6812`**: the same order an uncrashed run would have filed, from a run that was killed halfway through.
+**`result` is an object**, and your framework's own shape rather than this track's: it is your framework's answer, nested one level down. Which part of the previous lab's body that is depends on the framework, because this endpoint hands back the agent's answer rather than the HTTP shape `runner.serve()` built around it:
+
+- **CrewAI and Strands** hand the whole of that answer back, so the field that lab's table names is inside `result` — `result.final_response` on CrewAI, `result.result` on Strands — and so is what the table lists beside it.
+- **LangGraph** keeps its answer under an `output` key of its own, and it is that member, not the body around it, that lands in `result`. So the assessment is at `result.messages[-1].content`, and the `steps` and `status` the table lists beside it are not in this answer at all.
+
+What doesn't vary is the repair order. The assessment in there names **`RO-6812`**: the same order an uncrashed run would have filed, from a run that was killed halfway through.
 
 ## 10. Leave the app running
 

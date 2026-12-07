@@ -94,11 +94,12 @@ diagrid workflow list --id damage-control
 ```
 
 ```text,nocopy
-APP ID            WORKFLOW ID    NAME                                     START AT                          END AT                            STATUS
-damage-control    fault-4471     dapr.langgraph.DamageControl.workflow    2026-12-04T16:26:30.519714236Z    2026-12-04T16:27:58.104882911Z    completed
+APP ID            WORKFLOW ID                NAME                                     START AT                          END AT                            STATUS
+damage-control    graph-6c190342-281c6199    dapr.langgraph.DamageControl.workflow    2026-12-04T16:23:33.249172000Z    2026-12-04T16:23:48.587433000Z    completed
+damage-control    fault-4471                 dapr.langgraph.DamageControl.workflow    2026-12-04T16:26:30.519714236Z    2026-12-04T16:27:58.104882911Z    completed
 ```
 
-Same run, finished now: an end time and a status of `completed`. Your timestamps are your own, and `NAME` carries your framework.
+The same two rows as on the last lab, and `fault-4471` has finished since: an end time and a status of `completed`. The other one is lab 2's run, still on the books because both demos register as the same agent. Your IDs and timestamps are your own, and `NAME` carries your framework.
 
 > [!IMPORTANT]
 > **`--id` is the app ID, not the run's.** Every `diagrid workflow` command uses `--id` for the identity that owns the run — here `damage-control`. The run's own ID goes somewhere else in each command, and the next one puts it first, with no flag at all. Getting these two the wrong way round is the mistake this command set invites.
@@ -221,7 +222,7 @@ Watch the **Diagrid CLI** window while it runs. What should happen there is the 
 diagrid workflow list --id damage-control
 ```
 
-Three runs now: `fault-4471` completed, `fault-3188` terminated, and `fault-3188-rerun` running and then completed. Open the **Diagrid Console** tab and refresh the Executions list for `damage-control` to see the same three.
+Four runs now: lab 2's, completed long since; `fault-4471`, completed; `fault-3188`, terminated; and `fault-3188-rerun`, running and then completed. Open the **Diagrid Console** tab and refresh the Executions list for `damage-control` to see the same four.
 
 > [!NOTE]
 > That's the second thing on this page the app had to be connected for; section 3's run was the first. A rerun has to be executed by something, and that something is your app — which is why *1. Before you start* is where this lab begins rather than an afterthought.
@@ -250,19 +251,21 @@ Now clear the rest:
 diagrid workflow purge --bulk --id damage-control --status completed,terminated,failed,canceled --approve
 ```
 
-`--bulk` purges every run matching the filters instead of one named instance, `--approve` is the bulk form's `--yes`, and `--status` names the four states a run can finish in — which is the same thing as saying "every run that has finished". Then ask what's left:
+`--bulk` purges every run matching the filters instead of one named instance, `--approve` is the bulk form's `--yes`, and `--status` names the four states a run can finish in — `completed`, `terminated`, `failed` and `canceled`, which is the same thing as saying "every run that has finished". Then ask what's left:
 
 ```bash,run
 diagrid workflow list --id damage-control
 ```
 
+With nothing left behind, that is the line from section 2 again:
+
 ```text,nocopy
 No workflow executions found in project "meridian-repair" that match the selection filters
 ```
 
-The same line as in section 2, for the same reason: an empty result, exit code `0`, and not an error. The officer's work for this track is off the books.
+An empty result, exit code `0`, and not an error. The officer's work for this track is off the books.
 
-If a run is still listed, it hasn't finished. `--status running,pending,stalled` shows you which, in all three of the ways a run can be unfinished, and you now know both halves of what to do about it.
+**If something is still listed, the purge didn't fail.** It was filtered to runs that have finished, so anything unfinished survives it on purpose — and the likeliest thing to find there is a `readiness-probe-<number>` an app left behind, sitting as `pending`, which is what the note in section 2 is about. `--status running,pending,stalled,suspended` shows you what you have: those four are the other half of the eight statuses, the ways a run can be unfinished. Each of them goes the same way, and you now know both halves of it — `diagrid workflow terminate`, then `diagrid workflow purge`.
 
 ## 6. Stop the application
 

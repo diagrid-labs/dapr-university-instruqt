@@ -1,8 +1,13 @@
 # Screenshots this page still needs
 
-The page is written to work without them: every command, its output and what the Console shows are
-in the text, because page 1 promises a learner who could not create an account that they can follow
-the track by reading it. The images below are an improvement on that, not a repair of it.
+The page is written to be followable without them: every command is in the text, with what it does
+and what the Console shows described around it, because page 1 promises a learner who could not
+create an account that they can follow the track by reading it. **The output of most of this page's
+commands is not quoted, though**, and `diagrid workflow get` is the one that hurts: section 4 asks
+the learner to read an `eventId` out of an output the page has never shown them. That is a capture
+job, not a writing job — see "Capture three pieces of evidence as well" below — and page 1's
+sentence has been softened to what this page actually delivers until it is done. The images below
+are an improvement on all of that.
 
 **Nothing on the page links to an image yet, and nothing should until these are live.** The
 `image-links` CI job fetches every `www.diagrid.io/university-images` URL a lab links to and fails
@@ -18,7 +23,7 @@ so it is an owner task rather than something CI or a drift test can produce.
 | File | What it shows | Where it goes on the page |
 | --- | --- | --- |
 | `execution-terminated.png` | The Executions list for `damage-control` with `fault-3188` **terminated**, next to the completed `fault-4471`. | Section 3, after the `--status terminated` listing. |
-| `execution-rerun.png` | `fault-3188-rerun` as its own execution with its own step graph, **beside** the terminated `fault-3188` it was started from. | Section 4, under "Three runs now". |
+| `execution-rerun.png` | `fault-3188-rerun` as its own execution with its own step graph, **beside** the terminated `fault-3188` it was started from. | Section 4, under "Four runs now". |
 | `executions-after-purge.png` | The same Executions list after the purge, with `fault-4471` gone from it. | Section 5, under "That is what purging costs". |
 
 **`execution-rerun.png` is the shot that matters most.** Section 4's claim is that a rerun is a new

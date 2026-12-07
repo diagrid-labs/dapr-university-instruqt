@@ -186,7 +186,7 @@ The answer is JSON, and **its shape belongs to the framework, not to this track.
 | Framework | Instance ID | The officer's assessment is in | Also carries |
 |---|---|---|---|
 | CrewAI | `crewai-…` | `final_response` | `iterations` (model turns, 4 on a clean run), `status` |
-| LangGraph | `graph-…` | `output.messages[-1].content` | `steps` (7 on a clean run), `status` |
+| LangGraph | `graph-…` | `output.messages[-1].content` | `steps` (graph nodes run, 7 on a clean run), `status` |
 | Strands | `strands-…` | `result` | `tool_calls`, one entry per tool call with its arguments |
 
 This is a CrewAI answer, from a different run than the log above, with the assessment cut short:
@@ -222,15 +222,15 @@ curl -s localhost:5601/agent/run/$(jq -r '.instance_id' /tmp/deck7-run.json) | j
 
 Open the **Diagrid Console** tab. Your project `meridian-repair` should be selected; if it isn't, pick it from the project list.
 
-Go to **Agents**. There is one row, `damage-control`, and next to it a **Type** column naming the framework you picked.
+Go to **Agents**. There is one row, `damage-control`, and the framework you picked is on it.
 
-That column had nothing to show until a few minutes ago. `diagrid agent create` on the first lab registered an identity, and an identity has no framework; the framework is something the app says about itself when it connects, which is what `diagrid dev run` did in section 3. So if you looked at this list between the two labs and found the row without a type, nothing was broken — the officer simply hadn't reported for duty yet.
+Diagrid had nothing to say about the framework until a few minutes ago. `diagrid agent create` on the first lab registered an identity, and an identity has no framework at all; the framework is something the app says about itself when it connects, which is what `diagrid dev run` did in section 3. Diagrid keeps it on that runtime registration — it is what `diagrid agent list` can sort the agents by. So if you looked at this list between the two labs and found the row with no framework on it, nothing was broken: the officer simply hadn't reported for duty yet.
 
-The list, the project and the commands are the same whichever of the three you chose. This column is the one place the choice shows, and it is the whole "any agent framework" claim in one word.
+How the Console labels it — the heading over that value, and the exact word it prints for your framework — is one thing this track leaves you to read rather than quoting in advance. The list, the project and the commands are the same whichever of the three you chose. This row is the one place the choice shows, and it is the whole "any agent framework" claim in one word.
 
-Select `damage-control` and the agent's detail page opens. This is the registration read back to you from Diagrid's side rather than from your code: the three tools the officer can call (`read_sensor_log`, `check_power_routing`, `order_repair`), the model behind it (`gpt-4o-mini`), and the instructions it was registered with.
+Select `damage-control` and the agent's detail page opens. What it has to draw on is the registration your app made rather than the file you read in section 2: the three tools the officer can call (`read_sensor_log`, `check_power_routing`, `order_repair`), the model behind it (`gpt-4o-mini`) and the instructions it was registered with. Which of those this page puts on screen, and how, is worth the look — none of it was typed into the Console by anyone.
 
-What those instructions look like is your framework's doing, not Diagrid's. CrewAI registers a role, a goal and a backstory, and lets CrewAI build the prompt out of them. Strands registers one system prompt. LangGraph registers a compiled graph, and the prompt lives inside the `officer` node rather than beside it.
+What those instructions are is your framework's doing, not Diagrid's. CrewAI registers a role, a goal and a backstory, and lets CrewAI build the prompt out of them. Strands registers one system prompt. LangGraph registers a compiled graph, and the prompt lives inside the `officer` node rather than beside it.
 
 Now open **Executions**. The run you just made is at the top, marked completed, with its duration: 15 to 20 seconds, most of which is the ten-second routing check. Select it, and the **step graph** is drawn below: the agent loop, one node per checkpoint, start to end, with the timings on each step. The ten-second tool is the one you can spot without reading the labels.
 
@@ -274,6 +274,8 @@ start → officer → evaluate_condition_activity → tools    TOOL 1
 
 `evaluate_condition_activity` is the conditional edge after `officer` being evaluated: carry on to `tools`, or end. One `tools` step covers every tool call in that turn, which is why this graph has three of them for three tools and would still have one for a turn that asked for two.
 
+**Thirteen here, `"steps": 7` in the answer in section 4, and both are right.** The seven are the graph's own nodes — four `officer` and three `tools` — which is what LangGraph counts. The Console draws the durable steps, and those are the same seven plus `start`, `end` and a conditional-edge check after each `officer`.
+
 </details>
 
 <details>
@@ -303,7 +305,10 @@ Whichever shape you got, every step in it is a checkpoint: Diagrid recorded its 
 
 ## 6. Stop the application
 
-Go back to the **Diagrid CLI** window and press `Ctrl+C` to stop the app. Wait until the prompt is back. The next lab starts a second app with the same name on the same port, so this one has to be out of the way.
+Go back to the **Diagrid CLI** window and press `Ctrl+C` to stop the app. The next lab starts a second app with the same name on the same port, so this one has to be out of the way.
+
+> [!IMPORTANT]
+> **Press it once, and wait for the prompt.** `diagrid dev run` takes about ten seconds to stop the app and disconnect the app ID from your project, and a terminal that looks stuck is usually one in the middle of doing that. A second `Ctrl+C` cuts it short rather than hurrying it along.
 
 ### Trying a second framework?
 
