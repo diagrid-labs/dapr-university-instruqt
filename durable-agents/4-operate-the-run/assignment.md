@@ -1,3 +1,301 @@
 # Operate an agent run
 
-_Written in Task 5 of the plan._
+*Ship's log, Meridian.* The deck 7 repair is filed and the officer is still on duty. A second report comes in from deck 3, the bridge changes its mind about it while the officer is already working, and changes it back again a minute later. Somebody has to deal with the run that is halfway through.
+
+In this lab you'll work on runs from the outside: find them from the terminal, stop one while it's in flight, start it again from a step you choose, and throw a run's history away once you're certain you don't want it. This hands-on lab takes about 7 minutes to complete.
+
+## 1. Before you start: is the officer still on duty?
+
+The previous lab left the app running on purpose, and this lab needs it. Terminating, rerunning and purging a run are not things Diagrid does on its own: each one is handed to the app that owns the app ID, so with nothing connected as `damage-control` they are refused rather than queued. Finding and reading runs works either way — that's why the last lab could look up a run with the app dead.
+
+Check from the **curl** window:
+
+```bash,run
+curl -s -o /dev/null -w '%{http_code}\n' localhost:5601/
+```
+
+```text,nocopy
+404
+```
+
+`404` is the app answering, and it's the same 404 you've been reading past in the log since lab 2: no demo in this track serves `/`. Here it's the answer you want. Something is listening on 5601.
+
+If you get `000` instead, nothing is listening and the app has to be started again. Use the **Diagrid CLI** window, and go to the track folder first:
+
+```bash,run
+cd /root/university-labs/durable-agents
+```
+
+<details>
+   <summary><b>CrewAI</b></summary>
+
+Navigate to the *crewai/demo2-crash-recovery* folder:
+
+```bash,run
+cd crewai/demo2-crash-recovery
+```
+
+Start the app and connect it to your project:
+
+```bash,run
+diagrid dev run -f dev-crash-recovery.yaml --approve
+```
+
+</details>
+
+<details>
+   <summary><b>LangGraph</b></summary>
+
+Navigate to the *langgraph/demo2-crash-recovery* folder:
+
+```bash,run
+cd langgraph/demo2-crash-recovery
+```
+
+Start the app and connect it to your project:
+
+```bash,run
+diagrid dev run -f dev-crash-recovery.yaml --approve
+```
+
+</details>
+
+<details>
+   <summary><b>Strands</b></summary>
+
+Navigate to the *strands/demo2-crash-recovery* folder:
+
+```bash,run
+cd strands/demo2-crash-recovery
+```
+
+Start the app and connect it to your project:
+
+```bash,run
+diagrid dev run -f dev-crash-recovery.yaml --approve
+```
+
+</details>
+
+Either way, wait for the line you've waited for twice already before you run anything else:
+
+```text,nocopy
+== APP - damage-control == READY: damage-control accepts runs
+```
+
+## 2. Find the runs from the terminal
+
+You met this command on the last lab, where it was the one piece of evidence that didn't need the Console — the unfinished run, listed while nothing at all was running. Use the **curl** window this time; the app has the other one:
+
+```bash,run
+diagrid workflow list --id damage-control
+```
+
+```text,nocopy
+APP ID            WORKFLOW ID    NAME                                     START AT                          END AT                            STATUS
+damage-control    fault-4471     dapr.langgraph.DamageControl.workflow    2026-12-04T16:26:30.519714236Z    2026-12-04T16:27:58.104882911Z    completed
+```
+
+Same run, finished now: an end time and a status of `completed`. Your timestamps are your own, and `NAME` carries your framework.
+
+> [!IMPORTANT]
+> **`--id` is the app ID, not the run's.** Every `diagrid workflow` command uses `--id` for the identity that owns the run — here `damage-control`. The run's own ID goes somewhere else in each command, and the next one puts it first, with no flag at all. Getting these two the wrong way round is the mistake this command set invites.
+
+The list takes filters, and that is what turns it from a listing into an operator's tool. Ask for one status:
+
+```bash,run
+diagrid workflow list --id damage-control --status completed
+```
+
+Or for the two that are worth a standing alert:
+
+```bash,run
+diagrid workflow list --id damage-control --status pending,stalled
+```
+
+```text,nocopy
+No workflow executions found in project "meridian-repair" that match the selection filters
+```
+
+**Read that line carefully, because it looks like an error and isn't one.** It is an empty result: no run of this app matches the filter. The command exits `0`, and your own project name is in the middle of it. You'll see it again at the end of this lab.
+
+Nothing is pending or stalled here, which is the healthy answer. Neither of those states is `running`: a `pending` run has never been handed to a worker, and a `stalled` one stopped being carried by one. They are the two that a count of "running" and "completed" misses entirely, which is why they are worth asking for by name.
+
+The full set of statuses you can filter on is `canceled`, `completed`, `failed`, `pending`, `running`, `stalled`, `suspended` and `terminated`.
+
+> [!NOTE]
+> If a run called `readiness-probe-<number>` ever shows up in one of these lists, it's the app's own: every start of these demos schedules a throwaway run to find out when the workflow backend will really accept work, which is what the `READY:` line means, and then removes it again. It's harmless either way, and `diagrid workflow purge` takes it like any other run.
+
+To read one run rather than list many, ask for it by ID:
+
+```bash,run
+diagrid workflow get fault-4471 --id damage-control
+```
+
+The run's ID is positional and comes first; `--id` is still the app. The answer is YAML (add `-o json` for JSON) and it carries the run's name, its status, its timings, and then its **history**: every event the run recorded, each one with an `eventId`.
+
+**That history is the same record the Console draws the step graph from.** One of them is a picture and one is a list; neither is the run. Those `eventId` values are what section 4's rerun asks you to pick from, and section 5 is about what happens when you delete them.
+
+> [!NOTE]
+> **The Console shows the same runs, and this lab works from the terminal.** Everything on this page acts on your project rather than on the app, so **Agents → `damage-control` → Executions** is where you watch each change land, exactly as it was on the last two labs. The operations themselves are done here with the CLI, where both the command you ran and the answer you got are things you can read back.
+
+## 3. Stop a run that is going wrong
+
+Deck 3 has filed a coolant leak. Report it from the **curl** window, under an ID of your choosing as before:
+
+```bash,run
+curl -s -X POST localhost:5601/crash/run -H "Content-Type: application/json" -d '{"id": "fault-3188", "prompt": "Coolant leak on deck 3"}' > /tmp/deck3-run.json &
+```
+
+**The trailing `&` is doing something, and it isn't decoration.** `POST /crash/run` blocks until the run answers, and this lab has to run commands while that run is still going. There is no third terminal, so the request goes into the background instead and its answer lands in a file. The shell hands you the prompt straight back, with a job number.
+
+Now the bridge decides deck 3 was a sensor glitch and nobody should be paying a model to think about it. Find the run:
+
+```bash,run
+diagrid workflow list --id damage-control --status running
+```
+
+`fault-3188` is there, with no end time. Stop it:
+
+```bash,run
+diagrid workflow terminate --id damage-control --instance-id fault-3188
+```
+
+Here the run's ID is `--instance-id`, because `--id` is already the app. Check what the project says now:
+
+```bash,run
+diagrid workflow list --id damage-control --status terminated
+```
+
+`fault-3188` is `terminated` and has an end time. **A terminated run has finished for good.** It can't be resumed and it won't pick up where it was if a worker reconnects, which is what makes it different from the crashed run on the last lab. What it keeps is its history: everything the run had recorded up to the moment it was stopped is still there.
+
+Meanwhile, the request that was waiting in the background got an answer. Read the file it wrote:
+
+```bash,run
+cat /tmp/deck3-run.json
+```
+
+```json,nocopy
+{"id": "fault-3188", "result": null, "message": "run fault-3188 ended as WorkflowStatus.TERMINATED"}
+```
+
+`result` is `null` because a terminated run has no output — it never reached the end of the agent's loop, so there is no assessment and no repair order. `message` carries the status in full, the stringified Dapr enum again rather than a bare word.
+
+## 4. Run it again from a step you choose
+
+Deck 3 calls back: the coolant pressure really is down, the sensor was fine, and the officer should finish the job after all.
+
+A terminated run can't be resumed, but it can be used as the starting point for a new one. Look at its history again:
+
+```bash,run
+diagrid workflow get fault-3188 --id damage-control
+```
+
+Pick the event you want the new run to begin from and note its `eventId`. The lowest one in the history starts the job over from the beginning; a later one keeps everything the first run had already recorded up to that point.
+
+Then rerun it. **This command needs a value out of your own output**, so it isn't a copy-and-run block — put your `eventId` in place of `<event-id>`:
+
+```bash
+diagrid workflow rerun --id damage-control --instance-id fault-3188 --event-id <event-id> --new-workflow-id fault-3188-rerun
+```
+
+Two things to notice in that command. It takes a **new workflow ID**, which you choose and which is not optional: a rerun is a new execution, not a second attempt at the old one. And it leaves `fault-3188` exactly as it was — terminated, with its history intact, still there to read.
+
+Watch the **Diagrid CLI** window. The officer works through the deck 3 fault under the new ID: the steps before the event you picked are replayed from the first run's history, and everything from that event on runs for real. Then list both:
+
+```bash,run
+diagrid workflow list --id damage-control
+```
+
+Three runs now: `fault-4471` completed, `fault-3188` terminated, and `fault-3188-rerun` running and then completed. Open the **Diagrid Console** tab and the same three are in the Executions list for `damage-control`.
+
+> [!NOTE]
+> This is the second operation on this page that the app has to be connected for. A rerun has to be executed by something, and that something is your app — which is why *1. Before you start* is where this lab begins rather than an afterthought.
+
+## 5. Purge, and what it costs you
+
+Purging a run deletes it from the project: its state, its input and output, and its history. Start with the deck 7 run:
+
+```bash,run
+diagrid workflow purge --id damage-control --instance-id fault-4471 --yes
+```
+
+```bash,run
+diagrid workflow list --id damage-control
+```
+
+`fault-4471` is not in the list any more. Open the **Diagrid Console** tab and look at the Executions list for `damage-control`: it's not there either, and neither is the step graph you spent the last lab reading.
+
+**That is what purging costs, and it is the reason to treat it as a decision rather than a tidy-up.** The step graph is not a view onto a running thing — it is drawn from the run's recorded history, and that history is what you just deleted. The three tools in order, the one step that was executed twice, the timings that showed the ten-second routing check: all of it was that record. Purge is the one operation on this page you cannot walk back. Terminating a run ends it and keeps its history; purging leaves nothing to read, nothing to rerun from, and nothing to export.
+
+It is also why a purge is refused on a run that hasn't finished. There is no "stop it and delete it" in one step: terminate first, then purge.
+
+Now clear the rest:
+
+```bash,run
+diagrid workflow purge --bulk --id damage-control --status completed,terminated,failed,canceled --approve
+```
+
+`--bulk` purges every run matching the filters instead of one named instance, `--approve` skips the confirmation it would otherwise ask you for, and `--status` names the four states a run can finish in — which is the same thing as saying "every run that has finished". Then ask what's left:
+
+```bash,run
+diagrid workflow list --id damage-control
+```
+
+```text,nocopy
+No workflow executions found in project "meridian-repair" that match the selection filters
+```
+
+The same line as in section 2, for the same reason: an empty result, exit code `0`, and not an error. The officer's work for this track is off the books.
+
+If a run is still listed, it hasn't finished yet — `--status running` will show you which — and you now know both halves of what to do about it.
+
+## 6. Stop the application
+
+Use the **Diagrid CLI** window to stop the app by pressing `Ctrl+C`.
+
+> [!IMPORTANT]
+> Once, and then wait for the prompt, as on the last lab. `diagrid dev run` takes about ten seconds to stop the app and disconnect the app ID from your project.
+
+Your project stays, and so does your account. On the free plan a project with no activity for 7 days is deleted on its own, so there is nothing else to clean up here.
+
+---
+
+The deck 3 report was stopped mid-run, started again from a step you picked, and cleared off the books, and the deck 7 repair stayed filed as `RO-6812` until you decided it had been read enough. The bridge can now be told that a run going wrong is something the watch can act on, rather than something to wait out.
+
+## Your report to the bridge
+
+Here is what you did in this track:
+
+1. **Durable execution for agents:** you saw why an agent's loop of model calls and tool calls needs durability — a crash halfway through pays for every completed model call again and files the repair order twice — and set up the Diagrid account, project and agent the rest of the track ran on.
+2. **Run the agent on Diagrid:** you started the damage-control officer in CrewAI, LangGraph or Strands, reported the deck 7 fault, and found the finished run in the Console, where its step graph showed each model turn and each tool call as a durable step of its own.
+3. **Crash it and watch it resume:** you killed the app four seconds into the ten-second routing check and started it again without posting anything. The run finished on its own: `read_sensor_log` once, `check_power_routing` twice, `order_repair` once — and `RO-6812` either way, because the order ID is derived from the fault rather than generated.
+4. **Operate an agent run:** you found runs by status from the CLI, read one event by event, terminated one in flight, reran it from an event you chose, and purged a run's history — which is the same record the step graph is drawn from.
+
+## Feedback and further learning
+
+Congratulations! 🎉 You've completed the Dapr University Durable Agents learning track!
+
+### Next steps
+
+We have more opportunities for you to learn and share knowledge:
+
+**Try another university track**
+- [Dapr Workflow 101: workflow patterns and how to manage workflows](https://www.diagrid.io/university/dapr-workflow)
+- [Dapr Agents: build LLM-powered applications with tools and workflows](https://www.diagrid.io/university/dapr-agents)
+- [AI agents with Microsoft Agent Framework](https://www.diagrid.io/university/ai-agents-maf)
+
+**Read more**
+- [What is Diagrid](https://docs.diagrid.io/concepts/what-is-diagrid/), the platform your agent ran against in this track.
+
+**Join the community**
+- Join the [Dapr Discord](https://diagrid.ws/dapr-discord) where thousands of developers share knowledge about Dapr. There are dedicated *#workflow*, *#agents* and language channels.
+- Register for one of [our webinars](https://www.diagrid.io/webinars) to learn more about building reliable applications.
+
+### Rate this track
+
+Please rate this track so we can keep improving it, then click **Finish & Exit** to finish the lab 🚀.
+
+<instruqt-feedback id="durable-agents-feedback"></instruqt-feedback>
+
+<instruqt-completion text="You've completed Durable Agents!"></instruqt-completion>

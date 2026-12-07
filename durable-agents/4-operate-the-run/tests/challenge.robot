@@ -1,0 +1,235 @@
+*** Settings ***
+Name              Ch4 Operate An Agent Run
+Documentation     Drift test for durable-agents page 4, the closing page. The suite does the CLI
+...               half of the page, per framework: check the app answers on 5601, find the run
+...               page 3 left behind, filter the list by status, read one run with
+...               `diagrid workflow get`, start a second run in the background and terminate it
+...               while it is in flight, then purge and confirm the runs are gone.
+...
+...               **The Console half of this page is NOT covered here, and cannot be.** Sections
+...               2, 4 and 5 tell the learner to look at Agents -> damage-control -> Executions
+...               after each change lands. Nothing in this repo drives a browser, so that is a
+...               manual check: see `../images/README.md`, which lists it with the screenshots the
+...               capture pass still owes this page.
+...
+...               **`diagrid workflow rerun` is not performed either, and that is a choice.**
+...               Section 4's rerun needs an `eventId` read out of the learner's own
+...               `diagrid workflow get` output, and the page gives it in a non-run fence for
+...               exactly that reason. Scripting it would mean parsing an output shape nobody has
+...               recorded yet, and a parse that silently matched the wrong field would assert
+...               nothing while looking green. What this suite asserts instead is the state the
+...               rerun acts on: the run really is `terminated`, and its history survives the
+...               terminate (`workflow get` still reports it afterwards). When the capture pass
+...               records a real `workflow get`, the rerun becomes cheap to add here.
+...
+...               **This suite runs after the page 3 suite, in the same leg, and it ends by
+...               purging what page 3 created.** It asserts on `fault-4471`, which page 3's test
+...               starts, crashes and resumes; it does not create it. Page 4 is the last page of
+...               the track, so nothing downstream needs that run -- but a leg that runs these
+...               suites out of order will fail here with "not found" rather than anything
+...               informative, and a leg that re-runs page 3 afterwards re-creates it.
+...
+...               One test per framework, tagged with that framework alone, so CI's `--include
+...               <leg>` selection runs the leg's own test. Each test starts and stops its own
+...               app: all three frameworks share the app ID `damage-control` and port 5601, so
+...               they cannot overlap. The page itself tells the learner the app is probably
+...               already running from page 3 and only to start it if it is not; a suite has no
+...               such luxury, because page 3's teardown stopped it (see that suite's
+...               documentation for why it must).
+# The track's shared keywords (Start The Agent App, Stop The Agent App, the port checks) and,
+# through it, dapr.resource's generic process, file and command keywords. ${ALIAS} and
+# ${START_TIMEOUT} live there too.
+Resource          ../../../tools/track-tester/resources/durable_agents.resource
+# The track-wide literals (APP_ID, APP_URL, DA_BASE, READY_LINE, INSTANCE_ID, the per-framework
+# demo folders). Keyed by framework, not by language.
+Variables         ../../../tools/track-tester/variables/durable_agents.py
+Suite Teardown    Terminate All Processes    kill=True
+
+*** Variables ***
+# `exec` makes the shell Robot starts become `diagrid dev run` itself, so the SIGINT from
+# Stop The Agent App reaches the CLI as the page's Ctrl+C would. Without it, dash forks the
+# command on Linux CI and the signal never arrives. The page's command is still a substring of
+# this one, so the doc-sync check holds.
+${DEV_RUN}          exec diagrid dev run -f dev-crash-recovery.yaml --approve
+# The page's commands, character for character (the doc-sync check reads them from here).
+#
+# Section 1's "is it running" check. curl exits 0 and prints the status code when something
+# answers; with nothing listening it prints 000 and exits 7. No demo in this track serves `/`,
+# so 404 is the healthy answer and the page says so.
+#
+# The page's line is below, character for character (the doc-sync check reads it from here). The
+# two backslashes in the variable itself are Robot's, not the shell's: `%{...}` is Robot's
+# syntax for an environment variable and `\n` its syntax for a newline, so both are escaped to
+# reach curl as the page wrote them.
+#   curl -s -o /dev/null -w '%{http_code}\n' localhost:5601/
+${HEALTH_CHECK}     curl -s -o /dev/null -w '\%{http_code}\\n' localhost:5601/
+# Section 2. The unfiltered list is page 3's command, reframed rather than introduced.
+${LIST_RUNS}        diagrid workflow list --id damage-control
+${LIST_COMPLETED}    diagrid workflow list --id damage-control --status completed
+# The operator's filter. Asserted only for rc 0: whether anything is pending or stalled is not
+# this suite's business, and the healthy answer is nothing.
+${LIST_STUCK}       diagrid workflow list --id damage-control --status pending,stalled
+${LIST_RUNNING}     diagrid workflow list --id damage-control --status running
+${LIST_TERMINATED}    diagrid workflow list --id damage-control --status terminated
+# The run ID is positional and comes first; --id is the APP. The page has an IMPORTANT box on
+# that, because every other command in the set puts the run behind --instance-id.
+${GET_DECK7}        diagrid workflow get fault-4471 --id damage-control
+${GET_DECK3}        diagrid workflow get fault-3188 --id damage-control
+# Section 3. The trailing `&` is the page's and is load-bearing: /crash/run blocks for the whole
+# run, and the terminate has to be sent while that run is still going. There is no third
+# terminal, so the request goes into the background and its answer lands in a file. Run through a
+# shell here for the same reason the learner's terminal does it: the shell returns immediately
+# and curl is left running.
+${RUN_RESPONSE}     /tmp/deck3-run.json
+${POST_DECK3_RUN}    curl -s -X POST localhost:5601/crash/run -H "Content-Type: application/json" -d '{"id": "fault-3188", "prompt": "Coolant leak on deck 3"}' > /tmp/deck3-run.json &
+${READ_RESPONSE}    cat /tmp/deck3-run.json
+${TERMINATE_DECK3}    diagrid workflow terminate --id damage-control --instance-id fault-3188
+# Section 5. --yes skips the confirmation a single purge would otherwise ask for; --approve is
+# the bulk form's equivalent. --status keeps the bulk purge to runs that have finished, because
+# a purge is refused on one that has not.
+${PURGE_DECK7}      diagrid workflow purge --id damage-control --instance-id fault-4471 --yes
+${PURGE_THE_REST}    diagrid workflow purge --bulk --id damage-control --status completed,terminated,failed,canceled --approve
+# The run the page starts and stops in section 3. Page 3's ${INSTANCE_ID} (fault-4471) is the one
+# this suite inherits; this is the one it creates.
+${DECK3_RUN_ID}     fault-3188
+# The POST only has to schedule the workflow before the run shows as running, which is one API
+# call -- but it is behind a cold agent framework import on the first call of a process.
+${IN_FLIGHT_TIMEOUT}    120s
+# terminate enqueues a terminate message rather than applying it inline, so the status follows a
+# moment later. The demo's own readiness probe waits 10s for the same reason.
+${TERMINAL_TIMEOUT}    120s
+
+*** Test Cases ***
+CrewAI Operates A Run
+    [Tags]    crewai
+    [Setup]    Prepare For The Page
+    [Teardown]    Stop The Agent App
+    The Page Flow Operates A Run    crewai
+
+LangGraph Operates A Run
+    [Tags]    langgraph
+    [Setup]    Prepare For The Page
+    [Teardown]    Stop The Agent App
+    The Page Flow Operates A Run    langgraph
+
+Strands Operates A Run
+    [Tags]    strands
+    [Setup]    Prepare For The Page
+    [Teardown]    Stop The Agent App
+    The Page Flow Operates A Run    strands
+
+*** Keywords ***
+Prepare For The Page
+    [Documentation]    A free port, and no answer file left by the previous framework's test. A
+    ...    stale ${RUN_RESPONSE} would let "the terminated run's answer arrived" pass on the
+    ...    previous test's file, which is the one way this suite could go green having asserted
+    ...    nothing.
+    Remove File    ${RUN_RESPONSE}
+    Wait Until The App Port Is Free
+
+The Page Flow Operates A Run
+    [Documentation]    Sections 1 to 5 of the page, for one framework, minus the Console looks
+    ...    and the rerun (see this suite's documentation for both).
+    [Arguments]    ${framework}
+    ${log}=    Set Variable    ${TEMPDIR}/durable-agents-ch4-${framework}.log
+    ${cwd}=    The Demo Folder For    ${framework}
+    Start The Agent App    ${cwd}    ${DEV_RUN}    ${log}
+    The App Answers On Its Port
+    The Run Page 3 Left Behind Is Findable
+    A Run In Flight Can Be Terminated
+    The Purged Runs Are Gone
+
+The Demo Folder For
+    [Documentation]    The page's `cd <framework>/demo2-crash-recovery`, as a folder rather than a
+    ...    literal `cd` (Start The Agent App takes a cwd). The page names the run file;
+    ...    ${DEV_RUN} spells it out for doc-sync, so the two are checked against each other here.
+    [Arguments]    ${framework}
+    ${cwd}=    Set Variable    ${DA_BASE}/${DEMO2}[${framework}]
+    Directory Should Exist    ${cwd}
+    Should Be Equal    ${RUN_FILE_DEMO2}    dev-crash-recovery.yaml
+    File Should Exist    ${cwd}/${RUN_FILE_DEMO2}
+    RETURN    ${cwd}
+
+The App Answers On Its Port
+    [Documentation]    The page's section 1, which is this page's own job: page 3 hands the app
+    ...    over without stopping it, so page 4 opens by checking that it is really there and
+    ...    tells the learner how to start it again if it is not.
+    ...
+    ...    404 exactly, not "any answer": the page tells the learner that 404 is the healthy
+    ...    reply and why, and a demo that started serving `/` would make that paragraph wrong
+    ...    without breaking anything else. 000 is what they see when nothing is listening.
+    ${result}=    Assert Command Output Contains    ${HEALTH_CHECK}    404
+    Should Not Contain    ${result.stdout}    000
+    ...    msg=The health check reported no connection; the app should be up by now:\n${result.stdout}
+
+The Run Page 3 Left Behind Is Findable
+    [Documentation]    The page's section 2. ${INSTANCE_ID} is page 3's run, completed by the
+    ...    time that suite finished, and this is the "find runs from the CLI" assertion: the
+    ...    plain list, the same list filtered to `completed`, and the single-run read.
+    ...
+    ...    The status column is not asserted on in the unfiltered list -- the `--status completed`
+    ...    call is a stronger form of the same claim, because the project does the filtering.
+    Assert Command Output Contains    ${LIST_RUNS}    ${INSTANCE_ID}
+    Assert Command Output Contains    ${LIST_COMPLETED}    ${INSTANCE_ID}
+    ...    msg=${INSTANCE_ID} is not listed as completed; page 3's run should have finished.
+    # Only rc 0. An empty result here is the healthy answer and prints the page's "No workflow
+    # executions found..." line, which is not an error and exits 0.
+    Run And Expect RC Zero    ${LIST_STUCK}
+    Assert Command Output Contains    ${GET_DECK7}    ${INSTANCE_ID}
+
+A Run In Flight Can Be Terminated
+    [Documentation]    The page's section 3: post a second fault in the background, find it
+    ...    running, stop it, and collect the answer the waiting request got.
+    ...
+    ...    Three things are asserted, and the page shows all three. The run reaches `running`
+    ...    (so the terminate really did land on one in flight rather than on a run that had
+    ...    already finished); it then reaches `terminated`; and the request that was blocked on
+    ...    it comes back saying `WorkflowStatus.TERMINATED` -- the stringified Dapr enum, as on
+    ...    page 3, not a bare word.
+    ...
+    ...    Nothing asserts an HTTP status or an exit code for the POST: it is backgrounded, so
+    ...    the shell's rc is the shell's and says nothing about the run.
+    ...
+    ...    The agent's prose is never asserted on, and there is none here anyway: a terminated
+    ...    run has no output at all, which is why the page's `result` is null.
+    Run Process    ${POST_DECK3_RUN}    shell=True    stderr=STDOUT    timeout=60s
+    Wait Until Command Output Contains    ${LIST_RUNNING}    ${DECK3_RUN_ID}    ${IN_FLIGHT_TIMEOUT}
+    Run And Expect RC Zero    ${TERMINATE_DECK3}
+    Wait Until Command Output Contains    ${LIST_TERMINATED}    ${DECK3_RUN_ID}    ${TERMINAL_TIMEOUT}
+    Wait Until Command Output Contains    ${READ_RESPONSE}    WorkflowStatus.TERMINATED
+    ...    ${TERMINAL_TIMEOUT}
+    # Section 4 rests on this: a terminate ends the run and keeps its history, which is what
+    # leaves something for `workflow get` to read and for a rerun to start from.
+    Assert Command Output Contains    ${GET_DECK3}    ${DECK3_RUN_ID}
+    ...    msg=The terminated run is not readable; a terminate should end a run and keep its history.
+
+The Purged Runs Are Gone
+    [Documentation]    The page's section 5, and the half of it a suite can settle: a purged run
+    ...    is no longer in the list. What purging *costs* -- the step graph goes with the history
+    ...    -- is a Console look, and is in ../images/README.md with the rest of the manual half.
+    ...
+    ...    **The page's "No workflow executions found..." line is quoted but not asserted.** The
+    ...    bulk purge is filtered to finished runs, so anything non-terminal survives it -- a
+    ...    readiness probe left behind by an app that could not remove its own (the demo prints a
+    ...    NOTE and carries on when that happens) would keep the list non-empty and fail an
+    ...    emptiness assertion for a reason that has nothing to do with this page. The runs this
+    ...    page acted on being gone is the durable claim, so that is the one made here.
+    Run And Expect RC Zero    ${PURGE_DECK7}
+    ${after_single}=    Run And Expect RC Zero    ${LIST_RUNS}
+    Should Not Contain    ${after_single.stdout}    ${INSTANCE_ID}
+    ...    msg=${INSTANCE_ID} is still listed after being purged:\n${after_single.stdout}
+    Run And Expect RC Zero    ${PURGE_THE_REST}
+    ${after_bulk}=    Run And Expect RC Zero    ${LIST_RUNS}
+    Should Not Contain    ${after_bulk.stdout}    ${DECK3_RUN_ID}
+    ...    msg=${DECK3_RUN_ID} is still listed after the bulk purge:\n${after_bulk.stdout}
+
+# doc-sync coverage. The commands below are the page's; each is performed by a keyword above in a
+# way that does not spell it out.
+#
+# Performed with cwd= rather than as a literal `cd` (Start The Agent App takes the folder). They
+# are section 1's restart fallback, which a suite always takes because page 3's suite stops the
+# app in its teardown:
+#   cd /root/university-labs/durable-agents
+#   cd crewai/demo2-crash-recovery
+#   cd langgraph/demo2-crash-recovery
+#   cd strands/demo2-crash-recovery
