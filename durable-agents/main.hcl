@@ -9,7 +9,7 @@ resource "lab" "main" {
     - What happens when an agent crashes halfway through its tools, and how it resumes from the last completed step
     - How to find, terminate, rerun and purge an agent run from the CLI, and read what it did in the Diagrid Console
 
-    You'll probably need around 25 minutes to complete the 4 labs.
+    You'll probably need around 30 minutes to complete the 4 labs.
 
     The sandbox is available for 45 minutes in total, and you can extend that time by 10 minutes. If you are inactive for 10 minutes, the sandbox times out. After a timeout, you need to restart the track.
 
