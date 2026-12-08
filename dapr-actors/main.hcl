@@ -13,7 +13,7 @@ resource "lab" "main" {
 
     The sandbox is available for 30 minutes in total, and you can extend that time by 10 minutes. If you are inactive for 10 minutes, the sandbox times out. After a timeout, you need to restart the track.
 
-    *Ship's log, Meridian.* The *Meridian* is docked at Calder Station, taking on cargo before a long run out. The quartermaster has the whole deck crew loading a single cargo hold at once, and a manifest that has to come out right. Lieutenant Commander Dayo Okafor, the chief engineer, wants the air on the cargo deck handled before the ship leaves.
+    *Ship's log, starship Meridian, stardate 47628.1.* The ship is docked at Calder Station, taking on cargo before a long run out. The quartermaster has the whole deck crew loading a single cargo hold at once, and a manifest that has to come out right. Lieutenant Commander Dayo Okafor, the chief engineer, wants the air on the cargo deck handled before the ship leaves.
 
     Over four labs you'll build that into the ship's console: a running count per cargo hold that doesn't need the hold kept open, a count that stays right when the whole crew loads at once, a quartermaster that moves crates between holds and refuses a move it cannot make, and a scrubber cycle on deck 7 that comes back after the console restarts.
 

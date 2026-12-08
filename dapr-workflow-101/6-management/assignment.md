@@ -1,6 +1,6 @@
 # Workflow management
 
-*Ship's log, Meridian.* The long-range jump is under way, ten legs of it, and the bridge keeps changing its mind. Okafor needs to hold a jump while they argue, let it carry on again, abandon one outright and clear the records when it's over.
+*Ship's log, stardate 47644.2.* The long-range jump is under way, ten legs of it, and the bridge keeps changing its mind. Okafor needs to hold a jump while they argue, let it carry on again, abandon one outright and clear the records when it's over.
 
 In this final lab, you'll manage a long jump from the outside: pause it, resume it, terminate it and purge its history, first through the app's endpoints and then with the Dapr CLI. This hands-on lab takes about 8 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
 

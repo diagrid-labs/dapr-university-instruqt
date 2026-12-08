@@ -1,6 +1,6 @@
 # The telemetry firehose
 
-*Ship's log, Meridian.* In the dense part of the Drift, micrometeorite impacts flood the hull sensors with readings. Commander Anja Lindqvist, the first officer, wants every reading recorded as a workflow, so the bridge has an audit trail. Lieutenant Commander Dayo Okafor asks you to measure what that costs before engineering signs up for it.
+*Ship's log, stardate 47653.5.* In the dense part of the Drift, micrometeorite impacts flood the hull sensors with readings. Commander Anja Lindqvist, the first officer, wants every reading recorded as a workflow, so the bridge has an audit trail. Lieutenant Commander Dayo Okafor asks you to measure what that costs before engineering signs up for it.
 
 In this lab, you'll send one hull sensor 100 readings as actor calls and as 100 workflows, and count what each way leaves in the state store. This hands-on lab takes about 6 minutes to complete.
 

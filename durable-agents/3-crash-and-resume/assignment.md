@@ -1,6 +1,6 @@
 # Crash it and watch it resume
 
-*Ship's log, Meridian.* The deck 7 fault is filed and the officer handled it without complaint. Nothing has gone wrong yet, which is the problem: a run that completes proves very little. The bridge wants to know what the ship loses when the officer's worker dies halfway through the job.
+*Ship's log, stardate 47660.1.* The deck 7 fault is filed and the officer handled it without complaint. Nothing has gone wrong yet, which is the problem: a run that completes proves very little. The bridge wants to know what the ship loses when the officer's worker dies halfway through the job.
 
 In this lab you'll start a second version of the officer, kill it four seconds into the ten-second routing check, and start it again without posting anything. The run you never restarted finishes on its own, and the rest of the lab is counting what ran twice and what didn't. This hands-on lab takes about 8 minutes to complete.
 

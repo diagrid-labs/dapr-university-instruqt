@@ -1,6 +1,6 @@
 # Fan-out/fan-in
 
-*Ship's log, Meridian.* Ensign Mira Varga scans the route with five sensor arrays before a jump. Run one after another, they take five times as long. She wants all five started together, and one verdict at the end instead of five scores to weigh up herself.
+*Ship's log, stardate 47642.5.* Ensign Mira Varga scans the route with five sensor arrays before a jump. Run one after another, they take five times as long. She wants all five started together, and one verdict at the end instead of five scores to weigh up herself.
 
 In this lab, you'll run a workflow that starts five activities at the same time and waits for all of them. This hands-on lab takes about 6 minutes to complete.
 

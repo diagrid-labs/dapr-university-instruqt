@@ -1,6 +1,6 @@
 # Timers and reminders
 
-*Ship's log, Meridian.* Deck 7 carries the loaded cargo holds, with crew and cargo down there that an empty deck never had. Lieutenant Commander Dayo Okafor wants life support checking the air on a schedule and cycling the scrubbers, and the cycle still running after a console restart.
+*Ship's log, stardate 47629.8.* Deck 7 carries the loaded cargo holds, with crew and cargo down there that an empty deck never had. Lieutenant Commander Dayo Okafor wants life support checking the air on a schedule and cycling the scrubbers, and the cycle still running after a console restart.
 
 In this final lab, you'll give life support on deck 7 a timer and a reminder, restart the app, and see on the Dapr Dev Dashboard which of the two survives. This hands-on lab takes about 7 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
 
