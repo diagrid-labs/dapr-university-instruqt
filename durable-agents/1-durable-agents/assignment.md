@@ -34,8 +34,7 @@ The free plan is permanent, and a project with no activity for 7 days is deleted
 
 Once you're signed in, the Console shows your organization. A new account has no projects in it yet; you'll create one in *4. Create a project*, below.
 
-> [!NOTE]
-> The **Diagrid Console** tab is a browser running inside this sandbox. If you'd rather use your own browser, open [https://catalyst.diagrid.io](https://catalyst.diagrid.io) in another tab and sign in there. Everything this track asks you to look at works the same way.
+The **Diagrid Console** tab is a browser running inside this sandbox. If you'd rather use your own browser, open [https://catalyst.diagrid.io](https://catalyst.diagrid.io) in another tab and sign in there. Everything this track asks you to look at works the same way.
 
 > [!IMPORTANT]
 > **If you can't create an account, you're not stuck.** A work address that blocks the sign-up, or a verification mail that never arrives, are the two usual reasons. Try a personal email address first.
@@ -55,8 +54,7 @@ Use the **Diagrid CLI** window:
 diagrid login --no-browser
 ```
 
-> [!NOTE]
-> On your own machine you'd run `diagrid login`, which opens a browser tab for you. This sandbox can't open one, so `--no-browser` prints a link and a code for you to confirm instead.
+On your own machine you'd run `diagrid login`, which opens a browser tab for you. This sandbox can't open one, so `--no-browser` prints a link and a code for you to confirm instead.
 
 The output looks like this:
 
