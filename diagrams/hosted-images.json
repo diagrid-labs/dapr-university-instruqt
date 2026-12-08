@@ -293,5 +293,25 @@
     "repoPath": "dapr-workflows-actors/5-better-together/images/loop.png",
     "version": 1,
     "sha256": "e70444cdac48fc5f3a0f6f4359b7ebfcb4c9de9931eb5222634020b837279662"
+  },
+  {
+    "repoPath": "durable-agents/1-durable-agents/images/architecture.png",
+    "version": 1,
+    "sha256": "5383a2fc084cc2d850a766cf3f768da21c1be449bb729e8f606dcd42814c6c68"
+  },
+  {
+    "repoPath": "durable-agents/2-run-the-agent/images/step-graphs.png",
+    "version": 1,
+    "sha256": "a86c9f9effed6097d8ea70b987a88f05d22dfe0950c1ab453c89f9347ac58669"
+  },
+  {
+    "repoPath": "durable-agents/3-crash-and-resume/images/resume.png",
+    "version": 1,
+    "sha256": "4dc05103c653a5c6cc01b49abce43afbca043b0d27a7fbe330974297305299f5"
+  },
+  {
+    "repoPath": "durable-agents/4-operate-the-run/images/lifecycle.png",
+    "version": 1,
+    "sha256": "6db8e9eb0241eade14324007d1166e9cae78ae53015f41ce9f0152ac8e035482"
   }
 ]

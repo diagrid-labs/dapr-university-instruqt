@@ -67,12 +67,7 @@ export const PAGES = {
 // and registered here, the page says nothing about it, and labs.test.mjs holds
 // it to exactly that: no link, and no copy in the page's images folder yet.
 // Take a name out of this set in the PR that places the image on the page.
-export const PENDING = new Set([
-  'durable-agents-1-architecture',
-  'durable-agents-2-step-graphs',
-  'durable-agents-3-resume',
-  'durable-agents-4-lifecycle',
-]);
+export const PENDING = new Set([]);
 
 // The URL a page uses for its image: the current hosted version on www.diagrid.io
 // (see hosted-images.mjs; sync-hosted-images.mjs publishes new versions).
