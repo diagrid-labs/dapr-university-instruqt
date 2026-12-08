@@ -10,9 +10,6 @@ The app you're about to start registers as `damage-control` on port 5601 — the
 
 So look at the **Diagrid CLI** window. If the previous lab's app is still running there, press `Ctrl+C` and wait until the shell prompt is back. If the prompt is already there, you're ready.
 
-> [!IMPORTANT]
-> Press `Ctrl+C` **once**, and give it the time it asks for. `diagrid dev run` has a grace period of about ten seconds: it stops the app and disconnects the app ID from your project, so the next `diagrid dev run` gets a clean connection rather than one the project still thinks is in use. Don't press it a second time to hurry it along — wait for the prompt.
-
 ## 2. A second app, built to be killed
 
 Demo 2 is the same officer. Same three tools, same slow one in the middle, same prompt, same model. What's different is the HTTP surface, and it's different on purpose.
@@ -21,11 +18,6 @@ Demo 2 is the same officer. Same three tools, same slow one in the middle, same 
 | --- | --- |
 | `POST /crash/run` | Starts a run **under a workflow instance ID you choose**, and waits for its answer. Post the same ID again and it attaches to the run that is already there and hands back the answer that run recorded, rather than starting a second one. |
 | `POST /crash/kill` | Kills the process outright, the way a crashing worker goes. One log line, no response — the process is gone before a response can be written. |
-
-> [!IMPORTANT]
-> **Those two are the whole of this demo.** `POST /agent/run` and `GET /agent/run/{id}` from the previous lab are *not* here. Those two routes come from `runner.serve()`, and demo 2 is the one demo in this track that doesn't call it: `serve()` builds a FastAPI app of its own with no room on it for the `/crash` routes, so this demo builds its app by hand instead.
->
-> That leaves **nothing to poll**. There is no `GET` here to ask how a run is getting on. The Console is where you watch a run, and posting the same `id` again is how you collect its answer at the end.
 
 **Nothing is armed.** The crash is something you ask for. `POST /crash/run` takes a `kill_after_seconds` field, and the clock it starts runs *inside* `check_power_routing`, so the crash lands at a known point in the slow tool instead of wherever your reflexes put it. Leave the field out and nothing is armed at all: `TOOL 2` says so in its own log line, and you have its ten seconds to crash the app yourself with `POST /crash/kill` from a second terminal.
 
@@ -107,7 +99,7 @@ Different run file, `dev-crash-recovery.yaml`, same app ID and same port. Wait f
 == APP - damage-control == READY: damage-control accepts runs
 ```
 
-Not `Uvicorn running`, which comes earlier and means less. You'll wait for `READY:` twice in this lab, and the second time is more interesting than the first.
+That line means the app is connected to your project and a run posted now will be accepted. It can take a minute to appear.
 
 ## 4. Run it under an ID you own, and let it die
 
