@@ -164,23 +164,38 @@ While you wait, watch the **Diagrid CLI** window. The whole story is there:
 
 Three tools, once each, in the order the prompt asked for, with one of those probe 404s landing in the middle of them. The run above is a LangGraph one, with the lines its runner prints per graph node left out to keep the shape visible: the workflow name carries the framework, so yours reads `dapr.crewai.…`, `dapr.langgraph.…` or `dapr.strands.…`. That `🔁` line is a link straight to the run in the Console, but clicking it opens a tab in your own browser, outside this lab. Section 5 gets to the same place through the **Diagrid Console** tab.
 
-The `curl` you just ran printed the officer's answer, as JSON. Every framework returns `instance_id`, `workflow_id` and `type`, because those come from the Diagrid runner. **Everything after that is the framework's own shape**, so where the officer's assessment sits depends on which one you picked:
+The `curl` you just ran printed the officer's answer, as JSON. Every framework returns `instance_id`, `workflow_id` and `type`, because those come from the Diagrid runner. **Everything after that is the framework's own shape.** Open the one you picked and read your answer with it.
 
-| Framework | Instance ID | The officer's assessment is in | Also carries |
-|---|---|---|---|
-| CrewAI | `crewai-…` | `final_response` | `iterations` (model turns, 4 on a clean run), `status` |
-| LangGraph | `graph-…` | `output.messages[-1].content` | `steps` (graph nodes run, 7 on a clean run), `status` |
-| Strands | `strands-…` | `result` | `tool_calls`, one entry per tool call with its arguments |
+<details>
+   <summary><b>CrewAI</b></summary>
 
-This is a CrewAI answer, from a different run than the log above, with the assessment cut short:
+The instance ID starts with `crewai-`. The officer's assessment is in **`final_response`**, and the answer also carries `iterations` (model turns, 4 on a clean run) and `status`.
+
+A recorded answer, from a different run than the log above, with the assessment cut short:
 
 ```json,nocopy
 {"instance_id":"crewai-b5d0b23c-eb78a6b5","type":"workflow_completed","workflow_id":"crewai-b5d0b23c-eb78a6b5","final_response":"The recent sensor readings for deck 7's hull plating indicate a hull stress of 0.42 kPa above nominal at frame 12 ... A repair order has been successfully filed, with the ID RO-6812.","iterations":4,"status":"completed"}
 ```
 
-The prose changes from run to run. The repair order doesn't: `deck7-plating` always files `RO-6812`, because `order_repair` derives the ID from the fault instead of generating one. That is not decoration, and the next lab is where it pays off.
+</details>
 
-Ask the app for the run's status, by the ID it just handed back. The answer below belongs to the LangGraph run from the terminal log, so its ID is that one's and not the CrewAI body's:
+<details>
+   <summary><b>LangGraph</b></summary>
+
+The instance ID starts with `graph-`. The officer's assessment is in **`output.messages[-1].content`**, the last message the graph produced, and the answer also carries `steps` (graph nodes run, 7 on a clean run) and `status`.
+
+</details>
+
+<details>
+   <summary><b>Strands</b></summary>
+
+The instance ID starts with `strands-`. The officer's assessment is in **`result`**, and the answer also carries `tool_calls`, one entry per tool call with its arguments.
+
+</details>
+
+The officer's wording changes from run to run. The repair order doesn't: `deck7-plating` always files `RO-6812`, because `order_repair` derives the ID from the fault instead of generating one. That is not decoration, and the next lab is where it pays off.
+
+Ask the app for the run's status, by the ID it just handed back. The answer below belongs to the LangGraph run from the terminal log, so its ID is that one's rather than yours:
 
 ```bash,run
 curl -s localhost:5601/agent/run/$(jq -r '.instance_id' /tmp/deck7-run.json) | jq
