@@ -10,9 +10,6 @@ The app you're about to start registers as `damage-control` on port 5601 — the
 
 So look at the **Diagrid CLI** window. If the previous lab's app is still running there, press `Ctrl+C` and wait until the shell prompt is back. If the prompt is already there, you're ready.
 
-> [!IMPORTANT]
-> Press `Ctrl+C` **once**, and give it the time it asks for. `diagrid dev run` has a grace period of about ten seconds: it stops the app and disconnects the app ID from your project, so the next `diagrid dev run` gets a clean connection rather than one the project still thinks is in use. Don't press it a second time to hurry it along — wait for the prompt.
-
 ## 2. A second app, built to be killed
 
 Demo 2 is the same officer. Same three tools, same slow one in the middle, same prompt, same model. What's different is the HTTP surface, and it's different on purpose.
