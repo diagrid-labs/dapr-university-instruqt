@@ -19,9 +19,6 @@ Demo 2 is the same officer. Same three tools, same slow one in the middle, same 
 | `POST /crash/run` | Starts a run **under a workflow instance ID you choose**, and waits for its answer. Post the same ID again and it attaches to the run that is already there and hands back the answer that run recorded, rather than starting a second one. |
 | `POST /crash/kill` | Kills the process outright, the way a crashing worker goes. One log line, no response — the process is gone before a response can be written. |
 
-> [!IMPORTANT]
-> **Those two are the whole of this demo.** The previous lab's `POST /agent/run` and `GET /agent/run/{id}` are not here, which leaves **nothing to poll**: there is no `GET` to ask how a run is getting on. Watch a run in the Console, and post the same `id` again to collect its answer at the end.
-
 **Nothing is armed.** The crash is something you ask for. `POST /crash/run` takes a `kill_after_seconds` field, and the clock it starts runs *inside* `check_power_routing`, so the crash lands at a known point in the slow tool instead of wherever your reflexes put it. Leave the field out and nothing is armed at all: `TOOL 2` says so in its own log line, and you have its ten seconds to crash the app yourself with `POST /crash/kill` from a second terminal.
 
 This lab arms it, for a plain reason: `POST /crash/run` blocks until the run answers, so the **curl** window is busy for as long as the run lasts, and there is no third terminal to send the kill from. Letting the app kill itself is the same crash without the race.
