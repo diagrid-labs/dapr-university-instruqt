@@ -851,18 +851,37 @@ there does not carry over.
 
 | Secret | Why | How it reaches the app |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | the agents call `gpt-4.1-mini`; an app started without it stops immediately | the lab's `scripts/lab-setup.sh` appends an `export` to `$HOME/.bashrc` |
+| `OPENAI_API_KEY` | the agents call `gpt-4.1-mini`; an app started without it stops immediately | `versions.hcl` resolves the team secret and renders it into `scripts/lab-setup.sh`, which appends an `export` to `$HOME/.bashrc` |
 
-Three things to know before creating it.
+**Nothing has to be created.** `OPENAI_API_KEY` already exists as a team secret (Building blocks > Secrets) and is the same one `dapr-agents` and the 1.0 agent tracks
+use. The lab picks it up the way `dapr-agents` does:
 
-**It must be an environment variable, not a file.** All six demo apps read
+```hcl
+resource "secret" "openai_api_key" {
+  reference = "OPENAI_API_KEY"
+}
+
+lab_startup_script = template_file("scripts/lab-setup.sh", {
+  OPENAI_API_KEY = resource.secret.openai_api_key.value
+})
+```
+
+The value is resolved at session start and rendered into the `{{OPENAI_API_KEY}}` placeholder in
+`lab-setup.sh`; it is never in the repository. Because the renderer is Handlebars, that script
+may contain no other double-brace text.
+
+Three things to know about it.
+
+**It must end up as an environment variable, not a file.** All six demo apps read
 `os.environ.get("OPENAI_API_KEY")` and none imports `python-dotenv`, so the `.env` pattern the 1.0
 agent tracks use does nothing here. Measured in DEV-1032, after a `.env` was written and the app
 still stopped with `OPENAI_API_KEY is not set`.
 
 **It must not go through `lab_environment`.** That input's value is written in the lab's
 `versions.hcl`, which is committed to a public repo. That is the real objection -- not that a
-learner could read it on the VM, which is true either way.
+learner could read it on the VM, which is true either way. Nor can the script read it from the
+VM environment: an Instruqt secret is an HCL value, and the platform does not export it into the
+sandbox. The `template_file` route above is the only one that works.
 
 **The learner has a root shell on the VM the key lands on.** That is already true of the four 1.0
 agent tracks, so it is not new, but it should be written down rather than implied: assume rate

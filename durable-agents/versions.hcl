@@ -12,6 +12,19 @@ variable "tracks_src_ref" {
   default     = "a4d93a7355357e34fd73124e965840732ee0ff28"
 }
 
+# The OpenAI key the six demo apps call gpt-4.1-mini with. It is the Instruqt team secret
+# OPENAI_API_KEY (Building blocks > Secrets), the same one dapr-agents and the 1.0 agent
+# tracks use; nothing new has to be created. The value is never in this source: it is
+# resolved at session start and rendered into scripts/lab-setup.sh by template_file below.
+#
+# This is why it is not the module's lab_environment input -- that value would be committed
+# here, in a public repository. It is also why lab-setup.sh cannot read the key from the VM
+# environment: an Instruqt secret is an HCL value, not something the platform exports into
+# the sandbox.
+resource "secret" "openai_api_key" {
+  reference = "OPENAI_API_KEY"
+}
+
 # Shared sandbox module, published as diagrid/dapr-sandbox (source: ../modules/dapr-sandbox).
 # `instruqt lab validate` cannot resolve registry sources, so validate through
 # tools/track-tester/ci/validate-lab.sh, which swaps in a local copy of the module.
@@ -35,9 +48,11 @@ module "sandbox" {
   version = "3.4.0"
 
   variables = {
-    mode               = "diagrid"
-    demo_repo_ref      = variable.tracks_src_ref
-    editor_folder      = "durable-agents"
-    lab_startup_script = file("scripts/lab-setup.sh")
+    mode          = "diagrid"
+    demo_repo_ref = variable.tracks_src_ref
+    editor_folder = "durable-agents"
+    lab_startup_script = template_file("scripts/lab-setup.sh", {
+      OPENAI_API_KEY = resource.secret.openai_api_key.value
+    })
   }
 }
