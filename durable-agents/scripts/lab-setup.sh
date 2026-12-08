@@ -34,19 +34,19 @@ fi
 # Measured in DEV-1032: /etc/profile.d does NOT reach a lab terminal (the terminal resource
 # launches /bin/bash without -l, so it is a non-login shell), while $HOME/.bashrc does.
 #
-# The source is read in exactly one place, here. It comes from the VM environment, where the
-# Instruqt sandbox secret lands; see the durable-agents section of docs/instruqt-2-runbook.md for
-# what has to be created and why it cannot be the module's lab_environment input (that value is
-# committed in versions.hcl).
-openai_key() {
-    printf '%s' "${OPENAI_API_KEY:-}"
-}
-
-key="$(openai_key)"
+# The source is read in exactly one place, here: the placeholder on the next line. versions.hcl
+# renders this file with `template_file`, resolving the Instruqt team secret OPENAI_API_KEY at
+# session start, so the key is never in the repository. The renderer is Handlebars, so this file
+# may contain no other double-brace text.
+#
+# It does NOT come from the VM environment. An Instruqt secret is an HCL value; the platform does
+# not export it into the sandbox, so `${OPENAI_API_KEY:-}` here is always empty.
+set +x
+key='{{OPENAI_API_KEY}}'
 if [ -n "$key" ]; then
     # Idempotent: a re-run must not append a second export.
     if ! grep -q '^export OPENAI_API_KEY=' "$HOME/.bashrc" 2>/dev/null; then
-        printf '\n# The agents call OpenAI. See durable-agents/scripts/lab-setup.sh.\nexport OPENAI_API_KEY=%s\n' \
+        printf '\n# The agents call OpenAI. See durable-agents/scripts/lab-setup.sh.\nexport OPENAI_API_KEY='%s'\n' \
             "$key" >>"$HOME/.bashrc"
     fi
     log "OPENAI_API_KEY exported for the lab terminals"
@@ -56,9 +56,10 @@ else
     # ("OPENAI_API_KEY is not set. The damage-control agent calls OpenAI, so export
     # OPENAI_API_KEY and start it again."). Failing the whole sandbox here would replace that
     # with a lab that never starts and says nothing.
-    log "WARNING: no OPENAI_API_KEY in the VM environment. Pages 2 to 4 will not run."
-    log "WARNING: create the sandbox secret for this lab (docs/instruqt-2-runbook.md, durable-agents)."
+    log "WARNING: the OPENAI_API_KEY team secret is empty. Pages 2 to 4 will not run."
+    log "WARNING: check the secret in Instruqt (docs/instruqt-2-runbook.md, durable-agents)."
 fi
+key=''
 
 # --- 2. The pre-build ----------------------------------------------------------------------
 #
