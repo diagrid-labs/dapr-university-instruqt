@@ -25,7 +25,7 @@ Diagrid, built on Dapr, turns that loop into a durable workflow. Each model turn
 
 This track runs against your own Diagrid account, so the first thing to do is get one.
 
-Open the **Diagrid Console** tab.
+Open the **Diagrid Console** tab. A cookie banner comes up over the page: deal with that first, or the sign-in and sign-up controls behind it won't respond.
 
 - **If you already have a Diagrid account**, sign in. This step is done.
 - **If you don't**, choose *Sign up* and create one with your email address, or with Google or GitHub.
