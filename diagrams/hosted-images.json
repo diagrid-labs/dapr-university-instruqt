@@ -296,8 +296,8 @@
   },
   {
     "repoPath": "durable-agents/1-durable-agents/images/architecture.png",
-    "version": 1,
-    "sha256": "5383a2fc084cc2d850a766cf3f768da21c1be449bb729e8f606dcd42814c6c68"
+    "version": 2,
+    "sha256": "da2272091dd4bf8b3e5f54d0743940cbc478d789fbf690272c53de9ee70b2998"
   },
   {
     "repoPath": "durable-agents/2-run-the-agent/images/step-graphs.png",
