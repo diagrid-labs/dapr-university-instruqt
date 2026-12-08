@@ -20,9 +20,7 @@ Demo 2 is the same officer. Same three tools, same slow one in the middle, same 
 | `POST /crash/kill` | Kills the process outright, the way a crashing worker goes. One log line, no response — the process is gone before a response can be written. |
 
 > [!IMPORTANT]
-> **Those two are the whole of this demo.** `POST /agent/run` and `GET /agent/run/{id}` from the previous lab are *not* here. Those two routes come from `runner.serve()`, and demo 2 is the one demo in this track that doesn't call it: `serve()` builds a FastAPI app of its own with no room on it for the `/crash` routes, so this demo builds its app by hand instead.
->
-> That leaves **nothing to poll**. There is no `GET` here to ask how a run is getting on. The Console is where you watch a run, and posting the same `id` again is how you collect its answer at the end.
+> **Those two are the whole of this demo.** The previous lab's `POST /agent/run` and `GET /agent/run/{id}` are not here, which leaves **nothing to poll**: there is no `GET` to ask how a run is getting on. Watch a run in the Console, and post the same `id` again to collect its answer at the end.
 
 **Nothing is armed.** The crash is something you ask for. `POST /crash/run` takes a `kill_after_seconds` field, and the clock it starts runs *inside* `check_power_routing`, so the crash lands at a known point in the slow tool instead of wherever your reflexes put it. Leave the field out and nothing is armed at all: `TOOL 2` says so in its own log line, and you have its ten seconds to crash the app yourself with `POST /crash/kill` from a second terminal.
 
