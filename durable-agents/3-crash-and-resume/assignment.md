@@ -99,7 +99,7 @@ Different run file, `dev-crash-recovery.yaml`, same app ID and same port. Wait f
 == APP - damage-control == READY: damage-control accepts runs
 ```
 
-Not `Uvicorn running`, which comes earlier and means less. You'll wait for `READY:` twice in this lab, and the second time is more interesting than the first.
+That line means the app is connected to your project and a run posted now will be accepted. It can take a minute to appear.
 
 ## 4. Run it under an ID you own, and let it die
 
