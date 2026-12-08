@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { scenes } from './scenes/index.mjs';
-import { REPO_ROOT, PAGES, imageUrl } from './labs.mjs';
+import { REPO_ROOT, PAGES, PENDING, imageUrl } from './labs.mjs';
 import { findImageRefs } from './hosted-images.mjs';
 
 test('imageUrl gives the current hosted version from the manifest', () => {
@@ -32,16 +32,22 @@ test('page images match out', () => {
   for (const [name, { page, file }] of entries) {
     const img = join(REPO_ROOT, page, 'images', file);
     const out = join(REPO_ROOT, 'diagrams', 'out', `${name}-dark.png`);
-    assert.ok(existsSync(img), `${name}: missing ${img}`);
     assert.ok(existsSync(out), `${name}: missing ${out}`);
+    // A pending scene has no copy on its page yet, and may have one the moment
+    // someone runs copy-to-labs.mjs; either way the page does not show it.
+    if (PENDING.has(name) && !existsSync(img)) continue;
+    assert.ok(existsSync(img), `${name}: missing ${img}`);
     assert.ok(readFileSync(img).equals(readFileSync(out)), `${name}: ${page}/images/${file} differs from out/${name}-dark.png (run copy-to-labs.mjs)`);
   }
 });
 
-test('each image is placed once', () => {
+test('each image is placed once, and a pending one not at all', () => {
   for (const [name, { page, file }] of entries) {
     const url = imageUrl(page, file);
     const count = findImageRefs(assignment(page)).filter((r) => r.url === url).length;
-    assert.equal(count, 1, `${name}: expected one link to ${url} in ${page}/assignment.md`);
+    const expected = PENDING.has(name) ? 0 : 1;
+    assert.equal(count, expected, expected === 0
+      ? `${name}: ${page}/assignment.md links ${url}, which is not hosted yet. Publish it (AGENTS.md#lab-images) and take the scene out of PENDING in labs.mjs`
+      : `${name}: expected one link to ${url} in ${page}/assignment.md`);
   }
 });

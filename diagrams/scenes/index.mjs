@@ -17,6 +17,10 @@ import bindings1Directions from './bindings-1-directions.mjs';
 import bindings2Output from './bindings-2-output.mjs';
 import bindings3TwoComponents from './bindings-3-two-components.mjs';
 import bindings4SubspaceBeacon from './bindings-4-subspace-beacon.mjs';
+import durableAgents1Architecture from './durable-agents-1-architecture.mjs';
+import durableAgents2StepGraphs from './durable-agents-2-step-graphs.mjs';
+import durableAgents3Resume from './durable-agents-3-resume.mjs';
+import durableAgents4Lifecycle from './durable-agents-4-lifecycle.mjs';
 import pubsub1Components from './pubsub-1-components.mjs';
 import pubsub1Demo from './pubsub-1-demo.mjs';
 import pubsub1Pattern from './pubsub-1-pattern.mjs';
@@ -64,6 +68,10 @@ export const scenes = {
   'bindings-2-output': bindings2Output,
   'bindings-3-two-components': bindings3TwoComponents,
   'bindings-4-subspace-beacon': bindings4SubspaceBeacon,
+  'durable-agents-1-architecture': durableAgents1Architecture,
+  'durable-agents-2-step-graphs': durableAgents2StepGraphs,
+  'durable-agents-3-resume': durableAgents3Resume,
+  'durable-agents-4-lifecycle': durableAgents4Lifecycle,
   'pubsub-1-components': pubsub1Components,
   'pubsub-1-demo': pubsub1Demo,
   'pubsub-1-pattern': pubsub1Pattern,
