@@ -182,7 +182,7 @@ The second `TOOL 2` line reads differently from the first because nothing is arm
 Nothing finished was repeated, nothing was lost, and no model call was paid for twice.
 
 > [!NOTE]
-> **You're counting out of a scrolling terminal, and it has other things in it.** Diagrid probes the app with `GET /` every few seconds, no demo in this track serves a `/` route, and so each probe answers with a 404 line. Neither log above happens to carry one — a process that is killed partway through a run sees fewer probes than one that runs to the end — but yours may, in among the `TOOL` lines, and where they fall isn't up to you. Read past them. The log is where you *see* the replay happen, immediately and where you already are; section 7 is where its shape is settled.
+> **You're counting out of a scrolling terminal, and it has other things in it.** Your framework may put lines of its own in among the `TOOL` lines, and where they fall isn't up to you. Read past them. The log is where you *see* the replay happen, immediately and where you already are; section 7 is where its shape is settled.
 
 <details>
    <summary><b>Strands: the warning that lands in a different place</b></summary>

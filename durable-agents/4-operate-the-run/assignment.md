@@ -18,7 +18,7 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:5601/
 404
 ```
 
-`404` is the app answering, and it's the same 404 you've been reading past in the log since lab 2: no demo in this track serves `/`. Here it's the answer you want.
+`404` is the app answering: no demo in this track serves `/`, so a 404 from port 5601 means something is there to answer at all. Here that's exactly what you want. (Diagrid asks for the same path every few seconds to check the app connection; the apps keep those probe lines out of your log on purpose, which is why you haven't been reading past them.)
 
 What it tells you is that something is listening on 5601 — not that `diagrid dev run` is still holding that app connected to your project. For that, look at the **Diagrid CLI** window: a connected app is still printing there and the shell prompt has not come back.
 

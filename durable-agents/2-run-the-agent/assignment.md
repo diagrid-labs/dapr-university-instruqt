@@ -137,7 +137,7 @@ diagrid dev run -f dev-damage-control.yaml --approve
 It can take a minute to appear, so give it time before you decide something has gone wrong.
 
 > [!NOTE]
-> **Most of what scrolls past here is noise.** Diagrid probes the app every few seconds with `GET /`, which no demo in this track serves, so each probe answers 404. Your framework may add lines of its own as well, and where those trace the steps it is running, they are the durable steps you'll see drawn in the Console in section 5. Look for the `TOOL` lines.
+> **Not everything that scrolls past here is yours.** Your framework may add lines of its own, and where those trace the steps it is running, they are the durable steps you'll see drawn in the Console in section 5. Look for the `TOOL` lines.
 
 ## 4. Report the fault
 
@@ -157,12 +157,11 @@ While you wait, watch the **Diagrid CLI** window. The whole story is there:
 🔁 Workflow dapr.langgraph.DamageControl.workflow run graph-6c190342-281c6199 started on damage-control: https://catalyst.diagrid.io/workflows/damage-control/graph-6c190342-281c6199?project=meridian-repair
 == APP - damage-control == TOOL 1 read_sensor_log fault_id=deck7-plating
 == APP - damage-control == TOOL 2 check_power_routing fault_id=deck7-plating (10s)
-== APP - damage-control == INFO:     10.0.84.181:0 - "GET / HTTP/1.1" 404 Not Found
 == APP - damage-control == TOOL 3 order_repair fault_id=deck7-plating order_id=RO-6812
 == APP - damage-control == INFO:     127.0.0.1:60176 - "POST /agent/run HTTP/1.1" 200 OK
 ```
 
-Three tools, once each, in the order the prompt asked for, with one of those probe 404s landing in the middle of them. The run above is a LangGraph one, with the lines its runner prints per graph node left out to keep the shape visible: the workflow name carries the framework, so yours reads `dapr.crewai.…`, `dapr.langgraph.…` or `dapr.strands.…`. That `🔁` line is a link straight to the run in the Console, but clicking it opens a tab in your own browser, outside this lab. Section 5 gets to the same place through the **Diagrid Console** tab.
+Three tools, once each, in the order the prompt asked for. The run above is a LangGraph one, with the lines its runner prints per graph node left out to keep the shape visible: the workflow name carries the framework, so yours reads `dapr.crewai.…`, `dapr.langgraph.…` or `dapr.strands.…`. That `🔁` line is a link straight to the run in the Console, but clicking it opens a tab in your own browser, outside this lab. Section 5 gets to the same place through the **Diagrid Console** tab.
 
 The `curl` you just ran printed the officer's answer, as JSON. Every framework returns `instance_id`, `workflow_id` and `type`, because those come from the Diagrid runner. **Everything after that is the framework's own shape.** Open the one you picked and read your answer with it.
 
