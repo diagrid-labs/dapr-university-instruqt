@@ -75,6 +75,22 @@
     -0.01,
     -1.8
   ],
+  "durable-agents-1-architecture": [
+    -0.02,
+    0
+  ],
+  "durable-agents-2-step-graphs": [
+    0,
+    0
+  ],
+  "durable-agents-3-resume": [
+    0,
+    0
+  ],
+  "durable-agents-4-lifecycle": [
+    3.31,
+    -2.34
+  ],
   "pubsub-1-components": [
     0,
     -0.3

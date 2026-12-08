@@ -27,6 +27,10 @@ export const PAGES = {
   'bindings-2-output': { page: 'dapr-bindings/2-postgres-output-binding', file: 'output.png' },
   'bindings-3-two-components': { page: 'dapr-bindings/3-state-vs-binding', file: 'two-components.png' },
   'bindings-4-subspace-beacon': { page: 'dapr-bindings/4-subspace-beacon', file: 'subspace-beacon.png' },
+  'durable-agents-1-architecture': { page: 'durable-agents/1-durable-agents', file: 'architecture.png' },
+  'durable-agents-2-step-graphs': { page: 'durable-agents/2-run-the-agent', file: 'step-graphs.png' },
+  'durable-agents-3-resume': { page: 'durable-agents/3-crash-and-resume', file: 'resume.png' },
+  'durable-agents-4-lifecycle': { page: 'durable-agents/4-operate-the-run', file: 'lifecycle.png' },
   'pubsub-1-components': { page: 'dapr-pubsub/1-subscription-types', file: 'pubsub-components.png' },
   'pubsub-1-demo': { page: 'dapr-pubsub/1-subscription-types', file: 'demo.png' },
   'pubsub-1-pattern': { page: 'dapr-pubsub/1-subscription-types', file: 'pubsub-pattern.png' },
@@ -54,6 +58,21 @@ export const PAGES = {
   'workflows-actors-4-waiting': { page: 'dapr-workflows-actors/4-waiting', file: 'waiting.png' },
   'workflows-actors-5-loop': { page: 'dapr-workflows-actors/5-better-together', file: 'loop.png' },
 };
+
+// Scenes that are drawn but not yet ON their page. A lab may only link an image
+// once that image is live on www.diagrid.io: the `image-links` CI job fetches
+// every hosted URL a lab links to and fails unless it answers 200, so a link
+// added before the v0-website PR is deployed turns that job red (see
+// AGENTS.md#lab-images for the two-PR order). Until then the scene is exported
+// and registered here, the page says nothing about it, and labs.test.mjs holds
+// it to exactly that: no link, and no copy in the page's images folder yet.
+// Take a name out of this set in the PR that places the image on the page.
+export const PENDING = new Set([
+  'durable-agents-1-architecture',
+  'durable-agents-2-step-graphs',
+  'durable-agents-3-resume',
+  'durable-agents-4-lifecycle',
+]);
 
 // The URL a page uses for its image: the current hosted version on www.diagrid.io
 // (see hosted-images.mjs; sync-hosted-images.mjs publishes new versions).
