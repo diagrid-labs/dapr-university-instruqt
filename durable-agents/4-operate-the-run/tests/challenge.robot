@@ -209,6 +209,13 @@ A Run In Flight Can Be Terminated
     ...    The agent's prose is never asserted on, and there is none here anyway: a terminated
     ...    run has no output at all, which is why the page's `result` is null.
     Run Process    ${POST_DECK3_RUN}    shell=True    stderr=STDOUT    timeout=60s
+    # Wait for the run to EXIST before waiting for it to be `running`. The two failures look
+    # identical through a status-filtered list -- both say "No workflow executions found" -- but
+    # they are different bugs: the POST never landing (the backgrounded curl died, the app was
+    # not listening) versus the run existing and this suite missing the in-flight window. The
+    # unfiltered list names the run and its status, so whichever of the two it is, the failure
+    # message says so instead of leaving it to be guessed at.
+    Wait Until Command Output Contains    ${LIST_RUNS}    ${DECK3_RUN_ID}    ${IN_FLIGHT_TIMEOUT}
     Wait Until Command Output Contains    ${LIST_RUNNING}    ${DECK3_RUN_ID}    ${IN_FLIGHT_TIMEOUT}
     Run And Expect RC Zero    ${TERMINATE_DECK3}
     Wait Until Command Output Contains    ${LIST_TERMINATED}    ${DECK3_RUN_ID}    ${TERMINAL_TIMEOUT}
