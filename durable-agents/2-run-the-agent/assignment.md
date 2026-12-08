@@ -217,8 +217,7 @@ curl -s localhost:5601/agent/run/$(jq -r '.instance_id' /tmp/deck7-run.json) | j
 
 `status` is the stringified Dapr enum, so it reads `WorkflowStatus.COMPLETED` rather than `COMPLETED`.
 
-> [!NOTE]
-> A run that *failed* also answers HTTP 200, with `"type":"workflow_failed"` in the body. The status is what tells you how it went, not the HTTP code.
+A run that *failed* also answers HTTP 200, with `"type":"workflow_failed"` in the body. The status is what tells you how it went, not the HTTP code.
 
 ## 5. Find the run in the Diagrid Console
 
@@ -236,8 +235,7 @@ What those instructions are is your framework's doing, not Diagrid's. CrewAI reg
 
 Now open **Executions**. The run you just made is at the top, marked completed, with its duration: 15 to 20 seconds, most of which is the ten-second routing check. Select it, and the **step graph** is drawn below: the agent loop, one node per checkpoint, start to end, with the timings on each step. The ten-second tool is the one you can spot without reading the labels.
 
-> [!NOTE]
-> Depending on your organization's data-sharing setting, a step's input and output may be withheld (`"withheld": true`) rather than stored. The graph and the timings are there either way; it is the payloads that the setting governs.
+Depending on your organization's data-sharing setting, a step's input and output may be withheld (`"withheld": true`) rather than stored. The graph and the timings are there either way; it is the payloads that the setting governs.
 
 **The three frameworks do not draw the same graph**, and that's the point of having run your own. Open the one that matches your framework:
 

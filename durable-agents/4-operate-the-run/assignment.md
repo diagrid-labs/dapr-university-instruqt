@@ -6,6 +6,9 @@ In this lab you'll work on runs from the outside: find them from the terminal, s
 
 ## 1. Before you start: is the officer still on duty?
 
+> [!IMPORTANT]
+> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
+
 The previous lab left the app running on purpose, and this lab needs it. Section 3 starts a run and section 4 reruns one, and both of those are *work*: something has to execute the agent's loop, and that something is your app. Finding and reading runs is a different kind of thing — it asks your project rather than your app, which is why the last lab could look a run up while nothing at all was running.
 
 Check from the **curl** window:
@@ -139,8 +142,7 @@ The run's ID is positional and comes first; `--id` is still the app. The answer 
 
 **That history is the same record the Console draws the step graph from.** One of them is a picture and one is a list; neither is the run. Those `eventId` values are what section 4's rerun asks you to pick from, and section 5 is about what happens when you delete them.
 
-> [!NOTE]
-> **The Console shows the same runs, and this lab works from the terminal.** Everything on this page acts on your project rather than on the app, so **Agents → `damage-control` → Executions** is where you watch each change land, exactly as it was on the last two labs. The operations themselves are done here with the CLI, where both the command you ran and the answer you got are things you can read back.
+**The Console shows the same runs, and this lab works from the terminal.** Everything on this page acts on your project rather than on the app, so **Agents → `damage-control` → Executions** is where you watch each change land, exactly as it was on the last two labs. The operations themselves are done here with the CLI, where both the command you ran and the answer you got are things you can read back.
 
 ## 3. Stop a run that is going wrong
 
