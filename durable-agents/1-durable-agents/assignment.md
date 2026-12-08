@@ -37,9 +37,7 @@ Once you're signed in, the Console shows your organization. A new account has no
 The **Diagrid Console** tab is a browser running inside this sandbox. If you'd rather use your own browser, open [https://catalyst.diagrid.io](https://catalyst.diagrid.io) in another tab and sign in there. Everything this track asks you to look at works the same way.
 
 > [!IMPORTANT]
-> **If you can't create an account, you're not stuck.** A work address that blocks the sign-up, or a verification mail that never arrives, are the two usual reasons. Try a personal email address first.
->
-> If that doesn't work either, you can still read the rest of the track end to end: every page gives you the commands it asks you to run, says what each one does and describes what the Console shows, and quotes the output where the output is the point. You'll follow what happens without running it yourself. And send [an email](mailto:marc@diagrid.io). A sign-up that won't complete is worth hearing about, and it's usually fixable.
+> **If you hit a problem signing up,** send me [an email](mailto:marc@diagrid.io) and we'll figure it out together.
 
 ## 3. Log the CLI in
 
