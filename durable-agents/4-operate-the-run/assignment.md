@@ -6,9 +6,6 @@ In this lab you'll work on runs from the outside: find them from the terminal, s
 
 ## 1. Before you start: is the officer still on duty?
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 The previous lab left the app running on purpose, and this lab needs it. Section 3 starts a run and section 4 reruns one, and both of those are *work*: something has to execute the agent's loop, and that something is your app. Finding and reading runs is a different kind of thing — it asks your project rather than your app, which is why the last lab could look a run up while nothing at all was running.
 
 Check from the **curl** window:

@@ -25,7 +25,7 @@ Diagrid, built on Dapr, turns that loop into a durable workflow. Each model turn
 
 This track runs against your own Diagrid account, so the first thing to do is get one.
 
-Open the **Diagrid Console** tab.
+Open the **Diagrid Console** tab. A cookie banner comes up over the page: deal with that first, or the sign-in and sign-up controls behind it won't respond.
 
 - **If you already have a Diagrid account**, sign in. This step is done.
 - **If you don't**, choose *Sign up* and create one with your email address, or with Google or GitHub.
@@ -37,9 +37,7 @@ Once you're signed in, the Console shows your organization. A new account has no
 The **Diagrid Console** tab is a browser running inside this sandbox. If you'd rather use your own browser, open [https://catalyst.diagrid.io](https://catalyst.diagrid.io) in another tab and sign in there. Everything this track asks you to look at works the same way.
 
 > [!IMPORTANT]
-> **If you can't create an account, you're not stuck.** A work address that blocks the sign-up, or a verification mail that never arrives, are the two usual reasons. Try a personal email address first.
->
-> If that doesn't work either, you can still read the rest of the track end to end: every page gives you the commands it asks you to run, says what each one does and describes what the Console shows, and quotes the output where the output is the point. You'll follow what happens without running it yourself. And send [an email](mailto:marc@diagrid.io). A sign-up that won't complete is worth hearing about, and it's usually fixable.
+> **If you hit a problem signing up,** send me [an email](mailto:marc@diagrid.io) and we'll figure it out together.
 
 ## 3. Log the CLI in
 
@@ -48,15 +46,7 @@ The Diagrid CLI is already installed in this sandbox, so there's nothing to down
 > [!IMPORTANT]
 > When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
-Use the **Diagrid CLI** window:
-
-```bash,run
-diagrid login --no-browser
-```
-
-On your own machine you'd run `diagrid login`, which opens a browser tab for you. This sandbox can't open one, so `--no-browser` prints a link and a code for you to confirm instead.
-
-The output looks like this:
+The command for it is `diagrid login --no-browser`. On your own machine you'd run `diagrid login`, which opens a browser tab for you; this sandbox can't open one, so `--no-browser` prints a link and a code for you to confirm instead:
 
 ```text,nocopy
 logging in to 'https://api.r1.diagrid.io/'...
@@ -64,15 +54,21 @@ Visit: https://login.diagrid.io/activate?user_code=XXXX-XXXX and confirm the cod
 Code confirmed? (Y/N)
 ```
 
-This part leaves the lab and comes back, so read all four steps before you start:
+That link takes you out of the lab, so here are the four steps first. Read them before you run anything, because once you've followed the link this page is behind another browser tab.
 
-1. Click the link in the terminal. It opens a tab in **your own browser, outside this lab**, not in the **Diagrid Console** tab.
+1. Click the link the terminal prints. It opens a tab in **your own browser, outside this lab**, not in the **Diagrid Console** tab.
 2. Sign in there if you aren't already, with the account you used in *2. Sign in to Diagrid*.
 3. Check that the code shown in the browser matches the code in the terminal, and click *Confirm*.
 4. **Come back to this lab tab**, click in the **Diagrid CLI** window, and press `Y` followed by `Enter`.
 
 > [!IMPORTANT]
 > The last one of those four, coming back here, is the one people miss. The browser says you're confirmed, the terminal doesn't notice on its own, and a terminal that looks stuck is usually a terminal that is still asking. Come back here and answer it.
+
+Now run it in the **Diagrid CLI** window, and work through the four steps above:
+
+```bash,run
+diagrid login --no-browser
+```
 
 Once you've answered, the CLI reports:
 

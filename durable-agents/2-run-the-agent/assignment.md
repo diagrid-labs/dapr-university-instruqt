@@ -6,25 +6,19 @@ In this lab you'll start the officer against the project you created, report the
 
 ## 1. The damage-control officer
 
-The officer is an agent with three tools, and the tools are plain Python functions in `tools.py`. No framework, no model client and no Dapr in that file, which is why all three versions of this demo can share it unchanged:
+The officer is an AI agent with three tools, and it works a fault in the same order every time:
 
 - **`read_sensor_log`** returns the recent readings for a fault. The log holds three faults: `deck7-plating`, `deck3-coolant` and `deck9-sensor-array`.
 - **`check_power_routing`** works out whether power has to be rerouted. It takes ten seconds on purpose. That's the window the next lab crashes the app in.
 - **`order_repair`** files the repair order and returns its ID.
 
-Each tool prints one line when it runs, and those three lines are how you follow a run from the terminal:
-
-```text,nocopy
-TOOL 1 read_sensor_log fault_id=deck7-plating
-TOOL 2 check_power_routing fault_id=deck7-plating (10s)
-TOOL 3 order_repair fault_id=deck7-plating order_id=RO-6812
-```
-
-The system prompt asks for those three in that order, one at a time, and names the fault IDs on file so the officer picks one rather than inventing one. Everything after that is the ordinary agent loop: the model decides, a tool runs, the result goes back, and the loop ends when the model answers in prose instead of calling a tool.
+The system prompt asks for those three in that order, one at a time, and names the fault IDs on file so the officer picks one rather than inventing one. Everything after that is the ordinary agent loop: the model decides, a tool runs, the result goes back, and the loop ends when the model answers in prose instead of calling a tool. Each tool prints a line as it runs, so a run can be followed while it happens.
 
 ## 2. The code
 
-Open the **Editor** tab and the folder for the framework you picked on the previous lab. The app is `app.py` in `<your framework>/demo1-damage-control/damage-control/`, next to the `tools.py` all three share.
+Open the **Editor** tab and the folder for the framework you picked on the previous lab. The app is `app.py` in `<your framework>/demo1-damage-control/damage-control/`, next to `tools.py`.
+
+`tools.py` holds the three tools from section 1, as plain Python functions. There is no framework, no model client and no Dapr in that file, which is why all three versions of this demo share it unchanged.
 
 Every version registers the same agent name, listens on the same port, serves the same two endpoints and sends the same words to the model. What differs is the wiring around the loop, and one thing that matters more than it looks: **what counts as one durable step.**
 
@@ -72,9 +66,6 @@ These are not three translations of one file. The frameworks wrap different thin
 ![One agent, three step graphs. CrewAI: call_llm_activity then execute_tool_activity, two steps per tool call and nine in the run. LangGraph: officer, evaluate_condition_activity and tools, three per tool call and thirteen in the run, where officer and tools are this demo's own node names. Strands: strands_call_model then strands_execute_tool, two per tool call and eleven in the run.](https://www.diagrid.io/university-images/durable-agents/2-run-the-agent/step-graphs-v1.png)
 
 ## 3. Start the agent
-
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
 Use the **Diagrid CLI** window. Terminals keep their folder when you move between labs, so go to the track folder first:
 
@@ -143,26 +134,16 @@ diagrid dev run -f dev-damage-control.yaml --approve
 == APP - damage-control == READY: damage-control accepts runs
 ```
 
-> [!IMPORTANT]
-> `Uvicorn running on http://0.0.0.0:5601` appears earlier and means less. The port is open a few seconds before Diagrid has finished wiring the app connection, and a run posted into that gap comes back `HTTP 500 failed to create workflow instance: context canceled`. The app prints `READY:` once a run will really be accepted, so that's the line to wait for.
+It can take a minute to appear, so give it time before you decide something has gone wrong.
 
 > [!NOTE]
-> **This window is noisier than you'd expect, and some of it is nothing.** Once the app is connected, Diagrid probes it every few seconds with `GET /`, and no demo in this track serves a `/` route, so each probe answers with a 404 line. There's a single `GET /dapr/config` 404 at startup too. Both are normal. Read past them and look for the `TOOL` lines.
->
-> On Strands you'll also see one `No state store configured for runner 'damage-control'` warning. It's true, and it's about the agent's memory of *earlier* runs rather than about this run. The next lab comes back to it.
-
-On LangGraph, some of it is not nothing. Its runner prints a pair of lines per graph node, so about a dozen of them across a run, in among the 404s:
-
-```text,nocopy
-== APP - damage-control ==   [WORKFLOW] Step 3, pending_nodes=['tools']
-== APP - damage-control ==   [ACTIVITY] Executing node 'tools' as Dapr activity
-```
-
-That is the graph being walked one node at a time, and those nodes are the durable steps you'll see drawn in the Console in section 5. CrewAI and Strands print nothing of their own between the `TOOL` lines.
+> **Most of what scrolls past here is noise.** Diagrid probes the app every few seconds with `GET /`, which no demo in this track serves, so each probe answers 404. Your framework may add lines of its own as well, and where those trace the steps it is running, they are the durable steps you'll see drawn in the Console in section 5. Look for the `TOOL` lines.
 
 ## 4. Report the fault
 
-Use the **curl** window. This posts the fault report the officer has been waiting for:
+The hull plating alarm on deck 7 has been open since the top of this lab, and the officer is on duty now. This is the report it has been waiting for.
+
+Use the **curl** window:
 
 ```bash,run
 curl -s -X POST localhost:5601/agent/run -H "Content-Type: application/json" -d '{"task": "Hull plating alarm on deck 7"}' | tee /tmp/deck7-run.json | jq
@@ -181,25 +162,40 @@ While you wait, watch the **Diagrid CLI** window. The whole story is there:
 == APP - damage-control == INFO:     127.0.0.1:60176 - "POST /agent/run HTTP/1.1" 200 OK
 ```
 
-Three tools, once each, in the order the prompt asked for, with one of those probe 404s landing in the middle of them. The run above is a LangGraph one, with its `[WORKFLOW]` and `[ACTIVITY]` pairs left out to keep the shape visible: the workflow name carries the framework, so yours reads `dapr.crewai.…`, `dapr.langgraph.…` or `dapr.strands.…`. That `🔁` line is a link straight to the run in the Console, but clicking it opens a tab in your own browser, outside this lab. Section 5 gets to the same place through the **Diagrid Console** tab.
+Three tools, once each, in the order the prompt asked for, with one of those probe 404s landing in the middle of them. The run above is a LangGraph one, with the lines its runner prints per graph node left out to keep the shape visible: the workflow name carries the framework, so yours reads `dapr.crewai.…`, `dapr.langgraph.…` or `dapr.strands.…`. That `🔁` line is a link straight to the run in the Console, but clicking it opens a tab in your own browser, outside this lab. Section 5 gets to the same place through the **Diagrid Console** tab.
 
-The answer is JSON, and **its shape belongs to the framework, not to this track.** All three carry `instance_id`, `workflow_id` and `type`, and then:
+The `curl` you just ran printed the officer's answer, as JSON. Every framework returns `instance_id`, `workflow_id` and `type`, because those come from the Diagrid runner. **Everything after that is the framework's own shape.** Open the one you picked and read your answer with it.
 
-| Framework | Instance ID | The officer's assessment is in | Also carries |
-|---|---|---|---|
-| CrewAI | `crewai-…` | `final_response` | `iterations` (model turns, 4 on a clean run), `status` |
-| LangGraph | `graph-…` | `output.messages[-1].content` | `steps` (graph nodes run, 7 on a clean run), `status` |
-| Strands | `strands-…` | `result` | `tool_calls`, one entry per tool call with its arguments |
+<details>
+   <summary><b>CrewAI</b></summary>
 
-This is a CrewAI answer, from a different run than the log above, with the assessment cut short:
+The instance ID starts with `crewai-`. The officer's assessment is in **`final_response`**, and the answer also carries `iterations` (model turns, 4 on a clean run) and `status`.
+
+A recorded answer, from a different run than the log above, with the assessment cut short:
 
 ```json,nocopy
 {"instance_id":"crewai-b5d0b23c-eb78a6b5","type":"workflow_completed","workflow_id":"crewai-b5d0b23c-eb78a6b5","final_response":"The recent sensor readings for deck 7's hull plating indicate a hull stress of 0.42 kPa above nominal at frame 12 ... A repair order has been successfully filed, with the ID RO-6812.","iterations":4,"status":"completed"}
 ```
 
-The prose changes from run to run. The repair order doesn't: `deck7-plating` always files `RO-6812`, because `order_repair` derives the ID from the fault instead of generating one. That is not decoration, and the next lab is where it pays off.
+</details>
 
-Ask the app for the run's status, by the ID it just handed back. The answer below belongs to the LangGraph run from the terminal log, so its ID is that one's and not the CrewAI body's:
+<details>
+   <summary><b>LangGraph</b></summary>
+
+The instance ID starts with `graph-`. The officer's assessment is in **`output.messages[-1].content`**, the last message the graph produced, and the answer also carries `steps` (graph nodes run, 7 on a clean run) and `status`.
+
+</details>
+
+<details>
+   <summary><b>Strands</b></summary>
+
+The instance ID starts with `strands-`. The officer's assessment is in **`result`**, and the answer also carries `tool_calls`, one entry per tool call with its arguments.
+
+</details>
+
+The officer's wording changes from run to run. The repair order doesn't: `deck7-plating` always files `RO-6812`, because `order_repair` derives the ID from the fault instead of generating one. That is not decoration, and the next lab is where it pays off.
+
+Ask the app for the run's status, by the ID it just handed back. The answer below belongs to the LangGraph run from the terminal log, so its ID is that one's rather than yours:
 
 ```bash,run
 curl -s localhost:5601/agent/run/$(jq -r '.instance_id' /tmp/deck7-run.json) | jq
@@ -221,23 +217,15 @@ A run that *failed* also answers HTTP 200, with `"type":"workflow_failed"` in th
 
 ## 5. Find the run in the Diagrid Console
 
-Open the **Diagrid Console** tab. Your project `meridian-repair` should be selected; if it isn't, pick it from the project list.
+Open the **Diagrid Console** tab, with your project `meridian-repair` selected.
 
-Go to **Agents**. There is one row, `damage-control`, and the framework you picked is on it.
+Go to **Agents**. One row, `damage-control`, and your framework is on it. Nobody typed that in: the app says which framework it is when it connects, so this row was blank until `diagrid dev run` in section 3. It is the one place in the Console where your choice of framework shows.
 
-Diagrid had nothing to say about the framework until a few minutes ago. `diagrid agent create` on the first lab registered an identity, and an identity has no framework at all; the framework is something the app says about itself when it connects, which is what `diagrid dev run` did in section 3. Diagrid keeps it on that runtime registration — it is what `diagrid agent list` can sort the agents by. So if you looked at this list between the two labs and found the row with no framework on it, nothing was broken: the officer simply hadn't reported for duty yet.
+Select `damage-control` for the agent's detail page: the three tools, the model (`gpt-4.1-mini`) and the instructions the officer runs on. All of it comes from what the app registered on connecting, not from the file you read in section 2.
 
-How the Console labels it — the heading over that value, and the exact word it prints for your framework — is one thing this track leaves you to read rather than quoting in advance. The list, the project and the commands are the same whichever of the three you chose. This row is the one place the choice shows, and it is the whole "any agent framework" claim in one word.
+Now open **Executions**. Your run is at the top, completed, 15 to 20 seconds of which ten is the routing check. Select it and the **step graph** is drawn below: one node per checkpoint, start to end, with each step's timing. The ten-second tool is the one you can spot without reading the labels. A step's input and output may read `"withheld": true` rather than the payload, which is your organization's data-sharing setting; the graph and the timings are there either way.
 
-Select `damage-control` and the agent's detail page opens. What it has to draw on is the registration your app made rather than the file you read in section 2: the three tools the officer can call (`read_sensor_log`, `check_power_routing`, `order_repair`), the model behind it (`gpt-4.1-mini`) and the instructions it was registered with. Which of those this page puts on screen, and how, is worth the look — none of it was typed into the Console by anyone.
-
-What those instructions are is your framework's doing, not Diagrid's. CrewAI registers a role, a goal and a backstory, and lets CrewAI build the prompt out of them. Strands registers one system prompt. LangGraph registers a compiled graph, and the prompt lives inside the `officer` node rather than beside it.
-
-Now open **Executions**. The run you just made is at the top, marked completed, with its duration: 15 to 20 seconds, most of which is the ten-second routing check. Select it, and the **step graph** is drawn below: the agent loop, one node per checkpoint, start to end, with the timings on each step. The ten-second tool is the one you can spot without reading the labels.
-
-Depending on your organization's data-sharing setting, a step's input and output may be withheld (`"withheld": true`) rather than stored. The graph and the timings are there either way; it is the payloads that the setting governs.
-
-**The three frameworks do not draw the same graph**, and that's the point of having run your own. Open the one that matches your framework:
+**The three frameworks do not draw the same graph.** Open yours:
 
 <details>
    <summary><b>CrewAI</b></summary>
@@ -251,9 +239,7 @@ start → call_llm_activity → execute_tool_activity    TOOL 1
       → call_llm_activity → end
 ```
 
-One `call_llm_activity` per model turn and one `execute_tool_activity` per tool call, always: the runner issues one activity at a time, however the model groups its requests. The last `call_llm_activity` is the turn where the model wrote the assessment instead of asking for a fourth tool, which is what ends the run.
-
-These step names come from the framework's runner and are fixed. Any CrewAI agent you run on Diagrid draws its graph out of these two.
+One `call_llm_activity` per model turn, one `execute_tool_activity` per tool call. The last `call_llm_activity` is the turn where the model wrote the assessment instead of asking for a fourth tool, which ends the run.
 
 </details>
 
@@ -270,11 +256,11 @@ start → officer → evaluate_condition_activity → tools    TOOL 1
 ```
 
 > [!IMPORTANT]
-> **`officer` and `tools` are this demo's own graph node names, not LangGraph's and not Diagrid's.** The runner registers one activity per graph node and names it after the node, so these steps read back the names you saw in `builder.add_node(...)` in section 2. A LangGraph agent whose nodes were called something else would draw a graph with those names instead.
+> **`officer` and `tools` are this demo's own node names**, not LangGraph's and not Diagrid's. One activity per graph node, named after the node, so these read back the names from `builder.add_node(...)` in section 2.
 
-`evaluate_condition_activity` is the conditional edge after `officer` being evaluated: carry on to `tools`, or end. One `tools` step covers every tool call in that turn, which is why this graph has three of them for three tools and would still have one for a turn that asked for two.
+`evaluate_condition_activity` is the conditional edge after `officer`: carry on to `tools`, or end. One `tools` step covers every tool call in that turn.
 
-**Thirteen here, `"steps": 7` in the answer in section 4, and both are right.** The seven are the graph's own nodes — four `officer` and three `tools` — which is what LangGraph counts. The Console draws the durable steps, and those are the same seven plus `start`, `end` and a conditional-edge check after each `officer`.
+**Thirteen here and `"steps": 7` in the answer are both right.** The seven are the graph's own nodes; the Console adds `start`, `end` and a condition check after each `officer`.
 
 </details>
 
@@ -292,16 +278,14 @@ start → strands_load_history
       → strands_save_history → end
 ```
 
-One `strands_call_model` per model turn and one `strands_execute_tool` per tool call. These names come from the framework's runner and are fixed, so any Strands agent on Diagrid draws its graph out of them.
+One `strands_call_model` per model turn, one `strands_execute_tool` per tool call. Both names come from the runner and are fixed.
 
 > [!IMPORTANT]
-> **The two history steps are not the run's own progress.** `strands_load_history` and `strands_save_history` are the agent's conversation history *across* runs that share a `session_id` — what it remembers of an earlier conversation. That's the memory the warning in section 3 is about, and it's the only framework of the three that keeps it in the graph.
->
-> This run's own progress lives in the workflow itself, and the workflow is durable whether any history is stored or not. The next lab is built on exactly that difference.
+> **The two history steps are not this run's progress.** They are what the agent remembers *across* runs. This run's own progress lives in the workflow, which is durable whether any history is stored or not. The next lab is built on that difference.
 
 </details>
 
-Whichever shape you got, every step in it is a checkpoint: Diagrid recorded its result as it finished. That is the whole mechanism behind the next lab.
+Whichever shape you got, every step in it is a checkpoint: Diagrid recorded its result as it finished. That is the mechanism behind the next lab.
 
 ## 6. Stop the application
 
