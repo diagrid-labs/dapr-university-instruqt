@@ -851,7 +851,7 @@ there does not carry over.
 
 | Secret | Why | How it reaches the app |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | the agents call `gpt-4o-mini`; an app started without it stops immediately | the lab's `scripts/lab-setup.sh` appends an `export` to `$HOME/.bashrc` |
+| `OPENAI_API_KEY` | the agents call `gpt-4.1-mini`; an app started without it stops immediately | the lab's `scripts/lab-setup.sh` appends an `export` to `$HOME/.bashrc` |
 
 Three things to know before creating it.
 
