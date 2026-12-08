@@ -182,7 +182,11 @@ The Run Page 3 Left Behind Is Findable
     ...    The status column is not asserted on in the unfiltered list -- the `--status completed`
     ...    call is a stronger form of the same claim, because the project does the filtering.
     Assert Command Output Contains    ${LIST_RUNS}    ${INSTANCE_ID}
-    Assert Command Output Contains    ${LIST_COMPLETED}    ${INSTANCE_ID}
+    # Not `Assert Command Output Contains ... msg=`: that keyword's third argument is `cwd`,
+    # so a `msg=` is silently taken as a working directory and the run dies with a
+    # FileNotFoundError naming the message. Assert in two steps to keep the explanation.
+    ${completed}=    Run And Expect RC Zero    ${LIST_COMPLETED}
+    Should Contain    ${completed.stdout}    ${INSTANCE_ID}
     ...    msg=${INSTANCE_ID} is not listed as completed; page 3's run should have finished.
     # Only rc 0. An empty result here is the healthy answer and prints the page's "No workflow
     # executions found..." line, which is not an error and exits 0.
@@ -212,7 +216,8 @@ A Run In Flight Can Be Terminated
     ...    ${TERMINAL_TIMEOUT}
     # Section 4 rests on this: a terminate ends the run and keeps its history, which is what
     # leaves something for `workflow get` to read and for a rerun to start from.
-    Assert Command Output Contains    ${GET_DECK3}    ${DECK3_RUN_ID}
+    ${deck3}=    Run And Expect RC Zero    ${GET_DECK3}
+    Should Contain    ${deck3.stdout}    ${DECK3_RUN_ID}
     ...    msg=The terminated run is not readable; a terminate should end a run and keep its history.
 
 The Purged Runs Are Gone
