@@ -224,7 +224,7 @@ The prompt asks the officer to call one tool at a time, but a model is free to a
 
 Durable execution did exactly what it promises — it re-ran the step that was interrupted, and only that step. What changed is that the step held two tools instead of one, so the arithmetic reads differently. It is also precisely why `order_repair` is written the way section 8 describes.
 
-CrewAI and Strands can't show this, whatever the model asks for: their runners issue one activity per tool call, always.
+This follows from the graph and nothing else. The node is the unit of durability, so however many tools the model asks for in one turn, they sit in one step together.
 
 </details>
 
