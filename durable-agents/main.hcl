@@ -18,6 +18,10 @@ resource "lab" "main" {
     *Ship's log, Meridian.* Hull plating on deck 7 reports a fault, and the damage-control officer works the same three steps every time: read the sensor log, check power routing, order the repair. Checking power routing is slow, and the officer is an AI agent that can be interrupted mid-check by anything from a deploy to a power cut.
 
     Over four labs you'll run that officer against Diagrid, crash it with its tools half-done, and watch it carry on from where it stopped rather than starting the sequence again.
+
+    Enjoy some cellular automata art while the sandbox is being prepared.
+
+    <iframe src="https://www.diagrid.io/demos/sketches/dapr-university.html" width="500" height="500"></iframe>
   EOT
 
   settings {
