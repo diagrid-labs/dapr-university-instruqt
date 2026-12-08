@@ -6,25 +6,19 @@ In this lab you'll start the officer against the project you created, report the
 
 ## 1. The damage-control officer
 
-The officer is an agent with three tools, and the tools are plain Python functions in `tools.py`. No framework, no model client and no Dapr in that file, which is why all three versions of this demo can share it unchanged:
+The officer is an AI agent with three tools, and it works a fault in the same order every time:
 
 - **`read_sensor_log`** returns the recent readings for a fault. The log holds three faults: `deck7-plating`, `deck3-coolant` and `deck9-sensor-array`.
 - **`check_power_routing`** works out whether power has to be rerouted. It takes ten seconds on purpose. That's the window the next lab crashes the app in.
 - **`order_repair`** files the repair order and returns its ID.
 
-Each tool prints one line when it runs, and those three lines are how you follow a run from the terminal:
-
-```text,nocopy
-TOOL 1 read_sensor_log fault_id=deck7-plating
-TOOL 2 check_power_routing fault_id=deck7-plating (10s)
-TOOL 3 order_repair fault_id=deck7-plating order_id=RO-6812
-```
-
-The system prompt asks for those three in that order, one at a time, and names the fault IDs on file so the officer picks one rather than inventing one. Everything after that is the ordinary agent loop: the model decides, a tool runs, the result goes back, and the loop ends when the model answers in prose instead of calling a tool.
+The system prompt asks for those three in that order, one at a time, and names the fault IDs on file so the officer picks one rather than inventing one. Everything after that is the ordinary agent loop: the model decides, a tool runs, the result goes back, and the loop ends when the model answers in prose instead of calling a tool. Each tool prints a line as it runs, so a run can be followed while it happens.
 
 ## 2. The code
 
-Open the **Editor** tab and the folder for the framework you picked on the previous lab. The app is `app.py` in `<your framework>/demo1-damage-control/damage-control/`, next to the `tools.py` all three share.
+Open the **Editor** tab and the folder for the framework you picked on the previous lab. The app is `app.py` in `<your framework>/demo1-damage-control/damage-control/`, next to `tools.py`.
+
+`tools.py` holds the three tools from section 1, as plain Python functions. There is no framework, no model client and no Dapr in that file, which is why all three versions of this demo share it unchanged.
 
 Every version registers the same agent name, listens on the same port, serves the same two endpoints and sends the same words to the model. What differs is the wiring around the loop, and one thing that matters more than it looks: **what counts as one durable step.**
 
