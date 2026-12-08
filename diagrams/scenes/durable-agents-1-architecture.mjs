@@ -69,7 +69,11 @@ const APP_HW = hexHalfWidth(APP_R);
 // The store: Diagrid's managed workflow store, named underneath.
 const STORE_W = 130;
 const STORE_H = STORE_W / STORE_RATIO;
-const MARK = 48;
+// The store's mark. 40, not the 48 it was first drawn at. The mark is centred in
+// the store, and the top rim's lower arc dips to 24.3 above that centre, so a
+// centred mark has 48.6 of height to live in. At 48 the glyph's ink is 48 tall
+// and its top node sat on the arc; shapes that merely touch read as an error.
+const MARK = 40;
 const NAME_DY = 16; // a name sits this far below its shape
 
 const LEFT_W = 2 * APP_HW + 2 * SIDE;
