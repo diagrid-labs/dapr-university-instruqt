@@ -164,7 +164,7 @@ While you wait, watch the **Diagrid CLI** window. The whole story is there:
 
 Three tools, once each, in the order the prompt asked for, with one of those probe 404s landing in the middle of them. The run above is a LangGraph one, with the lines its runner prints per graph node left out to keep the shape visible: the workflow name carries the framework, so yours reads `dapr.crewai.…`, `dapr.langgraph.…` or `dapr.strands.…`. That `🔁` line is a link straight to the run in the Console, but clicking it opens a tab in your own browser, outside this lab. Section 5 gets to the same place through the **Diagrid Console** tab.
 
-The answer is JSON, and **its shape belongs to the framework, not to this track.** All three carry `instance_id`, `workflow_id` and `type`, and then:
+The `curl` you just ran printed the officer's answer, as JSON. Every framework returns `instance_id`, `workflow_id` and `type`, because those come from the Diagrid runner. **Everything after that is the framework's own shape**, so where the officer's assessment sits depends on which one you picked:
 
 | Framework | Instance ID | The officer's assessment is in | Also carries |
 |---|---|---|---|
