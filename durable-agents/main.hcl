@@ -15,7 +15,7 @@ resource "lab" "main" {
 
     **This track runs against your own Diagrid account**, which you'll create on the first page if you don't have one. The free plan is permanent, and a project with no activity for 7 days is deleted on its own, so there is nothing to clean up afterwards. The project you create is yours to keep.
 
-    *Ship's log, Meridian.* Hull plating on deck 7 reports a fault, and the damage-control officer works the same three steps every time: read the sensor log, check power routing, order the repair. Checking power routing is slow, and the officer is an AI agent that can be interrupted mid-check by anything from a deploy to a power cut.
+    *Ship's log, starship Meridian, stardate 47659.2.* Hull plating on deck 7 reports a fault, and the damage-control officer works the same three steps every time: read the sensor log, check power routing, order the repair. Checking power routing is slow, and the officer is an AI agent that can be interrupted mid-check by anything from a deploy to a power cut.
 
     Over four labs you'll run that officer against Diagrid, crash it with its tools half-done, and watch it carry on from where it stopped rather than starting the sequence again.
 

@@ -1,6 +1,6 @@
 # Run the agent on Diagrid
 
-*Ship's log, Meridian.* The fault on deck 7 is still open. The damage-control officer is on disk and has never been run, so nothing has read the sensor log yet.
+*Ship's log, stardate 47659.7.* The fault on deck 7 is still open. The damage-control officer is on disk and has never been run, so nothing has read the sensor log yet.
 
 In this lab you'll start the officer against the project you created, report the deck 7 fault, and watch it work through its three tools. Then you'll find that same run in the Diagrid Console and read it step by step. This hands-on lab takes about 7 minutes to complete.
 

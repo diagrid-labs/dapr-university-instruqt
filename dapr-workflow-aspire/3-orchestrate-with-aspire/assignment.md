@@ -1,6 +1,6 @@
 # Orchestrate with Aspire
 
-*Ship's log, Meridian.* The console is not one process. The app needs a sidecar to run its workflow, a state store to keep the history, and somewhere Okafor can watch a run go past. He wants all of it to come up on one command.
+*Ship's log, stardate 47633.9.* The console is not one process. The app needs a sidecar to run its workflow, a state store to keep the history, and somewhere Okafor can watch a run go past. He wants all of it to come up on one command.
 
 In this lab, you'll describe the app in the AppHost, with its state store, its Dapr sidecar and the Dapr Dev Dashboard, and start it all with `aspire run`. This hands-on lab takes about 7 minutes to complete.
 

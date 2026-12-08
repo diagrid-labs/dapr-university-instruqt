@@ -1,6 +1,6 @@
 # Operate an agent run
 
-*Ship's log, Meridian.* The deck 7 repair is filed and the officer is still on duty. A second report comes in from deck 3, the bridge changes its mind about it while the officer is already working, and changes it back again a minute later. Somebody has to deal with the run that is halfway through.
+*Ship's log, stardate 47660.6.* The deck 7 repair is filed and the officer is still on duty. A second report comes in from deck 3, the bridge changes its mind about it while the officer is already working, and changes it back again a minute later. Somebody has to deal with the run that is halfway through.
 
 In this lab you'll work on runs from the outside: find them from the terminal, stop one while it's in flight, start it again from a step you choose, and throw a run's history away once you're certain you don't want it. This hands-on lab takes about 7 minutes to complete.
 

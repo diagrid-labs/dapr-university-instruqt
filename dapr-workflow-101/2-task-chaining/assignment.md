@@ -1,6 +1,6 @@
 # Task chaining
 
-*Ship's log, Meridian.* The run to Vesper Reach takes four steps, and each one needs what the step before it produced. Today that means reading a course off one screen and typing it into the next. Okafor wants the whole run behind a single request.
+*Ship's log, stardate 47641.9.* The run to Vesper Reach takes four steps, and each one needs what the step before it produced. Today that means reading a course off one screen and typing it into the next. Okafor wants the whole run behind a single request.
 
 In this lab, you'll run a workflow that chains four activities, with the result of each one passed on to the next. This hands-on lab takes about 6 minutes to complete.
 

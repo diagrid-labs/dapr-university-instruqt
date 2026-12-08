@@ -1,6 +1,6 @@
 # Run and inspect
 
-*Ship's log, Meridian.* The console takes its first real pre-jump diagnostics, and Okafor follows every step of it. Then comes the question he actually cares about: what happens when the app dies partway through a run, and whether the readings it already took are still there when it comes back.
+*Ship's log, stardate 47634.2.* The console takes its first real pre-jump diagnostics, and Okafor follows every step of it. Then comes the question he actually cares about: what happens when the app dies partway through a run, and whether the readings it already took are still there when it comes back.
 
 In this final lab, you'll start diagnostics runs with curl, follow them in the Dapr Dev Dashboard, and stop the `engineering` app in the middle of a run to see the workflow carry on where it left off. This hands-on lab takes about 8 minutes to complete. At the end of the lab, you can claim the Dapr University Holopin badge for this track.
 

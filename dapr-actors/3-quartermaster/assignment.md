@@ -1,6 +1,6 @@
 # Actors calling actors
 
-*Ship's log, Meridian.* The cargo is aboard, and some of it went into the wrong cargo hold. The quartermaster moves crates between them, and when a hold is asked for more crates than it has, the move has to come back refused, with nothing moved.
+*Ship's log, stardate 47629.3.* The cargo is aboard, and some of it went into the wrong cargo hold. The quartermaster moves crates between them, and when a hold is asked for more crates than it has, the move has to come back refused, with nothing moved.
 
 In this lab, a quartermaster actor moves crates between cargo holds by calling the hold actors, and you'll call a hold yourself from the Dapr Dev Dashboard. This hands-on lab takes about 8 minutes to complete.
 

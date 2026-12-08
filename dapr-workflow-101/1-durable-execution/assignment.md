@@ -1,6 +1,6 @@
 # Durable execution
 
-*Ship's log, Meridian.* Lieutenant Commander Dayo Okafor starts with the warp core: a power trip partway through the charge sends it back to stage one, and the core climbs all over again. He wants a charge that picks up where it stopped.
+*Ship's log, stardate 47641.4.* Lieutenant Commander Dayo Okafor starts with the warp core: a power trip partway through the charge sends it back to stage one, and the core climbs all over again. He wants a charge that picks up where it stopped.
 
 In this lab, you'll start a workflow, crash the app in the middle of it, and watch the workflow carry on from the last completed step after a restart. This hands-on lab takes about 7 minutes to complete.
 

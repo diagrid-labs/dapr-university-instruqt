@@ -1,6 +1,6 @@
 # Durable execution for AI agents
 
-*Ship's log, Meridian.* Hull plating on deck 7 reports a fault, and the damage-control officer works the same three steps every time: read the sensor log, check power routing, order the repair. The officer is an AI agent, the power-routing check is slow, and anything from a deploy to a power cut can interrupt it halfway.
+*Ship's log, stardate 47659.5.* Hull plating on deck 7 reports a fault, and the damage-control officer works the same three steps every time: read the sensor log, check power routing, order the repair. The officer is an AI agent, the power-routing check is slow, and anything from a deploy to a power cut can interrupt it halfway.
 
 In this lab you'll set up what the rest of the track runs on: a Diagrid account, the Diagrid CLI logged in, a project and an agent. Nothing runs yet: you'll start the officer in the next lab. This hands-on lab takes about 7 minutes to complete.
 
