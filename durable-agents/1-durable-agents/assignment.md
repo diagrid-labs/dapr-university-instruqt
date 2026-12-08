@@ -113,11 +113,11 @@ diagrid agent create damage-control --wait
 
 An agent here is an identity, not a running thing, so this command starts nothing and calls no model. The code that does the work is on disk in the sandbox, and you'll start it in the next lab.
 
-All three frameworks in this track register under this one name on purpose, so the commands, the port and the project are the same whichever one you pick.
-
 ## 6. Pick your framework
 
-The damage-control officer is written three times over: once with CrewAI, once with LangGraph and once with Strands. Pick one now and stay with it. Every page from here gives you the same step in all three.
+The damage-control officer comes in three versions: one built with CrewAI, one with LangGraph and one with Strands. Pick one now and stay with it. Every page from here gives you the same step in all three.
+
+All three connect as the `damage-control` agent you just created. That is how they share one name, one port and one project, and why the commands on every page are the same whichever you pick. What differs is the code behind the name.
 
 Use the **Editor** tab to look at the folders under `durable-agents`:
 
