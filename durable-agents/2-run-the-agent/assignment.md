@@ -141,7 +141,9 @@ It can take a minute to appear, so give it time before you decide something has 
 
 ## 4. Report the fault
 
-Use the **curl** window. This posts the fault report the officer has been waiting for:
+The hull plating alarm on deck 7 has been open since the top of this lab, and the officer is on duty now. This is the report it has been waiting for.
+
+Use the **curl** window:
 
 ```bash,run
 curl -s -X POST localhost:5601/agent/run -H "Content-Type: application/json" -d '{"task": "Hull plating alarm on deck 7"}' | tee /tmp/deck7-run.json | jq
