@@ -46,15 +46,7 @@ The Diagrid CLI is already installed in this sandbox, so there's nothing to down
 > [!IMPORTANT]
 > When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
-Use the **Diagrid CLI** window:
-
-```bash,run
-diagrid login --no-browser
-```
-
-On your own machine you'd run `diagrid login`, which opens a browser tab for you. This sandbox can't open one, so `--no-browser` prints a link and a code for you to confirm instead.
-
-The output looks like this:
+The command for it is `diagrid login --no-browser`. On your own machine you'd run `diagrid login`, which opens a browser tab for you; this sandbox can't open one, so `--no-browser` prints a link and a code for you to confirm instead:
 
 ```text,nocopy
 logging in to 'https://api.r1.diagrid.io/'...
@@ -62,15 +54,21 @@ Visit: https://login.diagrid.io/activate?user_code=XXXX-XXXX and confirm the cod
 Code confirmed? (Y/N)
 ```
 
-This part leaves the lab and comes back, so read all four steps before you start:
+That link takes you out of the lab, so here are the four steps first. Read them before you run anything, because once you've followed the link this page is behind another browser tab.
 
-1. Click the link in the terminal. It opens a tab in **your own browser, outside this lab**, not in the **Diagrid Console** tab.
+1. Click the link the terminal prints. It opens a tab in **your own browser, outside this lab**, not in the **Diagrid Console** tab.
 2. Sign in there if you aren't already, with the account you used in *2. Sign in to Diagrid*.
 3. Check that the code shown in the browser matches the code in the terminal, and click *Confirm*.
 4. **Come back to this lab tab**, click in the **Diagrid CLI** window, and press `Y` followed by `Enter`.
 
 > [!IMPORTANT]
 > The last one of those four, coming back here, is the one people miss. The browser says you're confirmed, the terminal doesn't notice on its own, and a terminal that looks stuck is usually a terminal that is still asking. Come back here and answer it.
+
+Now run it in the **Diagrid CLI** window, and work through the four steps above:
+
+```bash,run
+diagrid login --no-browser
+```
 
 Once you've answered, the CLI reports:
 
