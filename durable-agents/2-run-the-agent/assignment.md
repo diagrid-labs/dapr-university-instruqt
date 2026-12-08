@@ -33,7 +33,7 @@ Every version registers the same agent name, listens on the same port, serves th
 
 `crewai/demo1-damage-control/damage-control/app.py`.
 
-CrewAI drives the agent loop itself, so there's no graph to build. The agent is a `role`, a `goal`, a `backstory` and its three tools, and `LLM(model="gpt-4.1-mini")` is the model behind it. CrewAI builds the system prompt out of those three text fields, which is why the words the other two frameworks keep in one prompt are split across three here.
+CrewAI drives the agent loop itself, so there is nothing to wire up: you declare the agent and CrewAI runs it. It is a `role`, a `goal`, a `backstory` and its three tools, with `LLM(model="gpt-4.1-mini")` as the model behind it. Those first three fields are what CrewAI builds the system prompt out of, so the instructions you would otherwise write as one block of text are split across three here.
 
 `DaprWorkflowAgentRunner(agent=agent, name="damage-control")` is what makes it durable, and `runner.serve(port=...)` puts it behind HTTP.
 
@@ -59,7 +59,7 @@ This one is an explicit graph: a node called `officer` that asks the model what 
 
 `strands/demo1-damage-control/damage-control/app.py`.
 
-Strands drives the loop itself as well, so the agent is a model, a system prompt and three tools. The model object is built by hand here (`OpenAIModel(model_id="gpt-4.1-mini", ...)`) because Strands defaults to Amazon Bedrock rather than OpenAI. That's the one piece of setup that is genuinely different from the other two.
+Strands drives the loop itself, so the agent is a model, a system prompt and three tools. The one piece of real setup is the model: it is built by hand here (`OpenAIModel(model_id="gpt-4.1-mini", ...)`) because Strands defaults to Amazon Bedrock, so pointing it at OpenAI has to be said out loud.
 
 `DaprWorkflowAgentRunner(agent=agent, name="damage-control")` is what makes it durable, and `runner.serve(port=...)` puts it behind HTTP.
 
