@@ -48,9 +48,9 @@ module "sandbox" {
   version = "3.4.0"
 
   variables = {
-    mode               = "diagrid"
-    demo_repo_ref      = variable.tracks_src_ref
-    editor_folder      = "durable-agents"
+    mode          = "diagrid"
+    demo_repo_ref = variable.tracks_src_ref
+    editor_folder = "durable-agents"
     lab_startup_script = template_file("scripts/lab-setup.sh", {
       OPENAI_API_KEY = resource.secret.openai_api_key.value
     })
