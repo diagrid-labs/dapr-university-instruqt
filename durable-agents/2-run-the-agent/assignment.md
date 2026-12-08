@@ -291,28 +291,6 @@ Whichever shape you got, every step in it is a checkpoint: Diagrid recorded its 
 
 Go back to the **Diagrid CLI** window and press `Ctrl+C` to stop the app. The next lab starts a second app with the same name on the same port, so this one has to be out of the way.
 
-> [!IMPORTANT]
-> **Press it once, and wait for the prompt.** `diagrid dev run` takes about ten seconds to stop the app and disconnect the app ID from your project, and a terminal that looks stuck is usually one in the middle of doing that. A second `Ctrl+C` cuts it short rather than hurrying it along.
-
-### Trying a second framework?
-
-Only if you want to run this lab again with another one. All three register as `damage-control` on purpose, so the next framework would connect as an identity the last one has already registered under its own name. Delete the agent and create it again, so the one you switch to starts from a clean registration.
-
-> [!IMPORTANT]
-> **Deleting the agent takes its workflow runs with it**, so the Console has nothing left to show for the framework you were on. Read the run you care about before you switch, not after.
-
-Delete the agent in the **Diagrid CLI** window:
-
-```bash,run
-diagrid agent delete damage-control --wait --yes
-```
-
-Then create it again, and start from section 3 with the other framework's folder:
-
-```bash,run
-diagrid agent create damage-control --wait
-```
-
 ---
 
 The officer handled the fault: three tools, in order, and a repair order filed under `RO-6812`. You started your framework's agent against your own project, reported the deck 7 fault, and read the finished run back in the Console as a graph of checkpoints rather than as a line of log output.

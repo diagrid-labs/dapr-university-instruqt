@@ -165,11 +165,3 @@ Stop The App
 #   cd crewai/demo1-damage-control
 #   cd langgraph/demo1-damage-control
 #   cd strands/demo1-damage-control
-#
-# NOT run by this suite, and nothing here pretends otherwise. These two are the page's
-# framework-switch block in section 6, for a learner who wants to run the lab again with another
-# framework. Running them in CI would delete the agent that the page 3 and 4 suites connect as --
-# and, with it, the workflow runs of the leg that just passed. The page 1 suite is where
-# `diagrid agent create damage-control --wait` is exercised for real.
-#   diagrid agent delete damage-control --wait --yes
-#   diagrid agent create damage-control --wait
