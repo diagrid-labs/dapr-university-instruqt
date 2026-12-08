@@ -104,6 +104,13 @@ ${TERMINATE_DECK3}    diagrid workflow terminate --id damage-control --instance-
 # a purge is refused on one that has not.
 ${PURGE_DECK7}      diagrid workflow purge --id damage-control --instance-id fault-4471 --yes
 ${PURGE_THE_REST}    diagrid workflow purge --bulk --id damage-control --status completed,terminated,failed,canceled --approve
+# The same four states the bulk purge takes, as a list. Used to wait until the deck 3 run
+# has actually finished before purging it: the purge only takes terminal runs, so purging
+# while it is still going leaves it behind and the assertion below fails for a reason that
+# has nothing to do with purging. Waiting on a TERMINAL state is safe where waiting on
+# `running` was not -- a terminal state persists, so a lagging list arrives at the right
+# answer late rather than never.
+${LIST_FINISHED}    diagrid workflow list --id damage-control --status completed,terminated,failed,canceled
 # The run the page starts and stops in section 3. Page 3's ${INSTANCE_ID} (fault-4471) is the one
 # this suite inherits; this is the one it creates.
 ${DECK3_RUN_ID}     fault-3188
@@ -273,6 +280,10 @@ The Purged Runs Are Gone
     ${after_single}=    Run And Expect RC Zero    ${LIST_RUNS}
     Should Not Contain    ${after_single.stdout}    ${INSTANCE_ID}
     ...    msg=${INSTANCE_ID} is still listed after being purged:\n${after_single.stdout}
+    # Let the deck 3 run finish before purging it, however it ends. In CI the terminate does not
+    # always stop it in time (DEV-1071), so it may arrive here as `completed` rather than
+    # `terminated` -- either way it is terminal, and either way the purge then takes it.
+    Wait Until Command Output Contains    ${LIST_FINISHED}    ${DECK3_RUN_ID}    ${TERMINAL_TIMEOUT}
     Run And Expect RC Zero    ${PURGE_THE_REST}
     ${after_bulk}=    Run And Expect RC Zero    ${LIST_RUNS}
     Should Not Contain    ${after_bulk.stdout}    ${DECK3_RUN_ID}
