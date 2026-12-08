@@ -341,44 +341,6 @@ jobs:
             echo "::error::Failed pages (${{ matrix.framework }}):$failed"
             exit 1
           fi
-      # TEMPORARY DIAGNOSTIC. Delete once the page 4 hang is settled.
-      #
-      # Page 4's suite dies on `diagrid workflow get fault-4471 --id damage-control`: Robot's
-      # Run Process captures the command's ENTIRE output and is then killed at its 300s timeout
-      # (rc -15, elapsed 300.125s). The same command, on the same crashed-and-resumed LangGraph
-      # history, returns in under a second on a developer machine -- measured with and without a
-      # TTY, with stdin on /dev/null, and in both yaml and json. So it is not stdin, not auth,
-      # not output size.
-      #
-      # Two candidates remain, and they need opposite fixes. This runs the BARE command, in this
-      # shell, outside Robot, to tell them apart:
-      #   fast here  -> Robot's Run Process is implicated; learners are unaffected.
-      #   hangs here -> the CLI does not exit on Linux. The Instruqt sandbox is Linux too, and
-      #                 page 4 tells a learner to run this exact command, so the lab would hang
-      #                 for them as well. That is the serious outcome.
-      #
-      # `if: always()` because the page step exits 1 on failure, and this must still run. It can
-      # never fail the job: set +e, every rc captured and printed, no exit.
-      - name: DIAGNOSTIC time the bare diagrid workflow get
-        if: always()
-        run: |
-          set +e
-          echo "DIAG project=$DURABLE_AGENTS_CI_PROJECT framework=${{ matrix.framework }}"
-          diagrid workflow list --id damage-control < /dev/null 2>&1 | head -5
-          for variant in plain devnull json; do
-            case "$variant" in
-              plain)   cmd="diagrid workflow get fault-4471 --id damage-control" ;;
-              devnull) cmd="diagrid workflow get fault-4471 --id damage-control < /dev/null" ;;
-              json)    cmd="diagrid workflow get fault-4471 --id damage-control -o json < /dev/null" ;;
-            esac
-            start=$(date +%s)
-            eval "timeout 45 $cmd" > "/tmp/wfget-$variant.out" 2>&1
-            rc=$?
-            end=$(date +%s)
-            echo "DIAG $variant: rc=$rc elapsed=$((end-start))s bytes=$(wc -c < /tmp/wfget-$variant.out 2>/dev/null || echo 0)"
-          done
-          echo "DIAG rc=124 means timeout killed it, so the hang reproduces OUTSIDE Robot."
-
       # `diagrid agent delete damage-control --wait --yes` is page 2's framework-switch command,
       # and it is exercised nowhere else: page 2's suite deliberately leaves it alone, because
       # deleting the agent takes the leg's workflow runs with it and pages 3 and 4 need them. So a

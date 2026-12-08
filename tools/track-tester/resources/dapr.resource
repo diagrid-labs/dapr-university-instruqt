@@ -92,11 +92,23 @@ Stop Process With SIGINT If Running
 Run And Expect RC Zero
     # Run a command to completion (blocking) and fail the test unless it exits 0.
     [Arguments]    ${command}    ${cwd}=${EMPTY}
-    # Omit stdout= so Robot captures it to a managed temp file it cleans up (result.stdout
-    # still works). Passing stdout=PIPE would write a stray file literally named "PIPE" in the
-    # cwd, since Robot's Run Process has no PIPE sentinel. stderr=STDOUT merges stderr in.
+    # stdout GOES TO A FILE, and that is not cosmetic. Robot's ProcessConfiguration._new_stream
+    # returns subprocess.PIPE when stdout= is omitted -- not "a managed temp file", as this
+    # comment claimed until 2026-12-08. A command whose output exceeds the OS pipe buffer
+    # (~64 KiB) then deadlocks: the child blocks writing, Run Process blocks waiting, and the
+    # keyword burns its whole timeout before the process is killed.
+    #
+    # That is not hypothetical. `diagrid workflow get` on a crashed-and-resumed LangGraph run
+    # emits 66,508 bytes and hung for the full 300s in CI, while the same command outside Robot
+    # returned in 1 second. Reproduced with 70 KB of output on Windows and Linux: PIPE hangs,
+    # a file passes. Every other command in every track is under 64 KiB, which is the only
+    # reason this went unnoticed.
+    #
+    # Pass an absolute path: _new_stream joins a relative name onto cwd. result.stdout still
+    # works -- Robot reads the file back. stderr=STDOUT merges stderr into the same file.
+    ${stdout_file}=    Set Variable    ${TEMPDIR}${/}run-and-expect-rc-zero.stdout
     ${result}=    Run Process    ${command}    shell=True    cwd=${cwd}
-    ...    stderr=STDOUT    timeout=300s
+    ...    stdout=${stdout_file}    stderr=STDOUT    timeout=300s
     # ${result.rc} is the exit code. `msg=` is the failure message shown if it's non-zero;
     # \n is a newline so the captured output prints on its own line.
     Should Be Equal As Integers    ${result.rc}    0
