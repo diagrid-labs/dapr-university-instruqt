@@ -67,9 +67,6 @@ These are not three translations of one file. The frameworks wrap different thin
 
 ## 3. Start the agent
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Diagrid CLI** window. Terminals keep their folder when you move between labs, so go to the track folder first:
 
 ```bash,run

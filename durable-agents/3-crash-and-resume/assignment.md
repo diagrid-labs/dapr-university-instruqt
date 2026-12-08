@@ -42,9 +42,6 @@ NOTE: kill_after_seconds=12 is not inside check_power_routing, which runs for 10
 
 ## 3. Start it
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Diagrid CLI** window, and go to the track folder first:
 
 ```bash,run
