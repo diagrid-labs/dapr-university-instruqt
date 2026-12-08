@@ -69,6 +69,8 @@ Strands drives the loop itself as well, so the agent is a model, a system prompt
 
 These are not three translations of one file. The frameworks wrap different things, so the runner has different joints to cut the loop at, and the step grain you just read is the result. You'll see it as three different shapes in the Console in section 5.
 
+![One agent, three step graphs. CrewAI: call_llm_activity then execute_tool_activity, two steps per tool call and nine in the run. LangGraph: officer, evaluate_condition_activity and tools, three per tool call and thirteen in the run, where officer and tools are this demo's own node names. Strands: strands_call_model then strands_execute_tool, two per tool call and eleven in the run.](https://www.diagrid.io/university-images/durable-agents/2-run-the-agent/step-graphs-v1.png)
+
 ## 3. Start the agent
 
 > [!IMPORTANT]

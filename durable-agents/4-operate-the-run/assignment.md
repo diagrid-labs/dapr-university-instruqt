@@ -227,6 +227,8 @@ Four runs now: lab 2's, completed long since; `fault-4471`, completed; `fault-31
 > [!NOTE]
 > That's the second thing on this page the app had to be connected for; section 3's run was the first. A rerun has to be executed by something, and that something is your app — which is why *1. Before you start* is where this lab begins rather than an afterthought.
 
+![A RUNNING run either completes to COMPLETED or, when you terminate it, goes to TERMINATED. A rerun from TERMINATED starts RUNNING again as a new execution. Purging takes either terminal state to PURGED, and its history goes with it, and the step graph drawn from it.](https://www.diagrid.io/university-images/durable-agents/4-operate-the-run/lifecycle-v1.png)
+
 ## 5. Purge, and what it costs you
 
 Purging a run deletes it from the project: its state, its input and output, and its history. Start with the deck 7 run — `--yes` skips the confirmation the command would otherwise ask you for:

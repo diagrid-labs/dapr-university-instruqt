@@ -19,6 +19,8 @@ Diagrid, built on Dapr, turns that loop into a durable workflow. Each model turn
 > [!NOTE]
 > **Diagrid never runs your agent code.** Your app runs where you run it (in this sandbox, on your laptop, in your cluster) and talks to Diagrid over its APIs. That's what `diagrid dev run` does in the next lab: it starts the app here and connects it to your project.
 
+![Under 'Where you run it', the damage-control agent's app.py. Under 'Diagrid', the workflow history. `diagrid dev run` is the line between the two, and the agent code stays on your side of it.](https://www.diagrid.io/university-images/durable-agents/1-durable-agents/architecture-v1.png)
+
 ## 2. Sign in to Diagrid
 
 This track runs against your own Diagrid account, so the first thing to do is get one.

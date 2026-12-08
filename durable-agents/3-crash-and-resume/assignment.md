@@ -287,6 +287,8 @@ The crash landed in the **second `strands_execute_tool`**. One `strands_execute_
 
 Here, at rest and in one frame, is the shape: three tools, **one step each**, inside a single execution that went from `start` to `end`. That is what a scrolling terminal is bad at holding still — and it is the part the arithmetic in section 6 quietly assumed.
 
+![TOOL 1 read_sensor_log comes from history and ran once. TOOL 2 check_power_routing is where the crash landed, and ran twice. TOOL 3 order_repair runs for the first time, and ran once.](https://www.diagrid.io/university-images/durable-agents/3-crash-and-resume/resume-v1.png)
+
 How many times each of those steps was *executed* is the log's answer, and it was once, twice, once. Put the two together and the extra `TOOL 2` line stops being a loose end: `check_power_routing` is **one step that was executed twice**, not two pieces of work. One step, two executions.
 
 That distinction is the whole of the next section.
