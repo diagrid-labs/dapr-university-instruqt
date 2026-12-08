@@ -141,6 +141,18 @@ Strands Operates A Run
     The Page Flow Operates A Run    strands
 
 *** Keywords ***
+
+Wait Until Command Output Lacks
+    [Documentation]    The mirror of Wait Until Command Output Contains, for an effect that
+    ...    removes something: ${command} is re-run until its output no longer holds ${text}.
+    [Arguments]    ${command}    ${text}    ${timeout}
+    Wait Until Keyword Succeeds    ${timeout}    3s    Assert Command Output Lacks
+    ...    ${command}    ${text}
+
+Assert Command Output Lacks
+    [Arguments]    ${command}    ${text}
+    ${result}=    Run And Expect RC Zero    ${command}
+    Should Not Contain    ${result.stdout}    ${text}
 Prepare For The Page
     [Documentation]    A free port, and no answer file left by the previous framework's test. A
     ...    stale ${RUN_RESPONSE} would let "the terminated run's answer arrived" pass on the
@@ -276,18 +288,21 @@ The Purged Runs Are Gone
     ...    NOTE and carries on when that happens) would keep the list non-empty and fail an
     ...    emptiness assertion for a reason that has nothing to do with this page. The runs this
     ...    page acted on being gone is the durable claim, so that is the one made here.
+    # Both purges are waited on rather than asserted straight after. A purge is not always
+    # visible in the next list: langgraph's history is the biggest of the three (66 KB for a
+    # crashed-and-resumed run, against a few KB for the others) and in CI its bulk purge had
+    # not taken effect by the next call, while crewai's and strands' had. Waiting is sound
+    # here for the same reason it was sound for a terminal state and unsound for `running`:
+    # "gone" is a final condition, so a slow purge gets the right answer late rather than
+    # never.
     Run And Expect RC Zero    ${PURGE_DECK7}
-    ${after_single}=    Run And Expect RC Zero    ${LIST_RUNS}
-    Should Not Contain    ${after_single.stdout}    ${INSTANCE_ID}
-    ...    msg=${INSTANCE_ID} is still listed after being purged:\n${after_single.stdout}
+    Wait Until Command Output Lacks    ${LIST_RUNS}    ${INSTANCE_ID}    ${TERMINAL_TIMEOUT}
     # Let the deck 3 run finish before purging it, however it ends. In CI the terminate does not
     # always stop it in time (DEV-1071), so it may arrive here as `completed` rather than
     # `terminated` -- either way it is terminal, and either way the purge then takes it.
     Wait Until Command Output Contains    ${LIST_FINISHED}    ${DECK3_RUN_ID}    ${TERMINAL_TIMEOUT}
     Run And Expect RC Zero    ${PURGE_THE_REST}
-    ${after_bulk}=    Run And Expect RC Zero    ${LIST_RUNS}
-    Should Not Contain    ${after_bulk.stdout}    ${DECK3_RUN_ID}
-    ...    msg=${DECK3_RUN_ID} is still listed after the bulk purge:\n${after_bulk.stdout}
+    Wait Until Command Output Lacks    ${LIST_RUNS}    ${DECK3_RUN_ID}    ${TERMINAL_TIMEOUT}
 
 # doc-sync coverage. The commands below are the page's; each is performed by a keyword above in a
 # way that does not spell it out.
