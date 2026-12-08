@@ -134,8 +134,7 @@ diagrid dev run -f dev-damage-control.yaml --approve
 == APP - damage-control == READY: damage-control accepts runs
 ```
 
-> [!IMPORTANT]
-> `Uvicorn running on http://0.0.0.0:5601` appears earlier and means less. The port is open a few seconds before Diagrid has finished wiring the app connection, and a run posted into that gap comes back `HTTP 500 failed to create workflow instance: context canceled`. The app prints `READY:` once a run will really be accepted, so that's the line to wait for.
+It can take a minute to appear, so give it time before you decide something has gone wrong.
 
 > [!NOTE]
 > **This window is noisier than you'd expect, and some of it is nothing.** Once the app is connected, Diagrid probes it every few seconds with `GET /`, and no demo in this track serves a `/` route, so each probe answers with a 404 line. There's a single `GET /dapr/config` 404 at startup too. Both are normal. Read past them and look for the `TOOL` lines.
