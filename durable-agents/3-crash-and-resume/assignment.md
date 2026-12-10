@@ -277,7 +277,7 @@ That distinction is the whole of the next section.
 
 ## 8. At least once
 
-Durable execution does not repeat completed steps. A step that was *interrupted* is a different case: the platform cannot know how far it got, so it runs it again. A Dapr activity therefore runs **at least once**, not exactly once — and a tool with a side effect has to be written for that.
+Durable execution does not repeat completed steps. A step that was *interrupted* is a different case: the platform cannot know how far it got, so it runs it again. A workflow activity therefore runs **at least once**, not exactly once — and a tool with a side effect has to be written for that.
 
 `order_repair` is this demo's example, and the demo is written to survive it. Its order ID is *derived* from the fault rather than generated:
 
