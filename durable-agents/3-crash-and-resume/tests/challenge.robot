@@ -69,7 +69,7 @@ ${DEV_RUN}          exec diagrid dev run -f dev-crash-recovery.yaml --approve
 # 10 or more are clamped to 9 by the demo, which is why the page gives the range as 1 to 9.
 ${POST_ARMED_RUN}    curl -s -X POST localhost:5601/crash/run -H "Content-Type: application/json" -d '{"id": "fault-4471", "prompt": "Hull plating alarm on deck 7", "kill_after_seconds": 4}'
 # Run while the app is down: the workflow is in the project, not in the app.
-${LIST_RUNS}        diagrid workflow list --id damage-control
+${LIST_RUNS}        diagrid workflow list --id damage-control -o json | jq -rRs 'fromjson? // [] | .[] | .workflowId + "  " + .status + "  " + .startAt[11:19]'
 # The second POST: same ID, nothing armed. It must attach to the finished run rather than start a
 # second one, and hand back the answer that run recorded.
 # Piped through jq, as the page prints it: `result` is a large nested object in every framework,
@@ -178,7 +178,10 @@ The Unfinished Run Is In The Project
     ...    time a slow CI runner gets here another worker could in principle have taken it. The ID
     ...    being listed at all, with no app up, is the durable fact.
     ${runs}=    Assert Command Output Contains    ${LIST_RUNS}    ${INSTANCE_ID}
-    Should Contain    ${runs.stdout}    ${APP_ID}
+    # The page's listing is `-o json` through jq, because the CLI's table is three times the width
+    # of the lab's terminal. `APP ID` is the table's first column heading, so finding it here would
+    # mean the pipeline fell back to the table and the page is quoting output nobody gets.
+    Should Not Contain    ${runs.stdout}    APP ID
 
 The Run Resumes And Reaches The Last Tool
     [Documentation]    The page's section 6: post nothing, and the scheduler hands the unfinished

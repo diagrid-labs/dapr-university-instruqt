@@ -129,18 +129,19 @@ Everything the officer had done is gone from this sandbox: the process that held
 The **Diagrid CLI** window is free now, so ask the project directly:
 
 ```bash,run
-diagrid workflow list --id damage-control
+diagrid workflow list --id damage-control -o json | jq -rRs 'fromjson? // [] | .[] | .workflowId + "  " + .status + "  " + .startAt[11:19]'
 ```
 
 ```text,nocopy
-APP ID            WORKFLOW ID                NAME                                     START AT                          END AT                            STATUS       VERIFICATION STATUS
-damage-control    graph-6c190342-281c6199    dapr.langgraph.DamageControl.workflow    2026-12-04T16:23:33.249172000Z    2026-12-04T16:23:48.587433000Z    completed
-damage-control    fault-4471                 dapr.langgraph.DamageControl.workflow    2026-12-04T16:26:30.519714236Z                                      running
+graph-6c190342-281c6199  completed  16:23:33
+fault-4471  running  16:26:30
 ```
+
+**The `jq` half is there for the window, not for the lesson.** `diagrid workflow list` prints a table nearly 200 characters wide, and this terminal is a third of your screen, so every row would wrap three times. `-o json` asks for the same answer as JSON, and `jq` prints one line per run: its ID, its status, and the time it started.
 
 **Two rows, because both labs' apps are the same agent.** The first is the deck 7 run you made on the previous lab, which finished: both demos register as `damage-control`, so the project files their runs together and the one project carries the whole track. Yours carry whatever IDs and timestamps your own runs got, and they may come back in either order.
 
-The row that matters here is the second one. A start time, no end time, and a status of `running` — for a run whose worker died a minute ago. Nothing is executing it; it is simply unfinished, and it will stay unfinished until something connects that can carry on.
+The row that matters here is the second one: a status of `running`, for a run whose worker died a minute ago. Nothing is executing it; it is simply unfinished, and it will stay unfinished until something connects that can carry on.
 
 Now open the **Diagrid Console** tab, go to **Agents**, select `damage-control` and scroll down to **Agent workflows**. `fault-4471` is in that list, and it has not completed. Select it to see what the project recorded before the app died — how much of the run is drawn there while it is still unfinished is something you'll find out by looking, and the listing above is the same fact in a form that is certain either way.
 

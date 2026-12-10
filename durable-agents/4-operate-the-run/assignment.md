@@ -90,16 +90,15 @@ Either way, wait for the line you've waited for twice already before you run any
 You met this command on the last lab, where it was the one piece of evidence that didn't need the Console — the unfinished run, listed while nothing at all was running. Use the **curl** window this time; the app has the other one:
 
 ```bash,run
-diagrid workflow list --id damage-control
+diagrid workflow list --id damage-control -o json | jq -rRs 'fromjson? // [] | .[] | .workflowId + "  " + .status + "  " + .startAt[11:19]'
 ```
 
 ```text,nocopy
-APP ID            WORKFLOW ID                NAME                                     START AT                          END AT                            STATUS       VERIFICATION STATUS
-damage-control    graph-6c190342-281c6199    dapr.langgraph.DamageControl.workflow    2026-12-04T16:23:33.249172000Z    2026-12-04T16:23:48.587433000Z    completed
-damage-control    fault-4471                 dapr.langgraph.DamageControl.workflow    2026-12-04T16:26:30.519714236Z    2026-12-04T16:27:58.104882911Z    completed
+graph-6c190342-281c6199  completed  16:23:33
+fault-4471  completed  16:26:30
 ```
 
-The same two rows as on the last lab, and `fault-4471` has finished since: an end time and a status of `completed`. The other one is lab 2's run, still on the books because both demos register as the same agent. Your IDs and timestamps are your own, and `NAME` carries your framework.
+The same two rows as on the last lab — ID, status, start time, as `jq` printed them there — and `fault-4471` is `completed` where it was `running`. The other one is lab 2's run, still on the books because both demos register as the same agent. Your IDs and times are your own.
 
 > [!IMPORTANT]
 > **`--id` is the app ID, not the run's.** Every `diagrid workflow` command uses `--id` for the identity that owns the run — here `damage-control`. The run's own ID goes somewhere else in each command, and the next one puts it first, with no flag at all. Getting these two the wrong way round is the mistake this command set invites.
@@ -114,7 +113,9 @@ diagrid workflow list --id damage-control --status pending,stalled
 No workflow executions found in project "meridian-repair" that match the selection filters
 ```
 
-**Read that line carefully, because it looks like an error and isn't one.** It is an empty result: no run of this app matches the filter. The command exits `0`, and your own project name is in the middle of it. You'll see it again at the end of this lab.
+**Read that line carefully, because it looks like an error and isn't one.** It is an empty result: no run of this app matches the filter. The command exits `0`, and your own project name is in the middle of it.
+
+That call is the bare command, with no `jq` after it, and deliberately so: an empty result is that sentence rather than JSON, so there would be nothing for `jq` to format. It is also the only listing on this page short enough to read as it comes.
 
 Nothing is pending or stalled here, which is the healthy answer.
 
@@ -175,13 +176,13 @@ curl -s -X POST localhost:5601/crash/run -H "Content-Type: application/json" -d 
 The bridge decides deck 3 was a sensor glitch and nobody should be paying a model to think about it. Find the run:
 
 ```bash,run
-diagrid workflow list --id damage-control --status running
+diagrid workflow list --id damage-control --status running -o json | jq -rRs 'fromjson? // [] | .[] | .workflowId + "  " + .status + "  " + .startAt[11:19]'
 ```
 
-`fault-3188` should be there, with no end time.
+`fault-3188` should be there, with a status of `running`.
 
 > [!NOTE]
-> **An empty list means the run has already finished.** Nothing is broken — this is the one place on the page where stopping to read costs you the thing you were about to do. Post another one under a new ID: change `fault-3188` to `fault-3189` everywhere in this section and the next, and run the blocks back to back this time.
+> **No output at all means the run has already finished.** Nothing is broken — this is the one place on the page where stopping to read costs you the thing you were about to do. Post another one under a new ID: change `fault-3188` to `fault-3189` everywhere in this section and the next, and run the blocks back to back this time.
 
 Stop it:
 
@@ -206,10 +207,10 @@ Here the run's ID is `--instance-id`, because `--id` is already the app.
 Check what the project says now:
 
 ```bash,run
-diagrid workflow list --id damage-control --status terminated
+diagrid workflow list --id damage-control --status terminated -o json | jq -rRs 'fromjson? // [] | .[] | .workflowId + "  " + .status + "  " + .startAt[11:19]'
 ```
 
-`fault-3188` is `terminated` and has an end time. **A terminated run has finished for good.** It can't be resumed and it won't pick up where it was if a worker reconnects, which is what makes it different from the crashed run on the last lab. What it keeps is its history: everything the run had recorded up to the moment it was stopped is still there.
+`fault-3188` comes back as `terminated`. If nothing comes back, the stop hasn't landed yet — run it again. **A terminated run has finished for good.** It can't be resumed and it won't pick up where it was if a worker reconnects, which is what makes it different from the crashed run on the last lab. What it keeps is its history: everything the run had recorded up to the moment it was stopped is still there.
 
 Meanwhile, the request that was waiting in the background got an answer. Read the file it wrote:
 
@@ -293,12 +294,12 @@ Watch the **Diagrid CLI** window while it runs: the `TOOL` lines you see are the
 Then list both:
 
 ```bash,run
-diagrid workflow list --id damage-control
+diagrid workflow list --id damage-control -o json | jq -rRs 'fromjson? // [] | .[] | .workflowId + "  " + .status + "  " + .startAt[11:19]'
 ```
 
 Four runs now: lab 2's, completed long since; `fault-4471`, completed; `fault-3188`, terminated; and `fault-3188-rerun`, running and then completed. Open the **Diagrid Console** tab and refresh the **Agent workflows** list for `damage-control` to see the same four.
 
-**The rerun is listed with the original's `START AT`**, not the time you ran the command. That keeps the pair next to each other when the list is sorted by start time, so don't go looking for the rerun at the bottom.
+**The rerun is listed with the original's start time**, not the time you ran the command. That is why the two sit next to each other in the list rather than the rerun landing at the end.
 
 ![A RUNNING run either completes to COMPLETED or, when you terminate it, goes to TERMINATED. A rerun from TERMINATED starts RUNNING again as a new execution. Purging takes either terminal state to PURGED, and its history goes with it, and the step graph drawn from it.](https://www.diagrid.io/university-images/durable-agents/4-operate-the-run/lifecycle-v1.png)
 
@@ -313,7 +314,7 @@ diagrid workflow purge --id damage-control --instance-id fault-4471 --yes
 Purging one named run doesn't stop to ask you to confirm, so `--yes` makes no difference to this command. It's kept so that the command can never stop and wait for you, wherever you reuse it. The bulk purge at the end of this section *does* ask, and has a flag of its own for it.
 
 ```bash,run
-diagrid workflow list --id damage-control
+diagrid workflow list --id damage-control -o json | jq -rRs 'fromjson? // [] | .[] | .workflowId + "  " + .status + "  " + .startAt[11:19]'
 ```
 
 `fault-4471` is not in the list any more. Open the **Diagrid Console** tab and refresh the **Agent workflows** list for `damage-control`: it's not there either, and neither is the step graph you spent the last lab reading.
@@ -331,16 +332,10 @@ diagrid workflow purge --bulk --id damage-control --status completed,terminated,
 `--bulk` purges every run matching the filters instead of one named instance, `--approve` is the bulk form's `--yes`, and `--status` names the four states a run can finish in — `completed`, `terminated`, `failed` and `canceled`, which is the same thing as saying "every run that has finished". Then ask what's left:
 
 ```bash,run
-diagrid workflow list --id damage-control
+diagrid workflow list --id damage-control -o json | jq -rRs 'fromjson? // [] | .[] | .workflowId + "  " + .status + "  " + .startAt[11:19]'
 ```
 
-With nothing left behind, that is the line from section 2 again:
-
-```text,nocopy
-No workflow executions found in project "meridian-repair" that match the selection filters
-```
-
-An empty result, exit code `0`, and not an error. The officer's work for this track is off the books.
+Nothing comes back at all: there are no runs left under this agent for `jq` to print, and the command still exits `0`. Underneath it is the same empty result you read in section 2 — not an error. The officer's work for this track is off the books.
 
 <details>
    <summary><b>If something is still listed</b></summary>
