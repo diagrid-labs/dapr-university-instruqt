@@ -29,13 +29,21 @@ Documentation     Drift test for durable-agents page 4, the closing page. The su
 ...               reads them back out, reruns from the lowest, and checks the three claims
 ...               section 4 makes about it.
 ...
-...               **One risk in it is known and deliberately not papered over.** CI's terminate
-...               often lands after the deck 3 run has finished on its own (see the terminate
-...               test below), so the rerun here may act on a `completed` run rather than a
-...               `terminated` one. If that is refused, the suite goes red -- and that is a real
-...               finding about the command, not a flake to silence: the page tells a learner to
-...               rerun a run they stopped, and whether the API minds which terminal state it is
-...               in is worth knowing.
+...               **It waits for the run to reach a terminal state first, and that wait is not
+...               optional.** The first CI run of this keyword, without it, failed on every
+...               framework with "Unable to rerun workflow: the workflow is stalled, so this
+...               operation is refused ... the code version does not match the history: 1 != 0".
+...               The rerun was being sent while the run was still settling: `terminate` only
+...               enqueues a terminate, as the keyword below says, and this suite deliberately
+...               does not wait for `terminated` there, so without a wait of its own the rerun
+...               lands on a workflow that is neither running nor finished.
+...
+...               Measured on a developer machine on 2026-12-10, in a throwaway project: three
+...               reruns, all accepted, each sent after the run was listed in a terminal state.
+...               One of those three had the app stopped and started again between the terminate
+...               and the rerun, which rules out the restart this suite does between page 3 and
+...               page 4 as the cause. `${LIST_FINISHED}` is the same wait, and the same
+...               reasoning, that `The Purged Runs Are Gone` already uses two keywords down.
 ...
 ...               **This suite runs after the page 3 suite, in the same leg, and it ends by
 ...               purging what page 3 created.** It asserts on `fault-4471`, which page 3's test
@@ -308,6 +316,10 @@ The Terminated Run Is Rerun From Its First Event
     ...    `eventId` 1 being the run's first step is asserted rather than assumed. The page tells
     ...    the learner that starting there does the whole job again, which is only true if the
     ...    numbering starts where this says it does.
+    # However it ended -- terminated by the line above, or completed on its own, which is what CI
+    # usually gets. Not an assertion about which: a rerun is refused on a workflow that is still
+    # settling, and this is the wait that keeps the suite off that edge. See the suite docs.
+    Wait Until Command Output Contains    ${LIST_FINISHED}    ${DECK3_RUN_ID}    ${TERMINAL_TIMEOUT}
     ${events}=    Assert Command Output Contains    ${GET_DECK3_EVENTS}    TaskScheduled
     ${ids}=    Get Regexp Matches    ${events.stdout}    eventId: "([0-9]+)"    1
     Should Not Be Empty    ${ids}
