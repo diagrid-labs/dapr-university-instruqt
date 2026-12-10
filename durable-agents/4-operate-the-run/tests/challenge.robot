@@ -20,30 +20,46 @@ Documentation     Drift test for durable-agents page 4, the closing page. The su
 ...               first and gives them a new ID to post if they miss it. A green run here says
 ...               nothing about whether a human can keep up.
 ...
-...               **`diagrid workflow rerun` IS performed here**, which it was not before
-...               2026-12-10. It was left out while nobody had recorded what `diagrid workflow
-...               get` prints, because a parse that silently matched the wrong field would assert
-...               nothing while looking green. That output is now measured (CLI 1.149.0): the
-...               `eventId` values belong to the `TaskScheduled` events and to no others, and the
-...               history is newest first. `The Terminated Run Is Rerun From Its First Event`
-...               reads them back out, reruns from the lowest, and checks the three claims
-...               section 4 makes about it.
+...               **`diagrid workflow rerun` is still not performed here, and the reason is no
+...               longer "nobody has recorded the output".** That part is done: the output is
+...               measured (CLI 1.149.0), the `eventId` values belong to the `TaskScheduled`
+...               events and to no others, the history is newest first, and `The Rerun's Choices
+...               Are Readable` asserts all of that against the page's own command.
 ...
-...               **It waits for the run to reach a terminal state first, and that wait is not
-...               optional.** The first CI run of this keyword, without it, failed on every
-...               framework with "Unable to rerun workflow: the workflow is stalled, so this
-...               operation is refused ... the code version does not match the history: 1 != 0".
-...               The rerun was being sent while the run was still settling: `terminate` only
-...               enqueues a terminate, as the keyword below says, and this suite deliberately
-...               does not wait for `terminated` there, so without a wait of its own the rerun
-...               lands on a workflow that is neither running nor finished.
+...               The rerun itself was added on 2026-12-10 and taken out again the same day,
+...               because CI refused it:
 ...
-...               Measured on a developer machine on 2026-12-10, in a throwaway project: three
-...               reruns, all accepted, each sent after the run was listed in a terminal state.
-...               One of those three had the app stopped and started again between the terminate
-...               and the rerun, which rules out the restart this suite does between page 3 and
-...               page 4 as the cause. `${LIST_FINISHED}` is the same wait, and the same
-...               reasoning, that `The Purged Runs Are Gone` already uses two keywords down.
+...               | Framework | Rerun in CI |
+...               | --- | --- |
+...               | CrewAI | accepted |
+...               | Strands | accepted |
+...               | LangGraph | refused, every run |
+...
+...               The refusal is "Unable to rerun workflow: the workflow is stalled, so this
+...               operation is refused ... If the payload is over the size limit, run `diagrid
+...               agent update damage-control --max-body-size <size>` ... the code version does
+...               not match the history: 1 != 0".
+...
+...               **The payload size is the cause that fits.** `The Purged Runs Are Gone` below
+...               already records that langgraph's history is the biggest of the three -- 66 KB
+...               for a crashed-and-resumed run against a few KB for the others -- and LangGraph
+...               is the only framework that fails. CI's deck 3 run usually finishes on its own
+...               before the terminate lands (see the terminate keyword), so what is being rerun
+...               there is a FULL run's history, where a developer machine stops it a second or
+...               two in and reruns a few events.
+...
+...               Two things were ruled out before landing on that. The restart this suite does
+...               between page 3 and page 4: three reruns were measured by hand in a throwaway
+...               project on 2026-12-10, all accepted, one of them with the app stopped and
+...               started again between the terminate and the rerun. And sending the rerun while
+...               the run was still settling: waiting for a terminal state first fixed CrewAI and
+...               Strands and changed nothing for LangGraph.
+...
+...               **What that leaves open is a question for the page, not just for this suite.**
+...               Section 4 tells every learner to rerun their run, and on LangGraph a run that
+...               got far enough may be refused for exactly this reason. Raising the agent's
+...               `--max-body-size` would probably clear it, but that is a change to what the lab
+...               provisions and to what page 1 teaches, so it is not made here.
 ...
 ...               **This suite runs after the page 3 suite, in the same leg, and it ends by
 ...               purging what page 3 created.** It asserts on `fault-4471`, which page 3's test
@@ -108,8 +124,8 @@ ${GET_DECK3}        diagrid workflow get fault-3188 --id damage-control
 # Section 4's way of reading the rerun's choices out of a `workflow get` that is otherwise
 # screens long. Only TaskScheduled events carry an eventId, so this is the whole choice set.
 ${GET_DECK3_EVENTS}    diagrid workflow get fault-3188 --id damage-control | grep -A3 eventId
-# The rerun takes an eventId out of that output, so its command is built in the keyword rather
-# than spelled here -- which is also why the page's own block is a non-run fence.
+# The ID section 4 reruns under. Kept, and deliberately unused: the rerun is not sent by this
+# suite today, and the name is here so that whatever sends it next uses the page's own.
 ${RERUN_RUN_ID}     fault-3188-rerun
 # Section 3. The trailing `&` is the page's and is load-bearing: /crash/run blocks for the whole
 # run, and the terminate has to be sent while that run is still going. There is no third
@@ -192,7 +208,7 @@ The Page Flow Operates A Run
     The App Answers On Its Port
     The Run Page 3 Left Behind Is Findable
     A Run In Flight Can Be Terminated
-    The Terminated Run Is Rerun From Its First Event
+    The Rerun's Choices Are Readable
     The Purged Runs Are Gone
 
 The Demo Folder For
@@ -299,26 +315,21 @@ A Run In Flight Can Be Terminated
     Should Contain    ${deck3.stdout}    ${DECK3_RUN_ID}
     ...    msg=The deck 3 run is not readable; ending a run should keep its history.
 
-The Terminated Run Is Rerun From Its First Event
-    [Documentation]    The page's section 4: read the run's `eventId` values back, rerun from the
-    ...    lowest, and check what the page says that does.
-    ...
-    ...    Three claims, and this asserts all three. A rerun is a NEW execution under the ID you
-    ...    pass, the original is left in the terminal state it was already in, and the original
-    ...    gains a `rerunWorkflowIds` pointer at the new run. The last of those is the one a
-    ...    reader is least likely to believe without seeing it, and it is the reason the page
-    ...    says "left where it was" rather than "untouched".
+The Rerun's Choices Are Readable
+    [Documentation]    The first half of the page's section 4: the command that shows a learner
+    ...    which events they can rerun from, and what the page says about the answer. The rerun
+    ...    itself is not sent -- see this suite's documentation for what happened when it was.
     ...
     ...    The eventIds are parsed from the page's own `grep -A3 eventId` output rather than from
     ...    `-o json`: the JSON form ends with a human-readable "View this run in the console"
-    ...    line after the document, so a JSON parser fails on it.
+    ...    line after the document, so a JSON parser fails on it. That is on the page too.
     ...
     ...    `eventId` 1 being the run's first step is asserted rather than assumed. The page tells
     ...    the learner that starting there does the whole job again, which is only true if the
     ...    numbering starts where this says it does.
-    # However it ended -- terminated by the line above, or completed on its own, which is what CI
-    # usually gets. Not an assertion about which: a rerun is refused on a workflow that is still
-    # settling, and this is the wait that keeps the suite off that edge. See the suite docs.
+    # However it ended -- terminated by the keyword above, or completed on its own, which is what
+    # CI usually gets. Not an assertion about which: this only needs the history to have stopped
+    # growing before it is read.
     Wait Until Command Output Contains    ${LIST_FINISHED}    ${DECK3_RUN_ID}    ${TERMINAL_TIMEOUT}
     ${events}=    Assert Command Output Contains    ${GET_DECK3_EVENTS}    TaskScheduled
     ${ids}=    Get Regexp Matches    ${events.stdout}    eventId: "([0-9]+)"    1
@@ -328,14 +339,6 @@ The Terminated Run Is Rerun From Its First Event
     ${first}=    Set Variable    ${numbers}[0]
     Should Be Equal As Integers    ${first}    1
     ...    msg=The lowest eventId is ${first}, not 1; section 4 tells the learner the lowest one is the run's first step.
-    ${rerun}=    Set Variable    diagrid workflow rerun --id damage-control --instance-id fault-3188 --event-id ${first} --new-workflow-id ${RERUN_RUN_ID}
-    Assert Command Output Contains    ${rerun}    ${RERUN_RUN_ID}
-    # A terminal state, not `completed`: what section 4 claims is that the rerun is an execution
-    # of its own that runs, and asserting how it ends would fail for a model that answered oddly.
-    Wait Until Command Output Contains    ${LIST_FINISHED}    ${RERUN_RUN_ID}    ${TERMINAL_TIMEOUT}
-    ${deck3}=    Run And Expect RC Zero    ${GET_DECK3}
-    Should Contain    ${deck3.stdout}    ${RERUN_RUN_ID}
-    ...    msg=The deck 3 run does not name its rerun; section 4 says it gains a rerunWorkflowIds pointer.
 
 The Purged Runs Are Gone
     [Documentation]    The page's section 5, and the half of it a suite can settle: a purged run

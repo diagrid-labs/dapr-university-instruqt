@@ -125,12 +125,26 @@ now instead of describing it. What the capture changed on the page:
 - A terminated run has no `output` line in its `execution` block at all, which is the same fact
   section 3's `null` reports.
 
-**The rerun: DONE, same session.** All three of the page's claims held: `fault-3188-rerun` appeared
-as an execution of its own, `fault-3188` stayed `terminated` with its history, and the app worked
-through the whole deck 3 fault again, filing `RO-0984`. Two things the page did not say and now
-does: the original gains a **`rerunWorkflowIds`** list naming the rerun, and the rerun is listed
-with the **original's `START AT`**. `The Terminated Run Is Rerun From Its First Event`, in this
-page's suite, asserts the three claims on every CI run.
+**The rerun: DONE by hand, and it opened a new question.** All three of the page's claims held on
+a developer machine: `fault-3188-rerun` appeared as an execution of its own, `fault-3188` stayed
+`terminated` with its history, and the app worked through the whole deck 3 fault again, filing
+`RO-0984`. Two things the page did not say and now does: the original gains a
+**`rerunWorkflowIds`** list naming the rerun, and the rerun is listed with the **original's
+`START AT`**.
+
+**But CI refuses the rerun on LangGraph, every time**, with "the workflow is stalled ... If the
+payload is over the size limit, run `diagrid agent update damage-control --max-body-size <size>`".
+CrewAI and Strands are accepted. LangGraph's history is the biggest of the three — 66 KB for a
+crashed-and-resumed run against a few KB for the others — and CI reruns a *full* run's history
+where a developer machine reruns a handful of events from a run stopped two seconds in. **Section
+4 tells every learner to rerun their run, so this is a page question, not only a CI one:** a
+LangGraph learner whose run got far enough may meet the same refusal. Raising the agent's
+`--max-body-size` would probably clear it, but that changes what the lab provisions and what page
+1 teaches, so nothing has been changed for it yet.
+
+This page's suite therefore asserts the *choices* — `The Rerun's Choices Are Readable` — and does
+not send the rerun. The reasoning, and the two causes that were ruled out first, are in that
+suite's documentation.
 
 **The terminate and the purge, with their own output.** Neither is quoted on the page: section 3
 checks the terminate landed with `diagrid workflow list --status terminated` rather than by reading
