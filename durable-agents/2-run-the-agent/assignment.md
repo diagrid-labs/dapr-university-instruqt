@@ -148,9 +148,13 @@ Your app logs this line once, just after `READY:` and before the first `TOOL` li
 == APP - damage-control == No state store configured for runner 'damage-control': conversation history is kept in this process only and will not survive a restart or be shared between replicas. Add a Dapr state component named 'agent-memory' (or pass state_store) for durable history.
 ```
 
-It's the SDK's own line and **it is true**, but it isn't about what this track teaches. It is about **conversation history between runs** — what the officer would remember of an earlier conversation that shared its session. Nothing here configures that, so it lives in the process and dies with it.
+It comes from the Strands SDK, and **it is accurate**. It is just not about the thing this track is teaching.
 
-One run's own progress is a different thing. It lives in the workflow, which is durable whether any history is stored or not, and the next lab is where you watch a run outlive the process that was executing it. The warning turns up there too, in a different place, and that page explains why.
+What it's about is **conversation history**: what the officer would remember, in a later run, of what was said in an earlier one. This track never sets that up, so each run starts with a clean slate and nothing the officer remembers outlives the app process. That costs you nothing here, because every run in these four labs reports one fault and ends.
+
+**How far a single run has got is a different thing, and that is the part Diagrid keeps.** It's recorded as the run's workflow, whether a conversation history store exists or not. The next lab is where you kill the app in the middle of a run and watch it carry on regardless.
+
+You'll see this same warning again on that lab, printed at a different moment in the log, and that page explains why it moves.
 
 CrewAI and LangGraph don't print it. Only Strands keeps conversation history this way.
 

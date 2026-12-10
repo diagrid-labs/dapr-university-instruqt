@@ -125,15 +125,19 @@ Use the **Editor** tab to look at the folders under `durable-agents`:
 
 Pick the one you'd reach for in your own work. If you have no preference, LangGraph is a fine place to start.
 
-> [!IMPORTANT]
-> **Changing your mind later costs you the runs you've made.** All three versions register as the same `damage-control` agent, which is what lets every page give you one set of commands — but it also means a second framework's runs land in the same list as the first's, told apart only by the framework in their workflow name. If you do want to switch, delete the agent and create it again first, so the next one starts from a clean registration:
+> [!NOTE]
+> **You can change your mind later. Here's what to know first.**
+>
+> Because all three versions connect as the one `damage-control` agent, a framework you switch to files its runs under that same name, alongside the ones you already made. Nothing breaks. The runs just share a list, and the only thing telling them apart is the framework's name inside each run's own name.
+>
+> If you'd rather start the new framework with an empty list, delete the agent and create it again:
 >
 > ```bash
 > diagrid agent delete damage-control --wait --yes
 > diagrid agent create damage-control --wait
 > ```
 >
-> **The delete takes that agent's workflow runs with it.** Read anything in the Console you still want to see *before* you run it, not after. Moving between the two demos of the *same* framework needs none of this: that is the same framework under the same name, and labs 3 and 4 depend on the runs lab 2 leaves behind.
+> **Deleting the agent deletes every run recorded under it**, in the Console as well as the CLI, and that can't be undone. Labs 3 and 4 work with runs that lab 2 leaves behind, so if you do this, do it between labs and not in the middle of one.
 
 ---
 
