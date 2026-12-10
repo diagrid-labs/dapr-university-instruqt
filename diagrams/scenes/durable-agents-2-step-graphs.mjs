@@ -5,7 +5,7 @@
 // own."
 //
 // Elements, with each name as it appears in the assignment and the demo
-// (diagrid-labs/university-labs at a4d93a7, folder durable-agents/, the commit
+// (diagrid-labs/university-labs at f5af912, folder durable-agents/, the commit
 // durable-agents/versions.hcl pins). The step names and the three totals are the
 // ones section 5 lists, measured live from the Console in Part A
 // (docs/research/2026-12-07-durable-agents-part-a-findings.md, section 2):
