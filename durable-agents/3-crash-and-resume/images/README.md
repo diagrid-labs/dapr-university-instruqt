@@ -18,7 +18,7 @@ owner task rather than something CI or a drift test can produce.
 
 | File | What it shows | Where it goes on the page |
 | --- | --- | --- |
-| `execution-unfinished.png` | The execution `fault-4471` **while the app is dead**: in the Agent workflows list, not completed, and its step graph drawn as far as the run got. | Section 5, under "This is the part a local Redis can't show you". |
+| `execution-unfinished.png` | The execution `fault-4471` **while the app is dead**: in the Agent workflows list, not completed, and its step graph drawn as far as the run got. | Section 5, under "This is the part a local state store alone can't show you". |
 | `step-graph-resumed-crewai.png` | The same execution **after** the restart, completed, CrewAI. | Section 7, inside the CrewAI `<details>`. |
 | `step-graph-resumed-langgraph.png` | The same, LangGraph. | Section 7, inside the LangGraph `<details>`. |
 | `step-graph-resumed-strands.png` | The same, Strands. | Section 7, inside the Strands `<details>`. |
@@ -60,7 +60,7 @@ Settle these while the capture is being taken, and amend the page with what they
 3. **Is the partial step graph drawn at all before the restart**, and does it stop at the slow
    tool? Section 5 deliberately doesn't say — it tells the learner to look and leans on the CLI
    listing for the fact that must hold either way, because a learner who opens a blank panel at
-   "the part a local Redis can't show you" is stranded at the page's best moment. This is the
+   "the part a local state store alone can't show you" is stranded at the page's best moment. This is the
    question whose answer most improves the page.
 4. **Does the slow step's duration span the downtime** — the crash, the time the app was down and
    the ten seconds of the second attempt — or does it show only the second attempt? The page says

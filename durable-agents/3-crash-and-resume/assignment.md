@@ -144,7 +144,7 @@ The row that matters here is the second one. A start time, no end time, and a st
 
 Now open the **Diagrid Console** tab, go to **Agents**, select `damage-control` and scroll down to **Agent workflows**. `fault-4471` is in that list, and it has not completed. Select it to see what the project recorded before the app died — how much of the run is drawn there while it is still unfinished is something you'll find out by looking, and the listing above is the same fact in a form that is certain either way.
 
-**This is the part a local Redis can't show you.** A crashed agent on a developer machine leaves you with a terminal that stopped and a store you'd have to read by hand to find out whether anything survived. Here the unfinished run is a thing you can look at, by the name you gave it, while nothing at all is running — and section 7 comes back to this same execution once it has finished.
+**This is the part a local state store alone can't show you.** A crashed agent on a developer machine leaves you with a terminal that stopped and a store you'd have to read by hand to find out whether anything survived. Here the unfinished run is a thing you can look at, by the name you gave it, while nothing at all is running — and section 7 comes back to this same execution once it has finished.
 
 ## 6. Restart the app
 
