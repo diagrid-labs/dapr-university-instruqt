@@ -164,7 +164,7 @@ diagrid dev run -f dev-crash-recovery.yaml --approve
 
 The second `TOOL 2` line reads differently from the first because nothing is armed this time. The value you sent lived in the memory of the process that died, so the restarted app read none and armed nothing — and the tool offers you a manual crash instead: `POST /crash/kill`, which kills the process on the spot. You don't need it here.
 
-**That is the lesson, and it's arithmetic.** Count the `TOOL` lines across both runs, the one that died and the one that finished. Both are in the **Diagrid CLI** window — the first app's lines and the second's are in the same scrollback, one after the other:
+**Count the `TOOL` lines across both runs — the one that died and the one that finished — and you can see exactly which work was repeated and which wasn't.** Both sets are in the **Diagrid CLI** window, the first app's and the second's in the same scrollback, one after the other:
 
 | Tool | Times it ran | Why |
 | --- | --- | --- |
@@ -200,11 +200,11 @@ Read only the fresh case and you'd conclude the warning marks the start of a run
 <details>
    <summary><b>LangGraph: if you see TOOL 1 twice</b></summary>
 
-If the arithmetic above comes out as `TOOL 1` **twice** rather than once, nothing is broken and the test for it is working. Here is what happened.
+If your count comes out as `TOOL 1` **twice** rather than once, nothing is broken and the test for it is working. Here is what happened.
 
 The prompt asks the officer to call one tool at a time, but a model is free to ask for two in one turn. LangGraph runs every tool call in the model's last message inside one `tools` node, and one graph node is **one durable step**. So two tools in one turn sit in a single activity, and a crash inside the second takes the first down with it: when the run resumes, that one step runs again and both tools run with it.
 
-Durable execution did exactly what it promises — it re-ran the step that was interrupted, and only that step. What changed is that the step held two tools instead of one, so the arithmetic reads differently. It is also precisely why `order_repair` is written the way section 8 describes.
+Durable execution did exactly what it promises — it re-ran the step that was interrupted, and only that step. What changed is that the step held two tools instead of one, so the count comes out differently. It is also precisely why `order_repair` is written the way section 8 describes.
 
 This follows from the graph and nothing else. The node is the unit of durability, so however many tools the model asks for in one turn, they sit in one step together.
 
