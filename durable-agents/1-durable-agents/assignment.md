@@ -125,6 +125,16 @@ Use the **Editor** tab to look at the folders under `durable-agents`:
 
 Pick the one you'd reach for in your own work. If you have no preference, LangGraph is a fine place to start.
 
+> [!IMPORTANT]
+> **Changing your mind later costs you the runs you've made.** All three versions register as the same `damage-control` agent, which is what lets every page give you one set of commands — but it also means a second framework's runs land in the same list as the first's, told apart only by the framework in their workflow name. If you do want to switch, delete the agent and create it again first, so the next one starts from a clean registration:
+>
+> ```bash
+> diagrid agent delete damage-control --wait --yes
+> diagrid agent create damage-control --wait
+> ```
+>
+> **The delete takes that agent's workflow runs with it.** Read anything in the Console you still want to see *before* you run it, not after. Moving between the two demos of the *same* framework needs none of this: that is the same framework under the same name, and labs 3 and 4 depend on the runs lab 2 leaves behind.
+
 ---
 
 The officer has a name and somewhere to work; nothing has run yet. You created a Diagrid account, logged the CLI in, and created the project and the agent that the rest of this track uses.

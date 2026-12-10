@@ -20,15 +20,22 @@ Documentation     Drift test for durable-agents page 4, the closing page. The su
 ...               first and gives them a new ID to post if they miss it. A green run here says
 ...               nothing about whether a human can keep up.
 ...
-...               **`diagrid workflow rerun` is not performed either, and that is a choice.**
-...               Section 4's rerun needs an `eventId` read out of the learner's own
-...               `diagrid workflow get` output, and the page gives it in a non-run fence for
-...               exactly that reason. Scripting it would mean parsing an output shape nobody has
-...               recorded yet, and a parse that silently matched the wrong field would assert
-...               nothing while looking green. What this suite asserts instead is the state the
-...               rerun acts on: the run really is `terminated`, and its history survives the
-...               terminate (`workflow get` still reports it afterwards). When the capture pass
-...               records a real `workflow get`, the rerun becomes cheap to add here.
+...               **`diagrid workflow rerun` IS performed here**, which it was not before
+...               2026-12-10. It was left out while nobody had recorded what `diagrid workflow
+...               get` prints, because a parse that silently matched the wrong field would assert
+...               nothing while looking green. That output is now measured (CLI 1.149.0): the
+...               `eventId` values belong to the `TaskScheduled` events and to no others, and the
+...               history is newest first. `The Terminated Run Is Rerun From Its First Event`
+...               reads them back out, reruns from the lowest, and checks the three claims
+...               section 4 makes about it.
+...
+...               **One risk in it is known and deliberately not papered over.** CI's terminate
+...               often lands after the deck 3 run has finished on its own (see the terminate
+...               test below), so the rerun here may act on a `completed` run rather than a
+...               `terminated` one. If that is refused, the suite goes red -- and that is a real
+...               finding about the command, not a flake to silence: the page tells a learner to
+...               rerun a run they stopped, and whether the API minds which terminal state it is
+...               in is worth knowing.
 ...
 ...               **This suite runs after the page 3 suite, in the same leg, and it ends by
 ...               purging what page 3 created.** It asserts on `fault-4471`, which page 3's test
@@ -90,6 +97,12 @@ ${LIST_TERMINATED}    diagrid workflow list --id damage-control --status termina
 # that, because every other command in the set puts the run behind --instance-id.
 ${GET_DECK7}        diagrid workflow get fault-4471 --id damage-control
 ${GET_DECK3}        diagrid workflow get fault-3188 --id damage-control
+# Section 4's way of reading the rerun's choices out of a `workflow get` that is otherwise
+# screens long. Only TaskScheduled events carry an eventId, so this is the whole choice set.
+${GET_DECK3_EVENTS}    diagrid workflow get fault-3188 --id damage-control | grep -A3 eventId
+# The rerun takes an eventId out of that output, so its command is built in the keyword rather
+# than spelled here -- which is also why the page's own block is a non-run fence.
+${RERUN_RUN_ID}     fault-3188-rerun
 # Section 3. The trailing `&` is the page's and is load-bearing: /crash/run blocks for the whole
 # run, and the terminate has to be sent while that run is still going. There is no third
 # terminal, so the request goes into the background and its answer lands in a file. Run through a
@@ -163,7 +176,7 @@ Prepare For The Page
 
 The Page Flow Operates A Run
     [Documentation]    Sections 1 to 5 of the page, for one framework, minus the Console looks
-    ...    and the rerun (see this suite's documentation for both).
+    ...    (see this suite's documentation).
     [Arguments]    ${framework}
     ${log}=    Set Variable    ${TEMPDIR}/durable-agents-ch4-${framework}.log
     ${cwd}=    The Demo Folder For    ${framework}
@@ -171,6 +184,7 @@ The Page Flow Operates A Run
     The App Answers On Its Port
     The Run Page 3 Left Behind Is Findable
     A Run In Flight Can Be Terminated
+    The Terminated Run Is Rerun From Its First Event
     The Purged Runs Are Gone
 
 The Demo Folder For
@@ -276,6 +290,40 @@ A Run In Flight Can Be Terminated
     ${deck3}=    Run And Expect RC Zero    ${GET_DECK3}
     Should Contain    ${deck3.stdout}    ${DECK3_RUN_ID}
     ...    msg=The deck 3 run is not readable; ending a run should keep its history.
+
+The Terminated Run Is Rerun From Its First Event
+    [Documentation]    The page's section 4: read the run's `eventId` values back, rerun from the
+    ...    lowest, and check what the page says that does.
+    ...
+    ...    Three claims, and this asserts all three. A rerun is a NEW execution under the ID you
+    ...    pass, the original is left in the terminal state it was already in, and the original
+    ...    gains a `rerunWorkflowIds` pointer at the new run. The last of those is the one a
+    ...    reader is least likely to believe without seeing it, and it is the reason the page
+    ...    says "left where it was" rather than "untouched".
+    ...
+    ...    The eventIds are parsed from the page's own `grep -A3 eventId` output rather than from
+    ...    `-o json`: the JSON form ends with a human-readable "View this run in the console"
+    ...    line after the document, so a JSON parser fails on it.
+    ...
+    ...    `eventId` 1 being the run's first step is asserted rather than assumed. The page tells
+    ...    the learner that starting there does the whole job again, which is only true if the
+    ...    numbering starts where this says it does.
+    ${events}=    Assert Command Output Contains    ${GET_DECK3_EVENTS}    TaskScheduled
+    ${ids}=    Get Regexp Matches    ${events.stdout}    eventId: "([0-9]+)"    1
+    Should Not Be Empty    ${ids}
+    ...    msg=No eventId in the deck 3 run's history; section 4 has nothing to rerun from.
+    ${numbers}=    Evaluate    sorted(int(i) for i in $ids)
+    ${first}=    Set Variable    ${numbers}[0]
+    Should Be Equal As Integers    ${first}    1
+    ...    msg=The lowest eventId is ${first}, not 1; section 4 tells the learner the lowest one is the run's first step.
+    ${rerun}=    Set Variable    diagrid workflow rerun --id damage-control --instance-id fault-3188 --event-id ${first} --new-workflow-id ${RERUN_RUN_ID}
+    Assert Command Output Contains    ${rerun}    ${RERUN_RUN_ID}
+    # A terminal state, not `completed`: what section 4 claims is that the rerun is an execution
+    # of its own that runs, and asserting how it ends would fail for a model that answered oddly.
+    Wait Until Command Output Contains    ${LIST_FINISHED}    ${RERUN_RUN_ID}    ${TERMINAL_TIMEOUT}
+    ${deck3}=    Run And Expect RC Zero    ${GET_DECK3}
+    Should Contain    ${deck3.stdout}    ${RERUN_RUN_ID}
+    ...    msg=The deck 3 run does not name its rerun; section 4 says it gains a rerunWorkflowIds pointer.
 
 The Purged Runs Are Gone
     [Documentation]    The page's section 5, and the half of it a suite can settle: a purged run

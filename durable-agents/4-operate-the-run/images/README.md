@@ -2,14 +2,13 @@
 
 The page is written to be followable without them: every command is in the text, with what it does
 and what the Console shows described around it, because page 1 promises a learner who could not
-create an account that they can follow the track by reading it. **The output of most of this page's
-commands is not quoted, though**, and `diagrid workflow get` is the one that hurts: section 4 asks
-the learner to read an `eventId` out of an output the page has never shown them. That is a capture
-job, not a writing job — see "Capture three pieces of evidence as well" below — and page 1's
-sentence has been softened to what this page actually delivers until it is done. The images below
-are an improvement on all of that.
+create an account that they can follow the track by reading it. **The CLI half of this page was
+captured on 2026-12-10**, against CLI 1.149.0 and a real `damage-control` project, so `workflow
+get`, the rerun, the terminate and the listings are now quoted from runs rather than described.
+What is still missing is the Console half. The images below are an improvement on that.
 
-**Nothing on the page links to an image yet, and nothing should until these are live.** The
+**The page links its drawn diagram and nothing else; none of the screenshots below should be
+linked until they are live.** The
 `image-links` CI job fetches every `www.diagrid.io/university-images` URL a lab links to and fails
 unless it answers 200 `image/png`, so a link added before the file is published turns that job red.
 See [Lab images](../../../AGENTS.md#lab-images) for the two-PR order: the `diagridio/v0-website` PR
@@ -68,71 +67,70 @@ Settle these while the capture is being taken, and amend the page with what they
 2. **What does the Executions list show for a terminated run** — a status word, a colour, a marker?
    The page quotes the CLI's `terminated` and says nothing about the Console's rendering of it.
 3. **Does the rerun appear as an execution in its own right in the agent's Executions list**, and is
-   it linked in any way to the run it was started from? Section 4 says they are two executions and
-   that the original is untouched, which follows from the API's own description; whether the Console
-   draws a relationship between them is unmeasured.
+   it linked in any way to the run it was started from? The CLI half is settled: the rerun is its
+   own execution, the original keeps its terminal state and its history, and the original gains a
+   `rerunWorkflowIds` list naming the rerun. All three are on the page and in the suite now.
+   **Whether the Console draws that relationship is still unmeasured**, and so is one oddity worth
+   a look while you are there: the rerun is listed with the *original's* `START AT`, not the time
+   it was started.
 4. **Is a purged run gone from the Executions list immediately**, or does it linger until a refresh?
    Section 5 tells the learner to look and find it gone, which is the moment the page's "what
    purging costs" paragraph rests on. A list that needs a reload first would strand them there.
 5. **What does `diagrid workflow get` actually print?** See below — this is the one that most
    improves the page.
 
-## Three CLI questions to settle in the same session
+## Three CLI questions, two of them now answered
 
 These are not Console questions, but they are the same kind of thing: claims the page needs that
 nothing has measured.
 
-1. **What does `diagrid workflow terminate` print when the instance has already completed?**
+1. **What does `diagrid workflow terminate` print when the instance has already completed?** STILL
+   OPEN. The 2026-12-10 capture terminated a run that was genuinely in flight, which is the case
+   section 3 now quotes (`Operation: terminate` ... `Status: success`), and never sent one to a run
+   that had already finished.
    Section 3's run is unarmed and finishes on its own in 15 to 20 seconds, so a learner who reads
    between the commands will send a terminate to a run that is already done. The page's recovery
    path is to post another one under a new ID, and it is written to work whatever the terminate
    said — but if that command answers with something clear, section 3's `[!NOTE]` should quote it,
    because the message is what the learner will actually be looking at.
-2. **Which operations really need a connected workflow worker?** Section 1 claims it only for the
-   two the page is certain of: starting a run (section 3) and a rerun (section 4), both of which
-   are work that something has to execute. Diagrid's docs make the broader claim that *every*
+2. **Which operations really need a connected workflow worker?** STILL OPEN. Section 1 claims it
+   only for the two the page is certain of: starting a run (section 3) and a rerun (section 4),
+   both of which are work that something has to execute. Diagrid's docs make the broader claim that *every*
    management action is carried out by the worker and that the CLI answers `409 Conflict` with
    `App ID <app-id> has no connected workflow worker. Start the app and retry.` without one. That
    is plausible for terminate and doubtful for **purge**, which deletes recorded state in the
    managed store. Settle it by stopping the app and trying each of terminate, rerun and purge:
    whatever comes back, section 1's opening paragraph can then say exactly which operations the
    check protects.
-3. **Does `diagrid workflow purge` prompt for a single instance?** The page passes `--yes` and
-   explains it as skipping a confirmation. The CLI's help documents the prompt for `--bulk` and
-   offers `-y, --yes` generally; the single form was never run without it. If it does not prompt,
-   the flag is still harmless but the sentence explaining it should go.
+3. **Does `diagrid workflow purge` prompt for a single instance?** ANSWERED on 2026-12-10: **no.**
+   Run without `--yes` and with stdin closed, `diagrid workflow purge --id damage-control
+   --instance-id fault-4471` reported `Status: success` and deleted the run. The page keeps the
+   flag — it costs nothing and makes the command safe to paste anywhere — but no longer says it
+   skips a prompt.
 
-## Capture three pieces of evidence as well
+## Two of the three CLI captures are done
 
-A pasted command output outlives a screenshot and makes a cheap suite assertion possible later,
-which an image never can.
+**`diagrid workflow get`: DONE (2026-12-10, CLI 1.149.0, LangGraph).** Section 2 quotes its shape
+now instead of describing it. What the capture changed on the page:
 
-**`diagrid workflow get`, in full.** Section 2 describes its output rather than quoting it, because
-no run of it has ever been recorded. The page says it carries the run's name, status, timings and a
-history whose events each have an `eventId`, which is what the rerun in section 4 needs — all of it
-from the CLI's own help and Diagrid's docs, none of it from a run. Capture it on a completed run and
-on a terminated one:
+- The answer is three blocks — `execution`, `history`, `verification` — and then a Console link.
+  That trailing link is not JSON, so `-o json | jq` fails on the output; the page's
+  `grep -A3 eventId` is the way round it, and is what the suite parses too.
+- **The history is newest first.** "The lowest one in the history" did not say that, and a learner
+  reading from the top meets the highest `eventId` first.
+- **Only `TaskScheduled` events carry an `eventId`.** The page used to say every event had one.
+  `TaskCompleted`, `ExecutionStarted`, `ExecutionTerminated` and `ExecutionCompleted` have none.
+- A run stopped a couple of seconds in had four of them, `1` to `4`, and `eventId: "1"` is the
+  run's first step — so starting there does the whole job again, which is what the page claims.
+- A terminated run has no `output` line in its `execution` block at all, which is the same fact
+  section 3's `null` reports.
 
-```bash
-diagrid workflow get fault-4471 --id damage-control
-diagrid workflow get fault-3188 --id damage-control
-```
-
-Then quote the relevant part on the page, and record **which `eventId` a learner should pick to
-start the job over from the beginning** — section 4 currently tells them "the lowest one in the
-history", which is a reasonable reading of an output nobody has seen.
-
-**The rerun, run for real.** Section 4's command is in a non-run fence because it needs an
-`eventId` out of the learner's own output. Run it once and keep the output:
-
-```bash
-diagrid workflow rerun --id damage-control --instance-id fault-3188 --event-id <event-id> --new-workflow-id fault-3188-rerun
-```
-
-Confirm three things the page asserts: a new execution appears under `fault-3188-rerun`,
-`fault-3188` is unchanged, and the app log shows the officer working through the deck 3 fault again.
-With a real `eventId` recorded, the rerun also becomes cheap to add to this page's suite, which
-deliberately leaves it out today.
+**The rerun: DONE, same session.** All three of the page's claims held: `fault-3188-rerun` appeared
+as an execution of its own, `fault-3188` stayed `terminated` with its history, and the app worked
+through the whole deck 3 fault again, filing `RO-0984`. Two things the page did not say and now
+does: the original gains a **`rerunWorkflowIds`** list naming the rerun, and the rerun is listed
+with the **original's `START AT`**. `The Terminated Run Is Rerun From Its First Event`, in this
+page's suite, asserts the three claims on every CI run.
 
 **The terminate and the purge, with their own output.** Neither is quoted on the page: section 3
 checks the terminate landed with `diagrid workflow list --status terminated` rather than by reading
