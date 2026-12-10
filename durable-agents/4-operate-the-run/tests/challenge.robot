@@ -241,6 +241,8 @@ The Run Page 3 Left Behind Is Findable
     ...
     ...    The status column is not asserted on in the unfiltered list -- the `--status completed`
     ...    call is a stronger form of the same claim, because the project does the filtering.
+    ...    The page stopped showing that call on 2026-12-10, as one filter example was enough
+    ...    for a reader; the suite keeps it, because here it is the status assertion.
     Assert Command Output Contains    ${LIST_RUNS}    ${INSTANCE_ID}
     # Not `Assert Command Output Contains ... msg=`: that keyword's third argument is `cwd`,
     # so a `msg=` is silently taken as a working directory and the run dies with a

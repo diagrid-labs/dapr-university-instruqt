@@ -12,25 +12,18 @@ So look at the **Diagrid CLI** window. If the previous lab's app is still runnin
 
 ## 2. A second app, built to be killed
 
-Demo 2 is the same officer. Same three tools, same slow one in the middle, same prompt, same model. What's different is the HTTP surface, and it's different on purpose.
+Demo 2 is the same officer: same three tools, same slow one in the middle, same prompt, same model. What's new is that you can tell it when to die.
 
-| Request | What it does |
-| --- | --- |
-| `POST /crash/run` | Starts a run **under a workflow instance ID you choose**, and waits for its answer. Post the same ID again and it attaches to the run that is already there and hands back the answer that run recorded, rather than starting a second one. |
-| `POST /crash/kill` | Kills the process outright, the way a crashing worker goes. One log line, no response — the process is gone before a response can be written. |
+You start a run with `POST /crash/run`, giving it a **workflow instance ID you choose** and a `kill_after_seconds`. That clock runs *inside* `check_power_routing`, so the crash lands in the middle of the ten-second tool rather than wherever your reflexes put it.
 
-**Nothing is armed.** The crash is something you ask for. `POST /crash/run` takes a `kill_after_seconds` field, and the clock it starts runs *inside* `check_power_routing`, so the crash lands at a known point in the slow tool instead of wherever your reflexes put it. Leave the field out and nothing is armed at all: `TOOL 2` says so in its own log line, and you have its ten seconds to crash the app yourself with `POST /crash/kill` from a second terminal.
-
-This lab arms it, for a plain reason: `POST /crash/run` blocks until the run answers, so the **curl** window is busy for as long as the run lasts, and there is no third terminal to send the kill from. Letting the app kill itself is the same crash without the race.
-
-The working range for `kill_after_seconds` is **1 to 9**. The crash has to land while `check_power_routing` is still running or there is nothing in flight to resume, and that tool runs for ten seconds. Ask for 10 or more and the app clamps the value and says so, rather than letting the crash land after the tool has already returned:
+**The usable range is 1 to 9.** The crash has to land while that tool is still running, or there's nothing in flight to resume. Ask for 10 or more and the app clamps the value and says so:
 
 ```text,nocopy
 NOTE: kill_after_seconds=12 is not inside check_power_routing, which runs for 10s. Arming 9s instead, so the crash lands while the tool is still in flight and there is a run to resume.
 ```
 
 > [!NOTE]
-> **Don't reach for `Ctrl+C` as the crash.** `Ctrl+C` asks for an orderly shutdown, and an orderly shutdown is the one thing this lab is not about: the server's handler lets the in-flight request finish first, and the in-flight request here is the `/crash/run` that is waiting on the whole run. The likely outcome is the run completing normally. `kill_after_seconds` and `/crash/kill` both go through `os._exit`, which is a crash rather than a controlled exit wearing a crash's name. Keep `Ctrl+C` for stopping an app you're finished with.
+> **Don't use `Ctrl+C` as the crash.** It asks for an orderly shutdown, which is the one thing this lab is not about: the in-flight request gets to finish first, and that request is the `/crash/run` waiting on the whole run, so the likely outcome is the run completing normally. `kill_after_seconds` goes through `os._exit` instead, which is a real crash. Keep `Ctrl+C` for stopping an app you're finished with.
 
 ## 3. Start it
 
@@ -129,9 +122,9 @@ Dev session failed: App process "damage-control" exited with exit code: 1
 
 The dev session ended with the app, so there's nothing left to `Ctrl+C` — the prompt is already back.
 
-## 5. Look at the Console before you restart
+## 5. Look at the CLI and Console before you restart
 
-Everything the officer had done is gone from this sandbox: the process that held it is dead and nothing is listening on 5601. The run, though, was never in the app. It is in your project, waiting for a worker.
+Everything the officer had done is gone from this sandbox: the process that held it is dead and nothing is listening on 5601. The run, though, was never in the app. It is in your Diagrid project, waiting for a worker.
 
 The **Diagrid CLI** window is free now, so ask the project directly:
 
@@ -149,9 +142,9 @@ damage-control    fault-4471                 dapr.langgraph.DamageControl.workfl
 
 The row that matters here is the second one. A start time, no end time, and a status of `running` — for a run whose worker died a minute ago. Nothing is executing it; it is simply unfinished, and it will stay unfinished until something connects that can carry on.
 
-Now open the **Diagrid Console** tab, go to **Agents**, select `damage-control` and open **Executions**. `fault-4471` is in that list, and it has not completed. Select it to see what the project recorded before the app died — how much of the run is drawn there while it is still unfinished is something you'll find out by looking, and the listing above is the same fact in a form that is certain either way.
+Now open the **Diagrid Console** tab, go to **Agents**, select `damage-control` and scroll down to **Agent workflows**. `fault-4471` is in that list, and it has not completed. Select it to see what the project recorded before the app died — how much of the run is drawn there while it is still unfinished is something you'll find out by looking, and the listing above is the same fact in a form that is certain either way.
 
-**This is the part a local Redis can't show you.** A crashed agent on a developer machine leaves you with a terminal that stopped and a store you'd have to read by hand to find out whether anything survived. Here the unfinished run is a thing you can look at, by the name you gave it, while nothing at all is running — and section 7 comes back to this same execution once it has finished.
+**This is the part a local state store alone can't show you.** A crashed agent on a developer machine leaves you with a terminal that stopped and a store you'd have to read by hand to find out whether anything survived. Here the unfinished run is a thing you can look at, by the name you gave it, while nothing at all is running — and section 7 comes back to this same execution once it has finished.
 
 ## 6. Restart the app
 
@@ -169,9 +162,9 @@ diagrid dev run -f dev-crash-recovery.yaml --approve
 == APP - damage-control == TOOL 3 order_repair fault_id=deck7-plating order_id=RO-6812
 ```
 
-The second `TOOL 2` line reads differently from the first because nothing is armed this time. The value you sent lived in the memory of the process that died, so the restarted app read none and armed nothing — and the tool offers you the manual crash instead.
+The second `TOOL 2` line reads differently from the first because nothing is armed this time. The value you sent lived in the memory of the process that died, so the restarted app read none and armed nothing — and the tool offers you a manual crash instead: `POST /crash/kill`, which kills the process on the spot. You don't need it here.
 
-**That is the lesson, and it's arithmetic.** Count the `TOOL` lines across both runs, the one that died and the one that finished. Both are in the **Diagrid CLI** window — the first app's lines and the second's are in the same scrollback, one after the other:
+**Count the `TOOL` lines across both runs — the one that died and the one that finished — and you can see exactly which work was repeated and which wasn't.** Both sets are in the **Diagrid CLI** window, the first app's and the second's in the same scrollback, one after the other:
 
 | Tool | Times it ran | Why |
 | --- | --- | --- |
@@ -207,11 +200,11 @@ Read only the fresh case and you'd conclude the warning marks the start of a run
 <details>
    <summary><b>LangGraph: if you see TOOL 1 twice</b></summary>
 
-If the arithmetic above comes out as `TOOL 1` **twice** rather than once, nothing is broken and the test for it is working. Here is what happened.
+If your count comes out as `TOOL 1` **twice** rather than once, nothing is broken and the test for it is working. Here is what happened.
 
 The prompt asks the officer to call one tool at a time, but a model is free to ask for two in one turn. LangGraph runs every tool call in the model's last message inside one `tools` node, and one graph node is **one durable step**. So two tools in one turn sit in a single activity, and a crash inside the second takes the first down with it: when the run resumes, that one step runs again and both tools run with it.
 
-Durable execution did exactly what it promises — it re-ran the step that was interrupted, and only that step. What changed is that the step held two tools instead of one, so the arithmetic reads differently. It is also precisely why `order_repair` is written the way section 8 describes.
+Durable execution did exactly what it promises — it re-ran the step that was interrupted, and only that step. What changed is that the step held two tools instead of one, so the count comes out differently. It is also precisely why `order_repair` is written the way section 8 describes.
 
 This follows from the graph and nothing else. The node is the unit of durability, so however many tools the model asks for in one turn, they sit in one step together.
 
@@ -284,19 +277,13 @@ That distinction is the whole of the next section.
 
 ## 8. At least once
 
-Durable execution does not repeat completed steps. A step that was *interrupted* is a different case: the platform cannot know how far it got, so it runs it again. A Dapr activity therefore runs **at least once**, not exactly once — and a tool with a side effect has to be written for that.
+Durable execution does not repeat completed steps. A step that was *interrupted* is a different case: the platform cannot know how far it got, so it runs it again. A workflow activity therefore runs **at least once**, not exactly once — and a tool with a side effect has to be written for that.
 
-`order_repair` is this demo's example, and the demo is written to survive it. Its order ID is *derived* from the fault rather than generated:
+**A tool that is given the same input and always produces the same result costs you nothing when it runs twice** — the second run just reproduces the first. A tool that makes something up each time, with a generated ID, a timestamp or a random number, or that changes something outside itself, does not: run it twice and you get two of whatever it made.
 
-```text,nocopy
-deck7-plating       →  RO-6812
-deck3-coolant       →  RO-0984
-deck9-sensor-array  →  RO-1736
-```
+`order_repair` is the one here that could do damage, so it derives its order ID from the fault rather than generating one — `order_id_for` in `damage-control/tools.py` hashes the fault ID, which is why `deck7-plating` always files `RO-6812`.
 
-`order_id_for` is in `damage-control/tools.py`, beside the `app.py` you opened on the previous lab — demo 2 has its own copy of the same three tools. It takes a SHA-256 digest of the fault ID and reduces it to four digits. The same fault always files the same repair order, so a second call produces the first call's answer and a replay changes nothing. (It uses `hashlib` rather than Python's built-in `hash()` on purpose: `hash()` is salted per process, so it would have handed the restarted app a different answer than the one that crashed — the very bug it guards against.)
-
-The crash in this lab landed in `check_power_routing`, which only reads, so the tool that visibly ran twice was the safe one. That was luck, not design. `order_repair` is one step away from where the app died, and a crash three seconds later would have landed in it. **Write the tool so it doesn't matter which one the crash picks**, or the ship ends up with two repair orders for one crack in the hull.
+The crash in this lab landed in `check_power_routing`, which only reads, so the tool that ran twice was the harmless one. That was luck. `order_repair` was one step away, and a crash three seconds later would have landed in it — **write each tool so it doesn't matter which one the crash picks.**
 
 ## 9. Collect the answer the crash took with it
 

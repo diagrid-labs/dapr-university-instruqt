@@ -18,7 +18,7 @@ owner task rather than something CI or a drift test can produce.
 
 | File | What it shows | Where it goes on the page |
 | --- | --- | --- |
-| `execution-unfinished.png` | The execution `fault-4471` **while the app is dead**: in the Executions list, not completed, and its step graph drawn as far as the run got. | Section 5, under "This is the part a local Redis can't show you". |
+| `execution-unfinished.png` | The execution `fault-4471` **while the app is dead**: in the Agent workflows list, not completed, and its step graph drawn as far as the run got. | Section 5, under "This is the part a local state store alone can't show you". |
 | `step-graph-resumed-crewai.png` | The same execution **after** the restart, completed, CrewAI. | Section 7, inside the CrewAI `<details>`. |
 | `step-graph-resumed-langgraph.png` | The same, LangGraph. | Section 7, inside the LangGraph `<details>`. |
 | `step-graph-resumed-strands.png` | The same, Strands. | Section 7, inside the Strands `<details>`. |
@@ -52,7 +52,7 @@ Settle these while the capture is being taken, and amend the page with what they
    history — and a `NOTE:` under it tells the learner outright that a trace of the second delivery
    (an extra node, a retry marker, a longer duration) has not been measured either way. Settle it
    and the note can go, or become a sentence that points at what the Console does show.
-2. **What does the Executions list show for an unfinished run whose worker is gone?** The page
+2. **What does the Agent workflows list show for an unfinished run whose worker is gone?** The page
    says `fault-4471` is "in that list" and that it has not completed, and quotes no status word
    and no sort order, because neither was ever recorded from the Console. The CLI's own word is
    `running`, which the page quotes from `diagrid workflow list --id damage-control` and which
@@ -60,7 +60,7 @@ Settle these while the capture is being taken, and amend the page with what they
 3. **Is the partial step graph drawn at all before the restart**, and does it stop at the slow
    tool? Section 5 deliberately doesn't say — it tells the learner to look and leans on the CLI
    listing for the fact that must hold either way, because a learner who opens a blank panel at
-   "the part a local Redis can't show you" is stranded at the page's best moment. This is the
+   "the part a local state store alone can't show you" is stranded at the page's best moment. This is the
    question whose answer most improves the page.
 4. **Does the slow step's duration span the downtime** — the crash, the time the app was down and
    the ten seconds of the second attempt — or does it show only the second attempt? The page says
@@ -102,7 +102,7 @@ The page's whole claim is that the unfinished thing and the finished thing are o
 ## Capturing them
 
 1. Run page 3 end to end on one framework: sections 3 and 4, through to the crash.
-2. With the app still down, screenshot the execution `fault-4471` — the Executions list and the
+2. With the app still down, screenshot the execution `fault-4471` — the Agent workflows list and the
    partial step graph — and run `diagrid workflow list --id damage-control`. Note the answers to
    questions 2 and 3 above.
 3. Restart the app (section 6), wait for the run to finish, and screenshot the step graph. Note

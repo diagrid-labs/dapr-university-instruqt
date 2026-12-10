@@ -164,13 +164,13 @@ CrewAI and LangGraph don't print it. Only Strands keeps conversation history thi
 
 The hull plating alarm on deck 7 has been open since the top of this lab, and the officer is on duty now. This is the report it has been waiting for.
 
-Use the **curl** window:
+Use the **curl** window to put the officer to work. **This command is what starts a run of the agent**: it posts the fault to `/agent/run`, the endpoint the app serves on port 5601, and whatever you put in `task` is the report the officer is given. It then does the job you read in the code — reads the sensor log, checks the power routing, files a repair order — and answers with what it found.
 
 ```bash,run
 curl -s -X POST localhost:5601/agent/run -H "Content-Type: application/json" -d '{"task": "Hull plating alarm on deck 7"}' | tee /tmp/deck7-run.json | jq
 ```
 
-The call blocks for 15 to 20 seconds, because it returns when the run is finished. (`tee` keeps a copy of the answer in `/tmp/deck7-run.json`, so the next command can read the run's ID out of it without starting a second run.)
+The call blocks for 15 to 20 seconds, because it only answers once the run has finished. (The two commands after the `|` are housekeeping: `tee` keeps a copy of the answer in `/tmp/deck7-run.json`, so the next command can read the run's ID out of it without starting a second run, and `jq` prints the JSON so you can read it.)
 
 While you wait, watch the **Diagrid CLI** window. The whole story is there:
 
@@ -239,11 +239,13 @@ A run that *failed* also answers HTTP 200, with `"type":"workflow_failed"` in th
 
 Open the **Diagrid Console** tab, with your project `meridian-repair` selected.
 
-Go to **Agents**. One row, `damage-control`, and your framework is on it. Nobody typed that in: the app says which framework it is when it connects, so this row was blank until `diagrid dev run` in section 3. It is the one place in the Console where your choice of framework shows.
+Go to **Agents**. One row, `damage-control`, and your framework is on it. It is the one place in the Console where your choice of framework shows.
 
 Select `damage-control` for the agent's detail page: the three tools, the model (`gpt-4.1-mini`) and the instructions the officer runs on. All of it comes from what the app registered on connecting, not from the file you read in section 2.
 
-Now open **Executions**. Your run is at the top, completed, 15 to 20 seconds of which ten is the routing check. Select it and the **step graph** is drawn below: one node per checkpoint, start to end, with each step's timing. The ten-second tool is the one you can spot without reading the labels. A step's input and output may read `"withheld": true` rather than the payload, which is your organization's data-sharing setting; the graph and the timings are there either way.
+Now scroll down to **Agent workflows**. Your run is at the top, completed, and it took the 15 to 20 seconds you waited at the terminal. Select its instance ID.
+
+You're now on the workflow execution detail page for this run. It shows the input and output of the agent workflow, and underneath them a **graph**: one node per checkpoint, start to end, with each step's timing.
 
 **The three frameworks do not draw the same graph.** Open yours:
 
