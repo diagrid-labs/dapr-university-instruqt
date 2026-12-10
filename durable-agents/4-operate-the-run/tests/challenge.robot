@@ -20,15 +20,46 @@ Documentation     Drift test for durable-agents page 4, the closing page. The su
 ...               first and gives them a new ID to post if they miss it. A green run here says
 ...               nothing about whether a human can keep up.
 ...
-...               **`diagrid workflow rerun` is not performed either, and that is a choice.**
-...               Section 4's rerun needs an `eventId` read out of the learner's own
-...               `diagrid workflow get` output, and the page gives it in a non-run fence for
-...               exactly that reason. Scripting it would mean parsing an output shape nobody has
-...               recorded yet, and a parse that silently matched the wrong field would assert
-...               nothing while looking green. What this suite asserts instead is the state the
-...               rerun acts on: the run really is `terminated`, and its history survives the
-...               terminate (`workflow get` still reports it afterwards). When the capture pass
-...               records a real `workflow get`, the rerun becomes cheap to add here.
+...               **`diagrid workflow rerun` is still not performed here, and the reason is no
+...               longer "nobody has recorded the output".** That part is done: the output is
+...               measured (CLI 1.149.0), the `eventId` values belong to the `TaskScheduled`
+...               events and to no others, the history is newest first, and `The Rerun's Choices
+...               Are Readable` asserts all of that against the page's own command.
+...
+...               The rerun itself was added on 2026-12-10 and taken out again the same day,
+...               because CI refused it:
+...
+...               | Framework | Rerun in CI |
+...               | --- | --- |
+...               | CrewAI | accepted |
+...               | Strands | accepted |
+...               | LangGraph | refused, every run |
+...
+...               The refusal is "Unable to rerun workflow: the workflow is stalled, so this
+...               operation is refused ... If the payload is over the size limit, run `diagrid
+...               agent update damage-control --max-body-size <size>` ... the code version does
+...               not match the history: 1 != 0".
+...
+...               **The payload size is the cause that fits.** `The Purged Runs Are Gone` below
+...               already records that langgraph's history is the biggest of the three -- 66 KB
+...               for a crashed-and-resumed run against a few KB for the others -- and LangGraph
+...               is the only framework that fails. CI's deck 3 run usually finishes on its own
+...               before the terminate lands (see the terminate keyword), so what is being rerun
+...               there is a FULL run's history, where a developer machine stops it a second or
+...               two in and reruns a few events.
+...
+...               Two things were ruled out before landing on that. The restart this suite does
+...               between page 3 and page 4: three reruns were measured by hand in a throwaway
+...               project on 2026-12-10, all accepted, one of them with the app stopped and
+...               started again between the terminate and the rerun. And sending the rerun while
+...               the run was still settling: waiting for a terminal state first fixed CrewAI and
+...               Strands and changed nothing for LangGraph.
+...
+...               **What that leaves open is a question for the page, not just for this suite.**
+...               Section 4 tells every learner to rerun their run, and on LangGraph a run that
+...               got far enough may be refused for exactly this reason. Raising the agent's
+...               `--max-body-size` would probably clear it, but that is a change to what the lab
+...               provisions and to what page 1 teaches, so it is not made here.
 ...
 ...               **This suite runs after the page 3 suite, in the same leg, and it ends by
 ...               purging what page 3 created.** It asserts on `fault-4471`, which page 3's test
@@ -90,6 +121,12 @@ ${LIST_TERMINATED}    diagrid workflow list --id damage-control --status termina
 # that, because every other command in the set puts the run behind --instance-id.
 ${GET_DECK7}        diagrid workflow get fault-4471 --id damage-control
 ${GET_DECK3}        diagrid workflow get fault-3188 --id damage-control
+# Section 4's way of reading the rerun's choices out of a `workflow get` that is otherwise
+# screens long. Only TaskScheduled events carry an eventId, so this is the whole choice set.
+${GET_DECK3_EVENTS}    diagrid workflow get fault-3188 --id damage-control | grep -A3 eventId
+# The ID section 4 reruns under. Kept, and deliberately unused: the rerun is not sent by this
+# suite today, and the name is here so that whatever sends it next uses the page's own.
+${RERUN_RUN_ID}     fault-3188-rerun
 # Section 3. The trailing `&` is the page's and is load-bearing: /crash/run blocks for the whole
 # run, and the terminate has to be sent while that run is still going. There is no third
 # terminal, so the request goes into the background and its answer lands in a file. Run through a
@@ -163,7 +200,7 @@ Prepare For The Page
 
 The Page Flow Operates A Run
     [Documentation]    Sections 1 to 5 of the page, for one framework, minus the Console looks
-    ...    and the rerun (see this suite's documentation for both).
+    ...    (see this suite's documentation).
     [Arguments]    ${framework}
     ${log}=    Set Variable    ${TEMPDIR}/durable-agents-ch4-${framework}.log
     ${cwd}=    The Demo Folder For    ${framework}
@@ -171,6 +208,7 @@ The Page Flow Operates A Run
     The App Answers On Its Port
     The Run Page 3 Left Behind Is Findable
     A Run In Flight Can Be Terminated
+    The Rerun's Choices Are Readable
     The Purged Runs Are Gone
 
 The Demo Folder For
@@ -276,6 +314,31 @@ A Run In Flight Can Be Terminated
     ${deck3}=    Run And Expect RC Zero    ${GET_DECK3}
     Should Contain    ${deck3.stdout}    ${DECK3_RUN_ID}
     ...    msg=The deck 3 run is not readable; ending a run should keep its history.
+
+The Rerun's Choices Are Readable
+    [Documentation]    The first half of the page's section 4: the command that shows a learner
+    ...    which events they can rerun from, and what the page says about the answer. The rerun
+    ...    itself is not sent -- see this suite's documentation for what happened when it was.
+    ...
+    ...    The eventIds are parsed from the page's own `grep -A3 eventId` output rather than from
+    ...    `-o json`: the JSON form ends with a human-readable "View this run in the console"
+    ...    line after the document, so a JSON parser fails on it. That is on the page too.
+    ...
+    ...    `eventId` 1 being the run's first step is asserted rather than assumed. The page tells
+    ...    the learner that starting there does the whole job again, which is only true if the
+    ...    numbering starts where this says it does.
+    # However it ended -- terminated by the keyword above, or completed on its own, which is what
+    # CI usually gets. Not an assertion about which: this only needs the history to have stopped
+    # growing before it is read.
+    Wait Until Command Output Contains    ${LIST_FINISHED}    ${DECK3_RUN_ID}    ${TERMINAL_TIMEOUT}
+    ${events}=    Assert Command Output Contains    ${GET_DECK3_EVENTS}    TaskScheduled
+    ${ids}=    Get Regexp Matches    ${events.stdout}    eventId: "([0-9]+)"    1
+    Should Not Be Empty    ${ids}
+    ...    msg=No eventId in the deck 3 run's history; section 4 has nothing to rerun from.
+    ${numbers}=    Evaluate    sorted(int(i) for i in $ids)
+    ${first}=    Set Variable    ${numbers}[0]
+    Should Be Equal As Integers    ${first}    1
+    ...    msg=The lowest eventId is ${first}, not 1; section 4 tells the learner the lowest one is the run's first step.
 
 The Purged Runs Are Gone
     [Documentation]    The page's section 5, and the half of it a suite can settle: a purged run

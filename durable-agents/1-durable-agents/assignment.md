@@ -125,6 +125,20 @@ Use the **Editor** tab to look at the folders under `durable-agents`:
 
 Pick the one you'd reach for in your own work. If you have no preference, LangGraph is a fine place to start.
 
+> [!NOTE]
+> **You can change your mind later. Here's what to know first.**
+>
+> Because all three versions connect as the one `damage-control` agent, a framework you switch to files its runs under that same name, alongside the ones you already made. Nothing breaks. The runs just share a list, and the only thing telling them apart is the framework's name inside each run's own name.
+>
+> If you'd rather start the new framework with an empty list, delete the agent and create it again:
+>
+> ```bash
+> diagrid agent delete damage-control --wait --yes
+> diagrid agent create damage-control --wait
+> ```
+>
+> **Deleting the agent deletes every run recorded under it**, in the Console as well as the CLI, and that can't be undone. Labs 3 and 4 work with runs that lab 2 leaves behind, so if you do this, do it between labs and not in the middle of one.
+
 ---
 
 The officer has a name and somewhere to work; nothing has run yet. You created a Diagrid account, logged the CLI in, and created the project and the agent that the rest of this track uses.

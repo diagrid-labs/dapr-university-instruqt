@@ -140,7 +140,7 @@ diagrid workflow list --id damage-control
 ```
 
 ```text,nocopy
-APP ID            WORKFLOW ID                NAME                                     START AT                          END AT                            STATUS
+APP ID            WORKFLOW ID                NAME                                     START AT                          END AT                            STATUS       VERIFICATION STATUS
 damage-control    graph-6c190342-281c6199    dapr.langgraph.DamageControl.workflow    2026-12-04T16:23:33.249172000Z    2026-12-04T16:23:48.587433000Z    completed
 damage-control    fault-4471                 dapr.langgraph.DamageControl.workflow    2026-12-04T16:26:30.519714236Z                                      running
 ```
@@ -187,7 +187,7 @@ Nothing finished was repeated, nothing was lost, and no model call was paid for 
 <details>
    <summary><b>Strands: the warning that lands in a different place</b></summary>
 
-Your restarted process logs this line once, somewhere after `TOOL 3`:
+You met this line on the previous lab, where it came right after `READY:`. Your restarted process logs it once too, and somewhere after `TOOL 3`:
 
 ```text,nocopy
 == APP - damage-control == No state store configured for runner 'damage-control': conversation history is kept in this process only and will not survive a restart or be shared between replicas. Add a Dapr state component named 'agent-memory' (or pass state_store) for durable history.
@@ -197,7 +197,7 @@ It's the SDK's own line, **it is true**, and on the face of it it is the exact o
 
 **Where the line appears is this lab's lesson showing up in the logging.** The warning is printed the first time a process touches the history store, and the two ends of the conversation are two different steps in the graph you read on the previous lab:
 
-- On the **fresh** run in section 4, the first step is `strands_load_history`, so the line landed right after `READY:`, before `TOOL 1`.
+- On a **fresh** run — the previous lab's, and section 4's here — the first step is `strands_load_history`, so the line lands right after `READY:`, before `TOOL 1`.
 - On the **restarted** process, `strands_load_history` never ran. It had completed before the crash, so it was replayed from history rather than executed again — exactly as `TOOL 1` was. The first history call this process makes is `strands_save_history`, at the end of the run, so the warning comes **after `TOOL 3`**.
 
 Read only the fresh case and you'd conclude the warning marks the start of a run. It marks the first history access, and on a resumed run that is the save at the end.

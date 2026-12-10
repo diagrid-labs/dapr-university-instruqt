@@ -139,6 +139,27 @@ It can take a minute to appear, so give it time before you decide something has 
 > [!NOTE]
 > **Not everything that scrolls past here is yours.** Your framework may add lines of its own, and where those trace the steps it is running, they are the durable steps you'll see drawn in the Console in section 5. Look for the `TOOL` lines.
 
+<details>
+   <summary><b>Strands: a WARNING to read past</b></summary>
+
+Your app logs this line once, just after `READY:` and before the first `TOOL` line:
+
+```text,nocopy
+== APP - damage-control == No state store configured for runner 'damage-control': conversation history is kept in this process only and will not survive a restart or be shared between replicas. Add a Dapr state component named 'agent-memory' (or pass state_store) for durable history.
+```
+
+It comes from the Strands SDK, and **it is accurate**. It is just not about the thing this track is teaching.
+
+What it's about is **conversation history**: what the officer would remember, in a later run, of what was said in an earlier one. This track never sets that up, so each run starts with a clean slate and nothing the officer remembers outlives the app process. That costs you nothing here, because every run in these four labs reports one fault and ends.
+
+**How far a single run has got is a different thing, and that is the part Diagrid keeps.** It's recorded as the run's workflow, whether a conversation history store exists or not. The next lab is where you kill the app in the middle of a run and watch it carry on regardless.
+
+You'll see this same warning again on that lab, printed at a different moment in the log, and that page explains why it moves.
+
+CrewAI and LangGraph don't print it. Only Strands keeps conversation history this way.
+
+</details>
+
 ## 4. Report the fault
 
 The hull plating alarm on deck 7 has been open since the top of this lab, and the officer is on duty now. This is the report it has been waiting for.

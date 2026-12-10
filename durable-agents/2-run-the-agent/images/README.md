@@ -4,7 +4,8 @@ The page is written to work without them: every command, its output and what the
 in the text, because page 1 promises a learner who could not create an account that they can follow
 the track by reading it. The four images below are an improvement on that, not a repair of it.
 
-**Nothing on the page links to an image yet, and nothing should until these are live.** The
+**The page links its drawn diagram and nothing else; none of the screenshots below should be
+linked until they are live.** The
 `image-links` CI job fetches every `www.diagrid.io/university-images` URL a lab links to and fails
 unless it answers 200 `image/png`, so a link added before the file is published turns that job red.
 See [Lab images](../../../AGENTS.md#lab-images) for the two-PR order: the `diagridio/v0-website` PR

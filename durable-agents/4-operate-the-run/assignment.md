@@ -94,7 +94,7 @@ diagrid workflow list --id damage-control
 ```
 
 ```text,nocopy
-APP ID            WORKFLOW ID                NAME                                     START AT                          END AT                            STATUS
+APP ID            WORKFLOW ID                NAME                                     START AT                          END AT                            STATUS       VERIFICATION STATUS
 damage-control    graph-6c190342-281c6199    dapr.langgraph.DamageControl.workflow    2026-12-04T16:23:33.249172000Z    2026-12-04T16:23:48.587433000Z    completed
 damage-control    fault-4471                 dapr.langgraph.DamageControl.workflow    2026-12-04T16:26:30.519714236Z    2026-12-04T16:27:58.104882911Z    completed
 ```
@@ -135,9 +135,38 @@ To read one run rather than list many, ask for it by ID:
 diagrid workflow get fault-4471 --id damage-control
 ```
 
-The run's ID is positional and comes first; `--id` is still the app. The answer is YAML (add `-o json` for JSON) and it carries the run's name, its status, its timings, and then its **history**: every event the run recorded, each one with an `eventId`.
+The run's ID is positional and comes first; `--id` is still the app. The answer is YAML — add `-o json` if you'd rather have JSON — and **it is long**, because it carries every step's full input and output, model messages included. It comes in three parts. Here is one cut right down, to show you the shape rather than the contents:
 
-**That history is the same record the Console draws the step graph from.** One of them is a picture and one is a list; neither is the run. Those `eventId` values are what section 4's rerun asks you to pick from, and section 5 is about what happens when you delete them.
+```text,nocopy
+execution:
+  appId: damage-control
+  createdAt: 2026-12-10T11:05:06.347438607Z
+  endAt: 2026-12-10T11:05:22.922913731Z
+  executionTimeMs: 16570
+  input: "{\"graph_config\": { ... }"
+  name: dapr.langgraph.DamageControl.workflow
+  output: "{\"output\": {\"messages\": [ ... ]}"
+  startAt: 2026-12-10T11:05:06.353548279Z
+  status: completed
+  workflowId: fault-4471
+history:
+- date: 2026-12-10T11:05:22.922913731Z
+  eventType: ExecutionCompleted
+  ...
+verification:
+  eventCount: 15
+  status: unsigned
+```
+
+That sample is from a run that was left alone to finish, so its timings are shorter than the crashed-and-resumed `fault-4471` in your own listing. The three parts are the same either way:
+
+**`execution`** is the run itself: its name, its status, when it started and ended, and — if it finished — the output it produced. A run that was stopped part-way has no `output` line at all. You'll stop one in section 3 and see that.
+
+**`history`** is every event the run recorded, **newest first**, and it is the same record the Console draws the step graph from. The graph is a picture of this list; neither of them is the run.
+
+**`verification`** counts the events and reports a `status` for them, which on a project like yours is `unsigned`. Nothing on this track depends on it.
+
+**Not every event in the history has an `eventId`.** The ones that do are the `TaskScheduled` events, one for each step the run started, and those are the events a rerun can start from in section 4. Section 5 is about what happens when you delete the lot.
 
 **The Console shows the same runs, and this lab works from the terminal.** Everything on this page acts on your project rather than on the app, so **Agents → `damage-control` → Executions** is where you watch each change land, exactly as it was on the last two labs. The operations themselves are done here with the CLI, where both the command you ran and the answer you got are things you can read back.
 
@@ -171,7 +200,17 @@ Stop it:
 diagrid workflow terminate --id damage-control --instance-id fault-3188
 ```
 
+```text,nocopy
+Operation:   terminate
+Project:     meridian-repair
+AppID:       damage-control
+WorkflowID:  fault-3188
+Status:      success
+```
+
 Here the run's ID is `--instance-id`, because `--id` is already the app.
+
+`Status: success` means Diagrid accepted your request, not that the run has stopped. The stop is queued, and the run reaches `terminated` a moment afterwards — which is what the next listing is for.
 
 **Now the trailing `&` on that POST, which isn't decoration.** `POST /crash/run` blocks until the run answers, and the terminate had to go while the run was still going. This lab has two terminals and the app owns one, so the request went into the background instead, and its answer is landing in a file. That's also why the shell handed you the prompt straight back, with a job number.
 
@@ -199,13 +238,37 @@ cat /tmp/deck3-run.json
 
 Deck 3 calls back: the coolant pressure really is down, the sensor was fine, and the officer should finish the job after all.
 
-A terminated run can't be resumed, but it can be used as the starting point for a new one. Look at its history again:
+A terminated run can't be resumed, but it can be the starting point for a new one. You start it from one of the `eventId` values you met in section 2, and because the full history runs to screens of model messages, this pulls out just those lines:
 
 ```bash,run
-diagrid workflow get fault-3188 --id damage-control
+diagrid workflow get fault-3188 --id damage-control | grep -A3 eventId
 ```
 
-Pick the event you want the new run to begin from and note its `eventId`. The lowest one in the history starts the job over from the beginning; a later one keeps everything the first run had already recorded up to that point.
+```text,nocopy
+  eventId: "4"
+  eventType: TaskScheduled
+  metadata:
+    name: officer
+--
+  eventId: "3"
+  eventType: TaskScheduled
+  metadata:
+    name: tools
+--
+  eventId: "2"
+  eventType: TaskScheduled
+  metadata:
+    name: evaluate_condition_activity
+--
+  eventId: "1"
+  eventType: TaskScheduled
+  metadata:
+    name: officer
+```
+
+That's one entry per step the run started before you stopped it, **newest first**, under your framework's own step names — the ones you read off the step graph on lab 2. This example is a LangGraph run, stopped early enough that it got no further than its second `officer` turn. Yours will have its own names, and probably a different number of them.
+
+**`eventId: "1"` is always the run's first step**, so starting there does the whole job over. Pick a higher number and the steps before it are taken from the first run's record instead of being worked out again; only the steps from there on really run.
 
 Then rerun it. **This command needs a value out of your own output**, so it isn't a copy-and-run block — put your `eventId` in place of `<event-id>`:
 
@@ -213,15 +276,40 @@ Then rerun it. **This command needs a value out of your own output**, so it isn'
 diagrid workflow rerun --id damage-control --instance-id fault-3188 --event-id <event-id> --new-workflow-id fault-3188-rerun
 ```
 
-Two things to notice in that command. It takes a **new workflow ID**, and you pick it: a rerun is a new execution, not a second attempt at the old one. And it leaves `fault-3188` exactly as it was — terminated, with its history intact, still there to read.
+```text,nocopy
+Operation:      rerun
+Project:        meridian-repair
+AppID:          damage-control
+WorkflowID:     fault-3188
+EventID:        1
+NewWorkflowID:  fault-3188-rerun
+NewInstanceID:  fault-3188-rerun
+Status:         success
+```
 
-Watch the **Diagrid CLI** window while it runs. What should happen there is the shape you already know from lab 3's restart: the steps before the event you picked come back from the first run's history rather than being worked out again, and everything from that event on runs for real, so the `TOOL` lines you see are the ones after your event. Then list both:
+Two things to notice. It takes a **new workflow ID**, and you pick it: a rerun is a new run, not a second attempt at the old one. And `fault-3188` is left exactly where it was — still terminated, still carrying the history you just read.
+
+The one thing the old run gains is a link to the new one. Run `diagrid workflow get fault-3188 --id damage-control` again and its `execution` block now has a `rerunWorkflowIds` list naming `fault-3188-rerun`, so the project keeps a record of which run came out of which.
+
+Watch the **Diagrid CLI** window while it runs: the `TOOL` lines you see are the ones from your chosen event onwards. Starting from `eventId: "1"` that's all three of them, working deck 3 this time:
+
+```text,nocopy
+== APP - damage-control == TOOL 1 read_sensor_log fault_id=deck3-coolant
+== APP - damage-control == TOOL 2 check_power_routing fault_id=deck3-coolant (10s) -- kill the app now (POST /crash/kill) to watch the run resume
+== APP - damage-control == TOOL 3 order_repair fault_id=deck3-coolant order_id=RO-0984
+```
+
+`TOOL 2` offers you lab 3's crash because nothing is armed on this run either. Ignore it and let the run finish — this lab stops runs from the outside instead. `RO-0984` is deck 3's repair order, worked out from its fault ID exactly as `RO-6812` was from deck 7's.
+
+Then list both:
 
 ```bash,run
 diagrid workflow list --id damage-control
 ```
 
 Four runs now: lab 2's, completed long since; `fault-4471`, completed; `fault-3188`, terminated; and `fault-3188-rerun`, running and then completed. Open the **Diagrid Console** tab and refresh the Executions list for `damage-control` to see the same four.
+
+**The rerun is listed with the original's `START AT`**, not the time you ran the command. That keeps the pair next to each other when the list is sorted by start time, so don't go looking for the rerun at the bottom.
 
 > [!NOTE]
 > That's the second thing on this page the app had to be connected for; section 3's run was the first. A rerun has to be executed by something, and that something is your app — which is why *1. Before you start* is where this lab begins rather than an afterthought.
@@ -230,11 +318,13 @@ Four runs now: lab 2's, completed long since; `fault-4471`, completed; `fault-31
 
 ## 5. Purge, and what it costs you
 
-Purging a run deletes it from the project: its state, its input and output, and its history. Start with the deck 7 run — `--yes` skips the confirmation the command would otherwise ask you for:
+Purging a run deletes it from the project: its state, its input and output, and its history. Start with the deck 7 run:
 
 ```bash,run
 diagrid workflow purge --id damage-control --instance-id fault-4471 --yes
 ```
+
+Purging one named run doesn't stop to ask you to confirm, so `--yes` makes no difference to this command. It's kept so that the command can never stop and wait for you, wherever you reuse it. The bulk purge at the end of this section *does* ask, and has a flag of its own for it.
 
 ```bash,run
 diagrid workflow list --id damage-control
