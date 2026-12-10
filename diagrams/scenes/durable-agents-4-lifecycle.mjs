@@ -4,7 +4,7 @@
 // page draws it (workflow-101-6-lifecycle), which page 4 deliberately echoes.
 //
 // Elements, with each name as it appears in the assignment and the demo
-// (diagrid-labs/university-labs at a4d93a7, folder durable-agents/, the commit
+// (diagrid-labs/university-labs at f5af912, folder durable-agents/, the commit
 // durable-agents/versions.hcl pins):
 // - RUNNING, COMPLETED, TERMINATED: three of the eight statuses section 2 lists
 //   (canceled, completed, failed, pending, running, stalled, suspended,

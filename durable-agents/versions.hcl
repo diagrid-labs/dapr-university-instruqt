@@ -8,8 +8,8 @@
 # tools/track-tester/ci/tests/test_read_pin.py skips labs in diagrid mode for exactly this reason.
 
 variable "tracks_src_ref" {
-  description = "Commit of diagrid-labs/university-labs that the lab checks out after cloning. a4d93a7 is the merge of PR #22, which moved the six demos to gpt-4.1-mini; the OpenAI project behind CI has no access to gpt-4o-mini."
-  default     = "a4d93a7355357e34fd73124e965840732ee0ff28"
+  description = "Commit of diagrid-labs/university-labs that the lab checks out after cloning. f5af912 is the merge of PR #23, which added the uvicorn access-log filter that drops Diagrid's GET / probe line; the assignments describe a log without those 404s. It carries PR #22 before it, which moved the six demos to gpt-4.1-mini because the OpenAI project behind CI has no access to gpt-4o-mini."
+  default     = "f5af912ac72f1c0b4ead31c51cfd1ecc4f0b6fc1"
 }
 
 # The OpenAI key the six demo apps call gpt-4.1-mini with. It is the Instruqt team secret

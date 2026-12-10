@@ -4,7 +4,7 @@
 // it, "The graph settles the shape. The log settles the counts."
 //
 // Elements, with each name as it appears in the assignment and the demo
-// (diagrid-labs/university-labs at a4d93a7, folder durable-agents/, the commit
+// (diagrid-labs/university-labs at f5af912, folder durable-agents/, the commit
 // durable-agents/versions.hcl pins; demo2-crash-recovery, tools.py):
 // - TOOL 1 read_sensor_log, TOOL 2 check_power_routing, TOOL 3 order_repair: the
 //   three tools, with the log prefix each one prints, from page 2 section 1 and
