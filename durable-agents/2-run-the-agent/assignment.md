@@ -164,13 +164,13 @@ CrewAI and LangGraph don't print it. Only Strands keeps conversation history thi
 
 The hull plating alarm on deck 7 has been open since the top of this lab, and the officer is on duty now. This is the report it has been waiting for.
 
-Use the **curl** window:
+Use the **curl** window to put the officer to work. **This command is what starts a run of the agent**: it posts the fault to `/agent/run`, the endpoint the app serves on port 5601, and whatever you put in `task` is the report the officer is given. It then does the job you read in the code — reads the sensor log, checks the power routing, files a repair order — and answers with what it found.
 
 ```bash,run
 curl -s -X POST localhost:5601/agent/run -H "Content-Type: application/json" -d '{"task": "Hull plating alarm on deck 7"}' | tee /tmp/deck7-run.json | jq
 ```
 
-The call blocks for 15 to 20 seconds, because it returns when the run is finished. (`tee` keeps a copy of the answer in `/tmp/deck7-run.json`, so the next command can read the run's ID out of it without starting a second run.)
+The call blocks for 15 to 20 seconds, because it only answers once the run has finished. (The two commands after the `|` are housekeeping: `tee` keeps a copy of the answer in `/tmp/deck7-run.json`, so the next command can read the run's ID out of it without starting a second run, and `jq` prints the JSON so you can read it.)
 
 While you wait, watch the **Diagrid CLI** window. The whole story is there:
 
