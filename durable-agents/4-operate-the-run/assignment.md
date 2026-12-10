@@ -104,13 +104,7 @@ The same two rows as on the last lab, and `fault-4471` has finished since: an en
 > [!IMPORTANT]
 > **`--id` is the app ID, not the run's.** Every `diagrid workflow` command uses `--id` for the identity that owns the run — here `damage-control`. The run's own ID goes somewhere else in each command, and the next one puts it first, with no flag at all. Getting these two the wrong way round is the mistake this command set invites.
 
-The list takes filters, and that is what turns it from a listing into an operator's tool. Ask for one status:
-
-```bash,run
-diagrid workflow list --id damage-control --status completed
-```
-
-Or for the two that are worth a standing alert:
+The list takes filters, and that is what turns it from a listing into an operator's tool. Ask for the two statuses worth a standing alert:
 
 ```bash,run
 diagrid workflow list --id damage-control --status pending,stalled
@@ -122,9 +116,16 @@ No workflow executions found in project "meridian-repair" that match the selecti
 
 **Read that line carefully, because it looks like an error and isn't one.** It is an empty result: no run of this app matches the filter. The command exits `0`, and your own project name is in the middle of it. You'll see it again at the end of this lab.
 
-Nothing is pending or stalled here, which is the healthy answer. Neither of those states is `running`: a `pending` run has never been handed to a worker, and a `stalled` one stopped being carried by one. They are the two that a count of "running" and "completed" misses entirely, which is why they are worth asking for by name.
+Nothing is pending or stalled here, which is the healthy answer.
 
-The full set of statuses you can filter on is `canceled`, `completed`, `failed`, `pending`, `running`, `stalled`, `suspended` and `terminated`.
+<details>
+   <summary><b>All eight statuses, and why those two are worth asking for</b></summary>
+
+Neither `pending` nor `stalled` is `running`: a `pending` run has never been handed to a worker, and a `stalled` one stopped being carried by one. They are the two that a count of "running" and "completed" misses entirely.
+
+The full set you can filter on is `canceled`, `completed`, `failed`, `pending`, `running`, `stalled`, `suspended` and `terminated`.
+
+</details>
 
 > [!NOTE]
 > A run called `readiness-probe-<number>` in one of these lists is the app's own. Every start of these demos schedules a throwaway run to find out when the backend will really accept work — that is what the `READY:` line means — and removes it again. One left behind is harmless: it's scheduled ten years out, so it sits as `pending` and never runs.
@@ -139,32 +140,20 @@ The run's ID is positional and comes first; `--id` is still the app. The answer 
 
 ```text,nocopy
 execution:
-  appId: damage-control
-  createdAt: 2026-12-10T11:05:06.347438607Z
-  endAt: 2026-12-10T11:05:22.922913731Z
-  executionTimeMs: 16570
-  input: "{\"graph_config\": { ... }"
   name: dapr.langgraph.DamageControl.workflow
-  output: "{\"output\": {\"messages\": [ ... ]}"
-  startAt: 2026-12-10T11:05:06.353548279Z
-  status: completed
   workflowId: fault-4471
+  status: completed
+  output: "{\"output\": {\"messages\": [ ... ]}"
+  ...
 history:
 - date: 2026-12-10T11:05:22.922913731Z
   eventType: ExecutionCompleted
   ...
-verification:
-  eventCount: 15
-  status: unsigned
 ```
-
-That sample is from a run that was left alone to finish, so its timings are shorter than the crashed-and-resumed `fault-4471` in your own listing. The three parts are the same either way:
 
 **`execution`** is the run itself: its name, its status, when it started and ended, and — if it finished — the output it produced. A run that was stopped part-way has no `output` line at all. You'll stop one in section 3 and see that.
 
 **`history`** is every event the run recorded, **newest first**, and it is the same record the Console draws the step graph from. The graph is a picture of this list; neither of them is the run.
-
-**`verification`** counts the events and reports a `status` for them, which on a project like yours is `unsigned`. Nothing on this track depends on it.
 
 **Not every event in the history has an `eventId`.** The ones that do are the `TaskScheduled` events, one for each step the run started, and those are the events a rerun can start from in section 4. Section 5 is about what happens when you delete the lot.
 
@@ -353,7 +342,12 @@ No workflow executions found in project "meridian-repair" that match the selecti
 
 An empty result, exit code `0`, and not an error. The officer's work for this track is off the books.
 
-**If something is still listed, the purge didn't fail.** It was filtered to runs that have finished, so anything unfinished survives it on purpose — most likely a `readiness-probe` an app left behind. `--status running,pending,stalled,suspended` shows you what you have: the four ways a run can be unfinished. Each goes the same way, and you now know both halves of it — `diagrid workflow terminate`, then `diagrid workflow purge`.
+<details>
+   <summary><b>If something is still listed</b></summary>
+
+The purge didn't fail. It was filtered to runs that have finished, so anything unfinished survives it on purpose — most likely a `readiness-probe` an app left behind. `--status running,pending,stalled,suspended` shows you what you have: the four ways a run can be unfinished. Each goes the same way, and you now know both halves of it — `diagrid workflow terminate`, then `diagrid workflow purge`.
+
+</details>
 
 ## 6. Stop the application
 
