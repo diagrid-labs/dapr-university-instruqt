@@ -239,7 +239,7 @@ A run that *failed* also answers HTTP 200, with `"type":"workflow_failed"` in th
 
 Open the **Diagrid Console** tab, with your project `meridian-repair` selected.
 
-Go to **Agents**. One row, `damage-control`, and your framework is on it. Nobody typed that in: the app says which framework it is when it connects, so this row was blank until `diagrid dev run` in section 3. It is the one place in the Console where your choice of framework shows.
+Go to **Agents**. One row, `damage-control`, and your framework is on it. It is the one place in the Console where your choice of framework shows.
 
 Select `damage-control` for the agent's detail page: the three tools, the model (`gpt-4.1-mini`) and the instructions the officer runs on. All of it comes from what the app registered on connecting, not from the file you read in section 2.
 
