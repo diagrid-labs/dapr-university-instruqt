@@ -6,7 +6,7 @@ In this lab you'll work on runs from the outside: find them from the terminal, s
 
 ## 1. Before you start: is the officer still on duty?
 
-The previous lab left the app running on purpose, and this lab needs it. Section 3 starts a run and section 4 reruns one, and both of those are *work*: something has to execute the agent's loop, and that something is your app. Finding and reading runs is a different kind of thing — it asks your project rather than your app, which is why the last lab could look a run up while nothing at all was running.
+The previous lab left the app running on purpose, and this lab needs it: section 3 starts a run and section 4 reruns one, and both of those are work for your app to execute. Finding and reading runs is different — that asks your project rather than your app, which is why the last lab could look a run up while nothing at all was running.
 
 Check from the **curl** window:
 
@@ -18,9 +18,9 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:5601/
 404
 ```
 
-`404` is the app answering: no demo in this track serves `/`, so a 404 from port 5601 means something is there to answer at all. Here that's exactly what you want. (Diagrid asks for the same path every few seconds to check the app connection; the apps keep those probe lines out of your log on purpose, which is why you haven't been reading past them.)
+`404` is the answer you want: no demo in this track serves `/`, so a 404 means something is there to answer at all. (Diagrid asks for that same path every few seconds to check the app connection, and the apps keep those lines out of your log.)
 
-What it tells you is that something is listening on 5601 — not that `diagrid dev run` is still holding that app connected to your project. For that, look at the **Diagrid CLI** window: a connected app is still printing there and the shell prompt has not come back.
+It tells you something is listening on 5601, not that `diagrid dev run` still has it connected to your project. For that, look at the **Diagrid CLI** window: a connected app is still printing there and the prompt hasn't come back.
 
 If you get `000` instead, nothing is listening and the app has to be started again. Use the **Diagrid CLI** window, and go to the track folder first:
 
@@ -127,7 +127,7 @@ Nothing is pending or stalled here, which is the healthy answer. Neither of thos
 The full set of statuses you can filter on is `canceled`, `completed`, `failed`, `pending`, `running`, `stalled`, `suspended` and `terminated`.
 
 > [!NOTE]
-> If a run called `readiness-probe-<number>` ever shows up in one of these lists, it's the app's own: every start of these demos schedules a throwaway run to find out when the workflow backend will really accept work, which is what the `READY:` line means, and then removes it again. One that gets left behind is harmless — it's scheduled ten years out, so it never runs and sits as `pending` — and if it's ever in your way it goes the same way as any unfinished run: `diagrid workflow terminate` first, then `diagrid workflow purge`. Section 5 is about why that order is the only one there is.
+> A run called `readiness-probe-<number>` in one of these lists is the app's own. Every start of these demos schedules a throwaway run to find out when the backend will really accept work — that is what the `READY:` line means — and removes it again. One left behind is harmless: it's scheduled ten years out, so it sits as `pending` and never runs.
 
 To read one run rather than list many, ask for it by ID:
 
@@ -168,7 +168,7 @@ That sample is from a run that was left alone to finish, so its timings are shor
 
 **Not every event in the history has an `eventId`.** The ones that do are the `TaskScheduled` events, one for each step the run started, and those are the events a rerun can start from in section 4. Section 5 is about what happens when you delete the lot.
 
-**The Console shows the same runs, and this lab works from the terminal.** Everything on this page acts on your project rather than on the app, so **Agents → `damage-control` → Agent workflows** is where you watch each change land, exactly as it was on the last two labs. The operations themselves are done here with the CLI, where both the command you ran and the answer you got are things you can read back.
+**The Console shows the same runs.** Everything on this page acts on your project, so **Agents → `damage-control` → Agent workflows** is where you can watch each change land, as on the last two labs. The commands stay in the terminal, where you can read back both what you ran and what it answered.
 
 ## 3. Stop a run that is going wrong
 
@@ -212,7 +212,7 @@ Here the run's ID is `--instance-id`, because `--id` is already the app.
 
 `Status: success` means Diagrid accepted your request, not that the run has stopped. The stop is queued, and the run reaches `terminated` a moment afterwards — which is what the next listing is for.
 
-**Now the trailing `&` on that POST, which isn't decoration.** `POST /crash/run` blocks until the run answers, and the terminate had to go while the run was still going. This lab has two terminals and the app owns one, so the request went into the background instead, and its answer is landing in a file. That's also why the shell handed you the prompt straight back, with a job number.
+**The trailing `&` on that POST isn't decoration.** `POST /crash/run` blocks until the run answers, and you needed this terminal free to stop the run while it was still going — so the request went into the background with its answer landing in a file. That's why the prompt came straight back, with a job number.
 
 Check what the project says now:
 
@@ -311,9 +311,6 @@ Four runs now: lab 2's, completed long since; `fault-4471`, completed; `fault-31
 
 **The rerun is listed with the original's `START AT`**, not the time you ran the command. That keeps the pair next to each other when the list is sorted by start time, so don't go looking for the rerun at the bottom.
 
-> [!NOTE]
-> That's the second thing on this page the app had to be connected for; section 3's run was the first. A rerun has to be executed by something, and that something is your app — which is why *1. Before you start* is where this lab begins rather than an afterthought.
-
 ![A RUNNING run either completes to COMPLETED or, when you terminate it, goes to TERMINATED. A rerun from TERMINATED starts RUNNING again as a new execution. Purging takes either terminal state to PURGED, and its history goes with it, and the step graph drawn from it.](https://www.diagrid.io/university-images/durable-agents/4-operate-the-run/lifecycle-v1.png)
 
 ## 5. Purge, and what it costs you
@@ -356,7 +353,7 @@ No workflow executions found in project "meridian-repair" that match the selecti
 
 An empty result, exit code `0`, and not an error. The officer's work for this track is off the books.
 
-**If something is still listed, the purge didn't fail.** It was filtered to runs that have finished, so anything unfinished survives it on purpose — and the likeliest thing to find there is a `readiness-probe-<number>` an app left behind, sitting as `pending`, which is what the note in section 2 is about. `--status running,pending,stalled,suspended` shows you what you have: those four are the other half of the eight statuses, the ways a run can be unfinished. Each of them goes the same way, and you now know both halves of it — `diagrid workflow terminate`, then `diagrid workflow purge`.
+**If something is still listed, the purge didn't fail.** It was filtered to runs that have finished, so anything unfinished survives it on purpose — most likely a `readiness-probe` an app left behind. `--status running,pending,stalled,suspended` shows you what you have: the four ways a run can be unfinished. Each goes the same way, and you now know both halves of it — `diagrid workflow terminate`, then `diagrid workflow purge`.
 
 ## 6. Stop the application
 
