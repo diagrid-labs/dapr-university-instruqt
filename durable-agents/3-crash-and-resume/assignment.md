@@ -124,7 +124,7 @@ The dev session ended with the app, so there's nothing left to `Ctrl+C` — the 
 
 ## 5. Look at the CLI and Console before you restart
 
-Everything the officer had done is gone from this sandbox: the process that held it is dead and nothing is listening on 5601. The run, though, was never in the app. It is in your project, waiting for a worker.
+Everything the officer had done is gone from this sandbox: the process that held it is dead and nothing is listening on 5601. The run, though, was never in the app. It is in your Diagrid project, waiting for a worker.
 
 The **Diagrid CLI** window is free now, so ask the project directly:
 
