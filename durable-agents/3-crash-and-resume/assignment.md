@@ -143,7 +143,7 @@ fault-4471  running  16:26:30
 
 The row that matters here is the second one: a status of `running`, for a run whose worker died a minute ago. Nothing is executing it; it is simply unfinished, and it will stay unfinished until something connects that can carry on.
 
-Now open the **Diagrid Console** tab, go to **Agents**, select `damage-control` and scroll down to **Agent workflows**. `fault-4471` is in that list, and it has not completed. Select it to see what the project recorded before the app died — how much of the run is drawn there while it is still unfinished is something you'll find out by looking, and the listing above is the same fact in a form that is certain either way.
+Now open the **Diagrid Console** tab, go to **Agents**, select `damage-control` and scroll down to **Agent workflows**. `fault-4471` is in that list, and it has not completed. Select it to see what the project recorded before the app died.
 
 **This is the part a local state store alone can't show you.** A crashed agent on a developer machine leaves you with a terminal that stopped and a store you'd have to read by hand to find out whether anything survived. Here the unfinished run is a thing you can look at, by the name you gave it, while nothing at all is running — and section 7 comes back to this same execution once it has finished.
 
@@ -220,61 +220,13 @@ The graph is drawn from the workflow's history — the record the crash couldn't
 > [!NOTE]
 > Whether a step that was handed out twice leaves any trace of it in the Console — a second node, a retry marker, a longer duration on that one step — isn't something this track has measured. If your graph has a step more than the previous lab's did, that's what you've found, and the counting below is unaffected: it is read from your logs, not from the picture.
 
-Find your framework's shape:
+**The crash landed in the second of the three tool steps**, whichever name your framework gives it: `execute_tool_activity` on CrewAI, `tools` on LangGraph, `strands_execute_tool` on Strands.
 
-<details>
-   <summary><b>CrewAI</b></summary>
-
-```text,nocopy
-start → call_llm_activity → execute_tool_activity    TOOL 1
-      → call_llm_activity → execute_tool_activity    TOOL 2, the ten-second one
-      → call_llm_activity → execute_tool_activity    TOOL 3
-      → call_llm_activity → end
-```
-
-The crash landed in the **second `execute_tool_activity`**. One `execute_tool_activity` per tool call, always, so each of the three tools is its own step.
-
-</details>
-
-<details>
-   <summary><b>LangGraph</b></summary>
-
-```text,nocopy
-start → officer → evaluate_condition_activity → tools    TOOL 1
-      → officer → evaluate_condition_activity → tools    TOOL 2, the ten-second one
-      → officer → evaluate_condition_activity → tools    TOOL 3
-      → officer → evaluate_condition_activity → end
-```
-
-The crash landed in the **second `tools` step**. One `tools` step covers every tool call in that turn, which is what the LangGraph note in section 6 is about.
-
-</details>
-
-<details>
-   <summary><b>Strands</b></summary>
-
-```text,nocopy
-start → strands_load_history
-      → strands_call_model → strands_execute_tool    TOOL 1
-      → strands_call_model → strands_execute_tool    TOOL 2, the ten-second one
-      → strands_call_model → strands_execute_tool    TOOL 3
-      → strands_call_model                           the assessment, no tool call
-      → strands_save_history → end
-```
-
-The crash landed in the **second `strands_execute_tool`**. One `strands_execute_tool` per tool call, always, so each of the three tools is its own step. `strands_load_history` at the front is the step the warning in section 6 is about — it completed before the crash and was replayed, not re-run.
-
-</details>
-
-**The graph settles the shape. The log settles the counts.** Each is better at one of them, and the lesson needs both.
-
-Here, at rest and in one frame, is the shape: three tools, **one step each**, inside a single execution that went from `start` to `end`. That is what a scrolling terminal is bad at holding still — and it is the part the arithmetic in section 6 quietly assumed.
+**The graph settles the shape. The log settles the counts.** Each is better at one of them, and the lesson needs both. Here, at rest and in one frame, is the shape: three tools, **one step each**, inside a single execution that ran from `start` to `end`.
 
 ![TOOL 1 read_sensor_log comes from history and ran once. TOOL 2 check_power_routing is where the crash landed, and ran twice. TOOL 3 order_repair runs for the first time, and ran once.](https://www.diagrid.io/university-images/durable-agents/3-crash-and-resume/resume-v1.png)
 
-How many times each of those steps was *executed* is the log's answer, and it was once, twice, once. Put the two together and the extra `TOOL 2` line stops being a loose end: `check_power_routing` is **one step that was executed twice**, not two pieces of work. One step, two executions.
-
-That distinction is the whole of the next section.
+Put that together with the counts you took out of the log and the extra `TOOL 2` line stops being a loose end: `check_power_routing` is **one step that was executed twice**, not two pieces of work. That distinction is the whole of the next section.
 
 ## 8. At least once
 
@@ -306,10 +258,7 @@ This does not start a second run. The app finds `fault-4471` already there, atta
 
 Three fields, always. `message` is where this endpoint says where the answer came from, and it carries the run's status in full — `WorkflowStatus.COMPLETED`, the stringified Dapr enum, rather than a bare `COMPLETED`.
 
-**`result` is an object**, and your framework's own shape rather than this track's: it is your framework's answer, nested one level down. Which part of the previous lab's body that is depends on the framework, because this endpoint hands back the agent's answer rather than the HTTP shape `runner.serve()` built around it:
-
-- **CrewAI and Strands** hand the whole of that answer back, so the field that lab's table names is inside `result` — `result.final_response` on CrewAI, `result.result` on Strands — and so is what the table lists beside it.
-- **LangGraph** keeps its answer under an `output` key of its own, and it is that member, not the body around it, that lands in `result`. So the assessment is at `result.messages[-1].content`, and the `steps` and `status` the table lists beside it are not in this answer at all.
+**`result` is an object**, and your framework's own shape rather than this track's: the answer the previous lab showed you, nested one level down. The assessment is where that lab said it was, with `result.` in front of it.
 
 What doesn't vary is the repair order. The assessment in there names **`RO-6812`**: the same order an uncrashed run would have filed, from a run that was killed halfway through.
 
