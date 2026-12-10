@@ -107,7 +107,7 @@ ${DEV_RUN}          exec diagrid dev run -f dev-crash-recovery.yaml --approve
 #   curl -s -o /dev/null -w '%{http_code}\n' localhost:5601/
 ${HEALTH_CHECK}     curl -s -o /dev/null -w '\%{http_code}\n' localhost:5601/
 # Section 2. The unfiltered list is page 3's command, reframed rather than introduced.
-${LIST_RUNS}        diagrid workflow list --id damage-control
+${LIST_RUNS}        diagrid workflow list --id damage-control -o json | jq -rRs 'fromjson? // [] | .[] | .workflowId + "  " + .status + "  " + .startAt[11:19]'
 ${LIST_COMPLETED}    diagrid workflow list --id damage-control --status completed
 # The operator's filter. Asserted only for rc 0: whether anything is pending or stalled is not
 # this suite's business, and the healthy answer is nothing.
@@ -115,8 +115,8 @@ ${LIST_STUCK}       diagrid workflow list --id damage-control --status pending,s
 # Kept, and deliberately unused by any assertion: the page teaches this command, so doc-sync
 # needs it here, but `A Run In Flight Can Be Terminated` no longer waits on it. CI never
 # caught a run in `running` even while the run demonstrably existed; see that test's note.
-${LIST_RUNNING}     diagrid workflow list --id damage-control --status running
-${LIST_TERMINATED}    diagrid workflow list --id damage-control --status terminated
+${LIST_RUNNING}     diagrid workflow list --id damage-control --status running -o json | jq -rRs 'fromjson? // [] | .[] | .workflowId + "  " + .status + "  " + .startAt[11:19]'
+${LIST_TERMINATED}    diagrid workflow list --id damage-control --status terminated -o json | jq -rRs 'fromjson? // [] | .[] | .workflowId + "  " + .status + "  " + .startAt[11:19]'
 # The run ID is positional and comes first; --id is the APP. The page has an IMPORTANT box on
 # that, because every other command in the set puts the run behind --instance-id.
 ${GET_DECK7}        diagrid workflow get fault-4471 --id damage-control
@@ -323,8 +323,10 @@ The Rerun's Choices Are Readable
     ...    itself is not sent -- see this suite's documentation for what happened when it was.
     ...
     ...    The eventIds are parsed from the page's own `grep -A3 eventId` output rather than from
-    ...    `-o json`: the JSON form ends with a human-readable "View this run in the console"
-    ...    line after the document, so a JSON parser fails on it. That is on the page too.
+    ...    `-o json`. That link is on stderr, not stdout, so `-o json | jq` would in fact work
+    ...    here -- an earlier note in this suite said otherwise, from a capture that had merged
+    ...    the two streams into one file. The `grep` stays because it is what a reader wants:
+    ...    four lines instead of screens of model messages.
     ...
     ...    `eventId` 1 being the run's first step is asserted rather than assumed. The page tells
     ...    the learner that starting there does the whole job again, which is only true if the
