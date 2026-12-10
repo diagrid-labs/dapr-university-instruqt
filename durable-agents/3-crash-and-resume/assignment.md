@@ -12,25 +12,18 @@ So look at the **Diagrid CLI** window. If the previous lab's app is still runnin
 
 ## 2. A second app, built to be killed
 
-Demo 2 is the same officer. Same three tools, same slow one in the middle, same prompt, same model. What's different is the HTTP surface, and it's different on purpose.
+Demo 2 is the same officer: same three tools, same slow one in the middle, same prompt, same model. What's new is that you can tell it when to die.
 
-| Request | What it does |
-| --- | --- |
-| `POST /crash/run` | Starts a run **under a workflow instance ID you choose**, and waits for its answer. Post the same ID again and it attaches to the run that is already there and hands back the answer that run recorded, rather than starting a second one. |
-| `POST /crash/kill` | Kills the process outright, the way a crashing worker goes. One log line, no response — the process is gone before a response can be written. |
+You start a run with `POST /crash/run`, giving it a **workflow instance ID you choose** and a `kill_after_seconds`. That clock runs *inside* `check_power_routing`, so the crash lands in the middle of the ten-second tool rather than wherever your reflexes put it.
 
-**Nothing is armed.** The crash is something you ask for. `POST /crash/run` takes a `kill_after_seconds` field, and the clock it starts runs *inside* `check_power_routing`, so the crash lands at a known point in the slow tool instead of wherever your reflexes put it. Leave the field out and nothing is armed at all: `TOOL 2` says so in its own log line, and you have its ten seconds to crash the app yourself with `POST /crash/kill` from a second terminal.
-
-This lab arms it, for a plain reason: `POST /crash/run` blocks until the run answers, so the **curl** window is busy for as long as the run lasts, and there is no third terminal to send the kill from. Letting the app kill itself is the same crash without the race.
-
-The working range for `kill_after_seconds` is **1 to 9**. The crash has to land while `check_power_routing` is still running or there is nothing in flight to resume, and that tool runs for ten seconds. Ask for 10 or more and the app clamps the value and says so, rather than letting the crash land after the tool has already returned:
+**The usable range is 1 to 9.** The crash has to land while that tool is still running, or there's nothing in flight to resume. Ask for 10 or more and the app clamps the value and says so:
 
 ```text,nocopy
 NOTE: kill_after_seconds=12 is not inside check_power_routing, which runs for 10s. Arming 9s instead, so the crash lands while the tool is still in flight and there is a run to resume.
 ```
 
 > [!NOTE]
-> **Don't reach for `Ctrl+C` as the crash.** `Ctrl+C` asks for an orderly shutdown, and an orderly shutdown is the one thing this lab is not about: the server's handler lets the in-flight request finish first, and the in-flight request here is the `/crash/run` that is waiting on the whole run. The likely outcome is the run completing normally. `kill_after_seconds` and `/crash/kill` both go through `os._exit`, which is a crash rather than a controlled exit wearing a crash's name. Keep `Ctrl+C` for stopping an app you're finished with.
+> **Don't use `Ctrl+C` as the crash.** It asks for an orderly shutdown, which is the one thing this lab is not about: the in-flight request gets to finish first, and that request is the `/crash/run` waiting on the whole run, so the likely outcome is the run completing normally. `kill_after_seconds` goes through `os._exit` instead, which is a real crash. Keep `Ctrl+C` for stopping an app you're finished with.
 
 ## 3. Start it
 
@@ -169,7 +162,7 @@ diagrid dev run -f dev-crash-recovery.yaml --approve
 == APP - damage-control == TOOL 3 order_repair fault_id=deck7-plating order_id=RO-6812
 ```
 
-The second `TOOL 2` line reads differently from the first because nothing is armed this time. The value you sent lived in the memory of the process that died, so the restarted app read none and armed nothing — and the tool offers you the manual crash instead.
+The second `TOOL 2` line reads differently from the first because nothing is armed this time. The value you sent lived in the memory of the process that died, so the restarted app read none and armed nothing — and the tool offers you a manual crash instead: `POST /crash/kill`, which kills the process on the spot. You don't need it here.
 
 **That is the lesson, and it's arithmetic.** Count the `TOOL` lines across both runs, the one that died and the one that finished. Both are in the **Diagrid CLI** window — the first app's lines and the second's are in the same scrollback, one after the other:
 
