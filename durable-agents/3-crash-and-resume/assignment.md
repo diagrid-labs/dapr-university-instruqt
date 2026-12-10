@@ -279,17 +279,11 @@ That distinction is the whole of the next section.
 
 Durable execution does not repeat completed steps. A step that was *interrupted* is a different case: the platform cannot know how far it got, so it runs it again. A workflow activity therefore runs **at least once**, not exactly once — and a tool with a side effect has to be written for that.
 
-`order_repair` is this demo's example, and the demo is written to survive it. Its order ID is *derived* from the fault rather than generated:
+**A tool that is given the same input and always produces the same result costs you nothing when it runs twice** — the second run just reproduces the first. A tool that makes something up each time, with a generated ID, a timestamp or a random number, or that changes something outside itself, does not: run it twice and you get two of whatever it made.
 
-```text,nocopy
-deck7-plating       →  RO-6812
-deck3-coolant       →  RO-0984
-deck9-sensor-array  →  RO-1736
-```
+`order_repair` is the one here that could do damage, so it derives its order ID from the fault rather than generating one — `order_id_for` in `damage-control/tools.py` hashes the fault ID, which is why `deck7-plating` always files `RO-6812`.
 
-`order_id_for` is in `damage-control/tools.py`, beside the `app.py` you opened on the previous lab — demo 2 has its own copy of the same three tools. It takes a SHA-256 digest of the fault ID and reduces it to four digits. The same fault always files the same repair order, so a second call produces the first call's answer and a replay changes nothing. (It uses `hashlib` rather than Python's built-in `hash()` on purpose: `hash()` is salted per process, so it would have handed the restarted app a different answer than the one that crashed — the very bug it guards against.)
-
-The crash in this lab landed in `check_power_routing`, which only reads, so the tool that visibly ran twice was the safe one. That was luck, not design. `order_repair` is one step away from where the app died, and a crash three seconds later would have landed in it. **Write the tool so it doesn't matter which one the crash picks**, or the ship ends up with two repair orders for one crack in the hull.
+The crash in this lab landed in `check_power_routing`, which only reads, so the tool that ran twice was the harmless one. That was luck. `order_repair` was one step away, and a crash three seconds later would have landed in it — **write each tool so it doesn't matter which one the crash picks.**
 
 ## 9. Collect the answer the crash took with it
 
