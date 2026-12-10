@@ -243,7 +243,9 @@ Go to **Agents**. One row, `damage-control`, and your framework is on it. It is 
 
 Select `damage-control` for the agent's detail page: the three tools, the model (`gpt-4.1-mini`) and the instructions the officer runs on. All of it comes from what the app registered on connecting, not from the file you read in section 2.
 
-Now open **Executions**. Your run is at the top, completed, 15 to 20 seconds of which ten is the routing check. Select it and the **step graph** is drawn below: one node per checkpoint, start to end, with each step's timing. The ten-second tool is the one you can spot without reading the labels. A step's input and output may read `"withheld": true` rather than the payload, which is your organization's data-sharing setting; the graph and the timings are there either way.
+Now scroll down to **Agent workflows**. Your run is at the top, completed, and it took the 15 to 20 seconds you waited at the terminal. Select its instance ID.
+
+You're now on the workflow execution detail page for this run. It shows the input and output of the agent workflow, and underneath them a **graph**: one node per checkpoint, start to end, with each step's timing.
 
 **The three frameworks do not draw the same graph.** Open yours:
 

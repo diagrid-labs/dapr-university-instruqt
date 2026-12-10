@@ -21,9 +21,9 @@ so it is an owner task rather than something CI or a drift test can produce.
 
 | File | What it shows | Where it goes on the page |
 | --- | --- | --- |
-| `execution-terminated.png` | The Executions list for `damage-control` with `fault-3188` **terminated**, next to the completed `fault-4471`. | Section 3, after the `--status terminated` listing. |
+| `execution-terminated.png` | The Agent workflows list for `damage-control` with `fault-3188` **terminated**, next to the completed `fault-4471`. | Section 3, after the `--status terminated` listing. |
 | `execution-rerun.png` | `fault-3188-rerun` as its own execution with its own step graph, **beside** the terminated `fault-3188` it was started from. | Section 4, under "Four runs now". |
-| `executions-after-purge.png` | The same Executions list after the purge, with `fault-4471` gone from it. | Section 5, under "That is what purging costs". |
+| `executions-after-purge.png` | The same Agent workflows list after the purge, with `fault-4471` gone from it. | Section 5, under "That is what purging costs". |
 
 **`execution-rerun.png` is the shot that matters most.** Section 4's claim is that a rerun is a new
 execution and leaves the original alone, and the two of them side by side is the whole of it in one
@@ -64,16 +64,16 @@ Settle these while the capture is being taken, and amend the page with what they
    Console**, and what is each one called? If it does, section 2's NOTE ("the operations themselves
    are done here with the CLI") can become a sentence that points at the equivalent in the Console,
    which is what the spec originally asked for.
-2. **What does the Executions list show for a terminated run** — a status word, a colour, a marker?
+2. **What does the Agent workflows list show for a terminated run** — a status word, a colour, a marker?
    The page quotes the CLI's `terminated` and says nothing about the Console's rendering of it.
-3. **Does the rerun appear as an execution in its own right in the agent's Executions list**, and is
+3. **Does the rerun appear as an execution in its own right in the agent's Agent workflows list**, and is
    it linked in any way to the run it was started from? The CLI half is settled: the rerun is its
    own execution, the original keeps its terminal state and its history, and the original gains a
    `rerunWorkflowIds` list naming the rerun. All three are on the page and in the suite now.
    **Whether the Console draws that relationship is still unmeasured**, and so is one oddity worth
    a look while you are there: the rerun is listed with the *original's* `START AT`, not the time
    it was started.
-4. **Is a purged run gone from the Executions list immediately**, or does it linger until a refresh?
+4. **Is a purged run gone from the Agent workflows list immediately**, or does it linger until a refresh?
    Section 5 tells the learner to look and find it gone, which is the moment the page's "what
    purging costs" paragraph rests on. A list that needs a reload first would strand them there.
 5. **What does `diagrid workflow get` actually print?** See below — this is the one that most
@@ -167,10 +167,10 @@ other capture on this list, and page 3's, has to be taken before.
 
 1. Run pages 3 and 4 end to end on one framework, up to the end of section 4: the deck 7 run
    crashed and resumed, the deck 3 run started, terminated and rerun.
-2. Screenshot the Executions list with `fault-3188` terminated, and the rerun beside it. Note the
+2. Screenshot the Agent workflows list with `fault-3188` terminated, and the rerun beside it. Note the
    answers to questions 1 to 3 above.
 3. Run both `diagrid workflow get` commands and keep their output.
-4. Purge `fault-4471` (section 5) and screenshot the Executions list without it. Note the answer to
+4. Purge `fault-4471` (section 5) and screenshot the Agent workflows list without it. Note the answer to
    question 4.
 5. `diagrid agent delete damage-control --wait --yes` and `diagrid agent create damage-control
    --wait`, then repeat if another framework is needed. Nothing on this page is framework-specific,

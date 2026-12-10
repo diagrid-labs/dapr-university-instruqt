@@ -168,7 +168,7 @@ That sample is from a run that was left alone to finish, so its timings are shor
 
 **Not every event in the history has an `eventId`.** The ones that do are the `TaskScheduled` events, one for each step the run started, and those are the events a rerun can start from in section 4. Section 5 is about what happens when you delete the lot.
 
-**The Console shows the same runs, and this lab works from the terminal.** Everything on this page acts on your project rather than on the app, so **Agents → `damage-control` → Executions** is where you watch each change land, exactly as it was on the last two labs. The operations themselves are done here with the CLI, where both the command you ran and the answer you got are things you can read back.
+**The Console shows the same runs, and this lab works from the terminal.** Everything on this page acts on your project rather than on the app, so **Agents → `damage-control` → Agent workflows** is where you watch each change land, exactly as it was on the last two labs. The operations themselves are done here with the CLI, where both the command you ran and the answer you got are things you can read back.
 
 ## 3. Stop a run that is going wrong
 
@@ -307,7 +307,7 @@ Then list both:
 diagrid workflow list --id damage-control
 ```
 
-Four runs now: lab 2's, completed long since; `fault-4471`, completed; `fault-3188`, terminated; and `fault-3188-rerun`, running and then completed. Open the **Diagrid Console** tab and refresh the Executions list for `damage-control` to see the same four.
+Four runs now: lab 2's, completed long since; `fault-4471`, completed; `fault-3188`, terminated; and `fault-3188-rerun`, running and then completed. Open the **Diagrid Console** tab and refresh the **Agent workflows** list for `damage-control` to see the same four.
 
 **The rerun is listed with the original's `START AT`**, not the time you ran the command. That keeps the pair next to each other when the list is sorted by start time, so don't go looking for the rerun at the bottom.
 
@@ -330,7 +330,7 @@ Purging one named run doesn't stop to ask you to confirm, so `--yes` makes no di
 diagrid workflow list --id damage-control
 ```
 
-`fault-4471` is not in the list any more. Open the **Diagrid Console** tab and refresh the Executions list for `damage-control`: it's not there either, and neither is the step graph you spent the last lab reading.
+`fault-4471` is not in the list any more. Open the **Diagrid Console** tab and refresh the **Agent workflows** list for `damage-control`: it's not there either, and neither is the step graph you spent the last lab reading.
 
 **That is what purging costs, and it is the reason to treat it as a decision rather than a tidy-up.** The step graph is not a view onto a running thing — it is drawn from the run's recorded history, and that history is what you just deleted. The three tools in order, the one step that was executed twice, the timings that showed the ten-second routing check: all of it was that record. Purge is the one operation on this page you cannot walk back. Terminating a run ends it and keeps its history; purging leaves nothing to read, nothing to rerun from, and nothing to export.
 
