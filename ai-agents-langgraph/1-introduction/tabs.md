@@ -4,10 +4,10 @@
 
 type: code editor
 host: {{...}}
-path: catalyst-quickstarts/agents/langgraph
+path: diagrid-quickstarts/agents/langgraph
 
 ## Terminal
 
 type: terminal
 host: {{...}}
-path: catalyst-quickstarts/agents/langgraph
+path: diagrid-quickstarts/agents/langgraph
