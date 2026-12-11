@@ -62,24 +62,18 @@ In `workflow.ts`, `recordReadingWorkflow` yields `ctx.callActivity` once, and `s
 
 </details>
 
-Here is what to expect before you run anything:
-
-- **The actor way keeps 2 keys:** `node-a1`'s last reading and its count.
-- **The workflow way leaves 800 keys:** 8 per workflow (its `metadata`, its `customStatus` and six history events). They stay until you purge the workflows, and the purge removes all 800.
+You'll send the 100 readings each way and count what they leave in the state store. Those two numbers are this lab.
 
 ## 2. Run the demo
 
 > [!IMPORTANT]
 > When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
-Use the **Dapr CLI** window to go to the `workflows-actors` folder first. The terminal stays in whatever folder it was in when you move between labs, so this makes sure the commands below start from the right place:
+Use the **Dapr CLI** window to go to the `workflows-actors` folder first:
 
 ```bash,run
 cd /root/university-labs/workflows-actors
 ```
-
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder of your language: `Demo3-TelemetryFirehose` for .NET, `demo3-telemetry-firehose` for Python, Java and TypeScript. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
 
 <details>
    <summary><b>.NET</b></summary>
@@ -226,8 +220,6 @@ curl -s -X POST 'http://localhost:5301/sensors/node-a1/burst?mode=workflow' | jq
 }
 ```
 
-`durationMs` is again how long the 100 readings took. It differs on every machine and every run, and this lab doesn't compare it.
-
 Count the keys the workflows left behind. The workflow instance IDs start with `reading-`, so this pattern counts only this burst's workflows:
 
 ```bash,run
@@ -255,11 +247,11 @@ engineering||dapr.internal.default.engineering.workflow||reading-28fd5390-100||h
 engineering||dapr.internal.default.engineering.workflow||reading-28fd5390-100||metadata
 ```
 
-The part after `reading-` is a burst ID, which is different on every run, followed by the reading's number. The six history events are the workflow starting, a marker for each of the two times the workflow code ran, the activity being scheduled, the activity completing and the workflow completing. That history is what lets a workflow resume after a crash, as the rollout did in the previous lab, and every workflow writes it, even one with a single step.
+The part after `reading-` is a burst ID, which is different on every run, followed by the reading's number. The six history events are the workflow starting, a marker for each of the two times the workflow code ran, the activity being scheduled, the activity completing and the workflow completing. Those six, plus `metadata` and `customStatus`, are 8 keys for one reading, and 100 readings make the 800. That history is what lets a workflow resume after a crash, as the rollout did in the previous lab, and every workflow writes it, even one with a single step.
 
 Open the **Workflows** page of the **Dapr Dev Dashboard** and type `reading-` in the search box. The **Completed** tab counts **100**, one finished workflow per reading. The list shows pages of rows, so read the count on the **Completed** tab, not the rows on screen. The count can take up to 10 seconds to update.
 
-The workflow way also does more work per reading: it starts a workflow, schedules an activity and writes the history. How long that takes depends on the machine and the language, and this lab doesn't compare the two `durationMs` values. Compare the keys.
+The workflow way also does more work per reading: it starts a workflow, schedules an activity and writes the history. Compare the keys, not the two `durationMs` values.
 
 ![100 readings as actor calls overwrite the two keys of HullSensor node-a1, lastReading and readings. 100 readings the workflow way start 100 workflows, and each one leaves 8 keys of history events, metadata and customStatus: 800 keys.](https://www.diagrid.io/university-images/dapr-workflows-actors/3-telemetry-firehose/keys-v1.png)
 
@@ -267,7 +259,7 @@ Workflows still fit a process that needs a durable history. For a rollout or a r
 
 ## 5. Purge the history
 
-The 800 keys stay until you remove them. The `dapr workflow` commands talk to the running sidecar, so purge before you stop the apps. This purge is also this lab's clean-up. Use the **curl** window:
+The 800 keys stay until you remove them. The `dapr workflow` commands talk to the running sidecar, so purge before you stop the apps. This purge is also this lab's clean-up. The **Dapr CLI** window is busy running the apps, so use the **curl** window:
 
 ```bash,run
 dapr workflow purge --all -a engineering

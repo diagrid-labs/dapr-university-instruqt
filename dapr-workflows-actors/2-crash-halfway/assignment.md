@@ -19,11 +19,13 @@ Run this block only here. Later in this lab you restart the apps twice without i
 
 ## 1. One rollout, two ways
 
-A rollout installs firmware `2.4` on the nodes `node-a1`, `node-a2` and `node-a3`, one after the other. Each `HullSensor` actor now has a `firmware` version, `2.3` until something installs another one, and an `InstallFirmware` method that takes 3 seconds *inside the actor's turn* and then saves the version. Installing the version a node already has changes nothing, so the method is safe to run twice.
+A rollout installs firmware `2.4` on the nodes `node-a1`, `node-a2` and `node-a3`, one after the other. Each `HullSensor` actor now has a `firmware` version, `2.3` until something installs another one, and an `InstallFirmware` method that takes 3 seconds and then saves the version.
+
+An actor handles one call at a time, start to finish, before it takes the next. That's a **turn**, and `InstallFirmware` runs inside one. Installing the version a node already has changes nothing, so the method is safe to run twice.
 
 The demo runs the same rollout two ways, and both call the same `InstallFirmware` on each node:
 
-- **The actor way:** the `SensorHub` actor `hub-a` in `sensor-grid` calls `InstallFirmware` on each node in turn. This is the old rollout tool.
+- **The actor way:** the `SensorHub` actor `hub-a` in `sensor-grid` calls `InstallFirmware` on one node after another. This is the old rollout tool.
 - **The workflow way:** `FirmwareRolloutWorkflow` in `engineering` calls the activity `InstallFirmwareActivity` once per node, and the activity calls `InstallFirmware` on the `HullSensor` actor.
 
 Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo2-CrashHalfway`, `python/demo2-crash-halfway`, `java/demo2-crash-halfway` or `typescript/demo2-crash-halfway`.
@@ -69,14 +71,11 @@ Open `workflow.ts` in the `engineering` folder. `firmwareRolloutWorkflow` yields
 > [!IMPORTANT]
 > When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
-Use the **Dapr CLI** window to go to the `workflows-actors` folder first. The terminal stays in whatever folder it was in when you move between labs, so this makes sure the commands below start from the right place:
+Use the **Dapr CLI** window to go to the `workflows-actors` folder first:
 
 ```bash,run
 cd /root/university-labs/workflows-actors
 ```
-
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder of your language: `Demo2-CrashHalfway` for .NET, `demo2-crash-halfway` for Python, Java and TypeScript. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
 
 <details>
    <summary><b>.NET</b></summary>
@@ -234,9 +233,14 @@ curl -s http://localhost:5601/hubs/hub-a | jq
 }
 ```
 
-If all three still show `2.3`, you pressed too early. Nothing was saved, so run the rollout again. If you were late and `node-a2` also shows `2.4`, the fleet is still mixed. If all three show `2.4`, the rollout finished before the crash: stop the apps, run the block from **Before you start** again, start the apps and try again.
+What you see decides what to do next:
 
-In the expected case, `node-a1` runs `2.4` and the other two still run `2.3`. Each actor turn is atomic, so `node-a2`, whose install was running, kept `2.3` and didn't end up half installed. But nothing ties the three turns together. The hub's place in its loop lived only in memory, so nothing remembers that a rollout was running, and nothing will finish it. The Dashboard's **Actors** page can't show this mixed fleet: `node-a2` and `node-a3` never saved a version, so their `2.3` is only the default in the code.
+- **`node-a1` on `2.4`, `node-a2` and `node-a3` on `2.3`.** The expected result. Carry on.
+- **All three on `2.3`.** You pressed too early, and nothing was saved. Run the rollout again.
+- **`node-a1` and `node-a2` on `2.4`.** You were a little late. The fleet is still mixed, so carry on.
+- **All three on `2.4`.** The rollout finished before the crash. Stop the apps, run the block from **Before you start** again, start the apps and run the rollout again.
+
+Each actor turn is atomic, so the node whose install was running when the apps stopped kept `2.3` and didn't end up half installed. But nothing ties the three turns together. The hub's place in its loop lived only in memory, so nothing remembers that a rollout was running, and nothing will finish it. The Dashboard's **Actors** page can't show this mixed fleet: `node-a2` and `node-a3` never saved a version, so their `2.3` is only the default in the code.
 
 ## 4. Crash the workflow rollout
 
@@ -315,7 +319,7 @@ To get the same result with actors, you'd write it yourself: a stored progress m
 
 ## 5. Clean up
 
-Use the **curl** window to purge `rollout-001`, which has finished, while the apps still run:
+The **Dapr CLI** window is busy running the apps, so `dapr` commands go in the **curl** window. Purge `rollout-001`, which has finished, while the apps still run:
 
 ```bash,run
 dapr workflow purge rollout-001 -a engineering
