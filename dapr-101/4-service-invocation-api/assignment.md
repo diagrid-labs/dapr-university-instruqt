@@ -38,20 +38,20 @@ Compared to the template of the previous lab:
 
 ## 3. Inspect the `checkout` application
 
-Let's take a look at the `checkout` application that will make an HTTP request to the other service. In the **Editor** tab, open the `checkout` folder of your language and select the code file that contains the application code: `Program.cs` for .NET, `app.py` for Python, `CheckoutServiceApplication.java` for Java (in `src/main/java/com/service`) or `index.js` for JavaScript.
+The `checkout` application makes the HTTP request. In the **Editor** tab, open the `checkout` folder of your language and select the code file that contains the application code: `Program.cs` for .NET, `app.py` for Python, `CheckoutServiceApplication.java` for Java (in `src/main/java/com/service`) or `index.js` for JavaScript.
 
-- The `checkout` application is doing a `for` loop to send 20 requests to the `order-processor` application (19 in the Python version).
-- You will see that the application constructs a Dapr URL. This is always `localhost` since Dapr runs in a process next to your application. You will also see the `dapr-app-id` header being set. For the .NET example this is configured as the `appID` parameter when creating an `HttpClient` via the `DaprClient`.
-- The `dapr-app-id` header is set to `order-processor` and this instructs Dapr where to send the request to. Dapr uses a name resolution component for service discovery that is based on Dapr application IDs, there is no need to use IP addresses.  When running in self-hosted mode, Dapr name resolution is based on mDNS by default.
-- Finally, when the POST request is made, the `/orders` endpoint, that exists in the `order-processor` application is added to the URL.
+- It sends 20 requests to `order-processor` in a `for` loop (19 in the Python version).
+- The URL it builds is always on `localhost`, because the sidecar runs in a process next to the application. In .NET the app ID is the `appID` parameter of the `HttpClient` that `DaprClient` creates.
+- The `dapr-app-id` header is `order-processor`, and that is how Dapr knows where to send the request. Dapr resolves application IDs rather than IP addresses, with mDNS by default in self-hosted mode.
+- The path, `/orders`, is the endpoint on `order-processor`.
 
 ![checkout calls its own sidecar with the app ID order-processor; the sidecar finds order-processor's sidecar, which passes POST /orders to the app.](https://www.diagrid.io/university-images/dapr-101/4-service-invocation-api/invocation-v1.png)
 
 ## 4. Inspect the `order-processor` application
 
-Now let's look at the `order-processor` service that contains the `/orders` endpoint. In the **Editor** tab, open the `order-processor` folder of your language and select the code file that contains the application code: `Program.cs` for .NET, `app.py` for Python, `OrderProcessingServiceController.java` for Java (in `src/main/java/com/service/controller`) or `index.js` for JavaScript.
+The `order-processor` service serves that endpoint. In the **Editor** tab, open the `order-processor` folder of your language and select the code file that contains the application code: `Program.cs` for .NET, `app.py` for Python, `OrderProcessingServiceController.java` for Java (in `src/main/java/com/service/controller`) or `index.js` for JavaScript.
 
-Here, you will see a definition of the `/orders` endpoint that accepts POST requests with an `Order` payload. The code prints an `"Order received"` message to the console and returns a HTTP status code 200.
+The `/orders` endpoint accepts a POST with an `Order` payload, prints `"Order received"` to the console and returns an HTTP 200.
 
 ## 5. Run the applications
 
@@ -210,4 +210,4 @@ You've now successfully used the Dapr Service Invocation API to communicate betw
 
 ## What's next?
 
-Let's try another frequently used Dapr API in the next lab, the Pub/Sub API.
+In the next lab you'll use another Dapr API, the Pub/Sub API.

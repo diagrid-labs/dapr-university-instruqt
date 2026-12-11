@@ -32,8 +32,7 @@ apps:
 
 You'll see a `common` section with a `resourcesPaths` entry that points to the `resources` folder. This folder contains the `pubsub.yaml` component file that specifies the message broker that will be used.
 
-You'll also see two applications listed in the yaml file: `order-processor-sdk` and `checkout-sdk`. These are the respective *appIDs*, application identifiers, that Dapr requires. The `order-processor-sdk` application has an `appPort` assigned to it, this means that this is a service which can accept HTTP requests. The `checkout-sdk` application does not have an `appPort` and is therefore not a service, and its lifetime is limited to the execution time of the program (it's a console application).
-The `command` part in the yaml file describes how to start the applications. This will be different for other languages and runtimes.
+You'll also see two applications, with the app IDs `order-processor-sdk` and `checkout-sdk`. `order-processor-sdk` has an `appPort`, the port it listens on, so it is a service that accepts HTTP requests. `checkout-sdk` has none: it is a console application that runs until its work is done. The `command` of each starts it, and differs per language and runtime.
 
 For more information on Multi-App Run, see the [Dapr Docs](https://docs.dapr.io/developing-applications/local-development/multi-app-dapr-run/multi-app-overview/).
 
@@ -56,16 +55,15 @@ spec:
     value: ""
 ```
 
-The value of the `metadata.name` attribute is `orderpubsub`. This component name will be present in the application code as well. You'll see this in the next section. The component type is `pubsub.redis`, this means that Redis Streams is used as the message broker.
-The `spec.metadata` contains connection details, in this case, Dapr connects to the default Redis instance that is installed during the initialization of Dapr in self-hosted mode.
+`metadata.name` is `orderpubsub`, the name the application code uses to pick this component. `spec.type` is `pubsub.redis`, so Redis Streams is the message broker, and `spec.metadata` holds the connection details: here, the Redis instance that `dapr init` installed.
 
 ![checkout-sdk publishes orders through its sidecar to the orders topic in Redis, and order-processor-sdk's sidecar delivers them to its /orders endpoint.](https://www.diagrid.io/university-images/dapr-101/5-pubsub-api/pubsub-v1.png)
 
 ## 4. Inspect the `checkout` application
 
-Let's take a look at the `checkout` application. This application will publish messages to a topic on the message broker. In the **Editor** tab, open the `checkout` folder of your language and select the code file that contains the application code.
+The `checkout` application publishes messages to a topic on the broker. In the **Editor** tab, open the `checkout` folder of your language and select the code file that contains the application code.
 
-- The `checkout` application is doing a `for` loop to send 10 messages to the message broker (9 in the Python version).
+- It sends 10 messages to the broker in a `for` loop (9 in the Python version).
 - The application uses the Dapr SDK to create a Dapr client, and the `PublishEvent`/`Publish` method on this client is used to publish an `Order`.
 - The publish method takes the following arguments:
   - *Pub/Sub component name*: `orderpubsub`
@@ -74,9 +72,9 @@ Let's take a look at the `checkout` application. This application will publish m
 
 ## 5. Inspect the `order-processor` application
 
-Now let's look at the `order-processor` application that receives the messages. In the **Editor** tab, open the `order-processor` folder of your language and select the code file that contains the application code.
+The `order-processor` application receives them. In the **Editor** tab, open the `order-processor` folder of your language and select the code file that contains the application code.
 
-There are some differences between languages but all of them have an `/orders` endpoint that accepts POST requests with an `Order` payload. The code prints a `"Subscriber received"` message to the console and returns a HTTP status code 200.
+The languages differ in detail, but each has an `/orders` endpoint that accepts a POST with an `Order` payload, prints `"Subscriber received"` to the console and returns an HTTP 200.
 
 <details>
    <summary><b>.NET & Java specific</b></summary>
