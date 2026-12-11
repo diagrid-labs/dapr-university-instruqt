@@ -6,7 +6,7 @@ In this final lab, you'll give life support on deck 7 a timer and a reminder, re
 
 ## Before you start
 
-Clear the state of earlier labs, as in the first lab. The second command matters most here: it removes any `LifeSupport` reminder left from an earlier attempt at this lab. Use the **Dapr CLI** window, with no app running:
+If an application is still running from the previous lab, stop it with `Ctrl+C` in the **Dapr CLI** window and wait until the prompt is back. Then clear the previous lab's data from the same window. The second command matters most here: it removes any `LifeSupport` reminder left from an earlier attempt at this lab.
 
 ```bash,run
 docker exec dapr_redis sh -c "redis-cli --scan --pattern 'operations||*' | xargs -r redis-cli DEL"
@@ -150,9 +150,11 @@ dapr run -f .
 
 Wait until `operations` shows a green dot in the **Health** column on the **Applications** page of the **Dapr Dev Dashboard** before you continue.
 
-## 3. Start life support on deck 7
+## 3. Start the timer and the reminder
 
-Use the **curl** window to start deck 7:
+Open the **Actors** page of the **Dapr Dev Dashboard** and keep it open. It lists the actor type `LifeSupport`, hosted by `operations`, with **0** in the **Active** column: no deck has had a call yet. The page refreshes by itself every few seconds.
+
+Use the **curl** window to start life support on deck 7, which registers both the timer and the reminder:
 
 ```bash,run
 curl -s -o /dev/null -w '%{http_code}\n' -X POST http://localhost:5401/life-support/deck-7/start
@@ -176,7 +178,9 @@ curl -s http://localhost:5401/life-support/deck-7 | jq
 }
 ```
 
-Your counts will be higher if you waited longer. Run the command again after a few seconds: both counters keep going up, and you didn't call the deck in between. The deck isn't deactivated after 15 seconds either, because each air check counts as activity.
+Your counts will be higher if you waited longer. Run the command again after a few seconds: both counters keep going up, and you didn't call the deck in between.
+
+On the **Actors** page, the **Active** count of `LifeSupport` went to **1** and stays there. The deck isn't deactivated after 15 seconds, because each air check counts as activity.
 
 ## 4. See what is scheduled
 
@@ -186,7 +190,7 @@ Open the **Dapr Dev Dashboard** tab, go to the **Actors** page and select `LifeS
 - under **Timers**, `AirCheck`, with a **Period** of `@every 5s`;
 - under **Reminders**, `ScrubberCycle`, with a **Period** of `@every 10s`.
 
-The sidecar lists the same through its actor API. Use the **curl** window:
+The sidecar lists the same through its actor API. Every app has its own Dapr sidecar, and the sidecar has its own HTTP port, set as `daprHTTPPort` in `dapr.yaml`. For `operations` that's port 3540, next to the 5401 of the app itself. Use the **curl** window:
 
 ```bash,run
 curl -s http://localhost:3540/v1.0/actors/LifeSupport/deck-7/timers | jq '.timers | map({name, period})'
@@ -242,7 +246,7 @@ Wait until `operations` is running again, and don't call deck 7 yet. Within abou
 
 ![Before the restart, deck-7 has the AirCheck timer and the ScrubberCycle reminder. After the restart, the timer is gone, and the Scheduler, where the reminder was stored, fires ScrubberCycle again.](https://www.diagrid.io/university-images/dapr-actors/4-life-support/restart-v1.png)
 
-Check it with the **curl** window, twice, a few seconds apart:
+Read the counters in the **curl** window, twice, a few seconds apart: `scrubberCycles` is still going up, and `airChecks` isn't.
 
 ```bash,run
 curl -s http://localhost:5401/life-support/deck-7 | jq
@@ -285,7 +289,7 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST http://localhost:5401/life-supp
 
 The actor page of `deck-7` on the **Dapr Dev Dashboard** now lists no timers and no reminders, and `dapr scheduler list` no longer shows the `ScrubberCycle` job. Nothing fires any more.
 
-Use a timer for work that only matters while the actor is active, such as a periodic check of something it holds in memory. Use a reminder for work that must happen even if the app restarts, such as a deadline or a recurring job. A reminder that you don't stop keeps firing, across restarts, until you unregister it: that is why every lab in this track started by deleting the `LifeSupport` reminders.
+Use a timer for work that only matters while the actor is active, such as a periodic check of something it holds in memory. Use a reminder for work that must happen even if the app restarts, such as a deadline or a recurring job. A reminder that you don't stop keeps firing, across restarts, until you unregister it: that is why every lab after the first started by deleting the `LifeSupport` reminders.
 
 ## 7. Stop the applications
 

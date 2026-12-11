@@ -16,7 +16,14 @@ The **operations** console runs the ship's cargo holds, a quartermaster who move
 
 ## 2. The cargo hold actor
 
-Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo1-CargoHolds`, `python/demo1-cargo-holds`, `java/demo1-cargo-holds` or `typescript/demo1-cargo-holds`. It holds one app, `operations`, which listens on port 5401.
+Use the **Editor** tab and open the demo folder of your language:
+
+- .NET: `dotnet/Demo1-CargoHolds`
+- Python: `python/demo1-cargo-holds`
+- Java: `java/demo1-cargo-holds`
+- TypeScript: `typescript/demo1-cargo-holds`
+
+The folder holds one app, `operations`, which listens on port 5401.
 
 `CargoHold` is the actor type. Each hold ID is one actor of that type with one piece of state, `crates`: the number of crates in the hold. One method adds crates and one reads them. The app also has two HTTP endpoints, `POST /holds/{holdId}/crates` and `GET /holds/{holdId}`, which call those two methods through a proxy.
 

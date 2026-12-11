@@ -6,7 +6,7 @@ In this lab, a quartermaster actor moves crates between cargo holds by calling t
 
 ## Before you start
 
-Clear the state of earlier labs, as in the first lab. `hold-a` still has the 100 crates of the previous lab. Use the **Dapr CLI** window, with no app running:
+If an application is still running from the previous lab, stop it with `Ctrl+C` in the **Dapr CLI** window and wait until the prompt is back. Then clear the previous lab's data from the same window, `hold-a` and its 100 crates included:
 
 ```bash,run
 docker exec dapr_redis sh -c "redis-cli --scan --pattern 'operations||*' | xargs -r redis-cli DEL"
