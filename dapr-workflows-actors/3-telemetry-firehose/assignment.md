@@ -69,9 +69,6 @@ You'll send the 100 readings each way and count what they leave in the state sto
 
 ## 2. Run the demo
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Dapr CLI** window to go to the `workflows-actors` folder first:
 
 ```bash,run

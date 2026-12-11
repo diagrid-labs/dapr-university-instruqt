@@ -60,9 +60,6 @@ Open `actors.ts` in the `sensor-grid` folder and `workflow.ts` in the `engineeri
 
 ## 2. Run the demo
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Dapr CLI** window to go to the `workflows-actors` folder first:
 
 ```bash,run

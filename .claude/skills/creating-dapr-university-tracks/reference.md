@@ -203,6 +203,8 @@ assignment prose. Read it before a page edit as well as before a new page.
    > [!IMPORTANT]
    > When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
+   (The *Run* button callout is page 1 only. Pages 2 and up open the section with the `cd` line.)
+
    Use the **Dapr CLI** window to go to the `<folder>` folder first. The terminal stays in whatever folder it was in when you move between labs, so this makes sure the commands below start from the right place:
 
    ```bash,run

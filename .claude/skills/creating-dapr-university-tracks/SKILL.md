@@ -130,7 +130,9 @@ asides. `> [!WARNING]` for a caveat such as an alpha API. Instruqt has no INFO t
 
 1. `[!IMPORTANT]` "When you use the *Run* button on a command, select the matching terminal from the
    dropdown that appears." at the top of the section, before the sentence that introduces the
-   first command.
+   first command. **Once per track**, on the first page that has Run blocks: every 2.0 track states
+   it there and nowhere else. A later page repeats it only when it says something new about the
+   terminals, as `ai-agents-langgraph` does on the pages that name which terminal does what.
 2. A Run block `cd /root/university-labs/<folder>` before any relative `cd`. Terminals
    keep their folder across pages, and doc-sync's `--require-anchored-cd` enforces this. Once per
    page per window: later sections don't repeat it unless a command moved the terminal elsewhere.
@@ -183,7 +185,7 @@ test tags and CI matrix legs. A language the image lacks is a module change.
 | Creating any 1.0 file (`README.md` config, `notes.md`, `tabs.md`, `_setup/`, `tasks.hcl`, check or solve scripts) | Not in a 2.0 lab. Config is HCL; tests are the Robot suites. |
 | No H1, or an H1 that differs from the `pages.hcl` title | Same text in both. |
 | A relative `cd` before the anchored `cd /root/university-labs/<folder>` | Anchor first; doc-sync `--require-anchored-cd` fails otherwise. |
-| The Run-button note missing on a page, or placed between a sentence and its block | Top of the first section with Run blocks, on every such page. |
+| The Run-button note repeated on later pages, or placed between a sentence and its block | Once per track, at the top of the first page's run section. |
 | `[!IMPORTANT]` for background information | Use `[!NOTE]` or `[!WARNING]`. |
 | A later page that starts apps with no `## Before you start`, or reuses an app with no "is it running" check | Pick one of the two openings. |
 | `## Before you start` on page 1 | There is nothing to stop and nothing to clear on a fresh sandbox. Pages after page 1 only. |
