@@ -195,9 +195,11 @@ The last answer:
 
 Python and Java write `42.0`. The first call activated `node-a1`, so the **Active** count of `HullSensor` is now **1**. Select `HullSensor`, then `node-a1`: the **State** section shows `lastReading` `42` (`42.0` in Java) and `readings` `3`. Each call overwrote the last reading. The actor keeps only its current value.
 
-## 4. Run the self-test
+## 4. Run the self-test workflow
 
-Use the **curl** window to start the self-test on `node-a1` as the run `diag-001`:
+Open the **Workflows** page of the **Dapr Dev Dashboard** and leave it in view. It lists the workflow runs of `engineering`, and refreshes by itself every few seconds, so you'll see the run you start below appear on it.
+
+Use the **curl** window to start `DiagnoseSensorWorkflow` on `node-a1` as the run `diag-001`:
 
 ```bash,run
 curl -s -X POST http://localhost:5301/diagnostics -H 'Content-Type: application/json' -d '{"runId": "diag-001", "sensorId": "node-a1"}' | jq
@@ -209,7 +211,7 @@ curl -s -X POST http://localhost:5301/diagnostics -H 'Content-Type: application/
 }
 ```
 
-Read the run:
+Get the workflow result:
 
 ```bash,run
 curl -s http://localhost:5301/diagnostics/diag-001 | jq
@@ -231,7 +233,7 @@ The three checks take about 3 seconds, so the first read may say `RUNNING`. Run 
 }
 ```
 
-Open the **Workflows** page of the **Dapr Dev Dashboard** and select `diag-001`. Its status is `COMPLETED`, and **Event history** lists 12 events: one `TaskScheduled` and one `TaskCompleted` per check, plus the start, the end and the `OrchestratorStarted` events. That is the history Dapr saved step by step. **Replays** shows `3`: after each check, Dapr ran the workflow code again from the top and used the saved results to get to the next step.
+Back on the **Workflows** page, select `diag-001`. Its status is `COMPLETED`, and **Event history** lists 12 events: one `TaskScheduled` and one `TaskCompleted` per check, plus the start, the end and the `OrchestratorStarted` events. That is the history Dapr saved step by step. **Replays** shows `3`: after each check, Dapr ran the workflow code again from the top and used the saved results to get to the next step.
 
 ## 5. Still there, and over
 
@@ -253,7 +255,7 @@ curl -s http://localhost:5601/sensors/node-a1 | jq
 
 Python and Java write `42.0` again. The **Active** count goes back to **1**. The sensor has no end: Dapr activated it again on the next call, with its state, and it's ready for the next reading.
 
-Read the self-test again:
+Get the workflow result again:
 
 ```bash,run
 curl -s http://localhost:5301/diagnostics/diag-001 | jq
