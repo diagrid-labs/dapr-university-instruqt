@@ -229,6 +229,26 @@ def wait_until_workflow_status(app_id, instance_id, status, timeout="60s", base_
         time.sleep(0.5)
 
 
+def purge_workflow_via_dashboard(app_id, instance_id, force=False, base_url=None):
+    """Remove a finished workflow's history, as the workflow page's buttons do.
+
+    `force=False` is **Purge via Dapr API**, which goes through the app's sidecar, so the app has to
+    be running. `force=True` is **Force delete**, which writes to the state store itself and works
+    without the app. Both post to the Dashboard's own purge endpoint, with the same body the
+    browser sends.
+    """
+    payload = {"ids": [{"appId": app_id, "instanceId": instance_id}], "force": bool(force)}
+    status, result = _request(base_url, "/api/workflows/purge", "POST", payload)
+    if status != 200:
+        raise AssertionError(f"purge of {instance_id} answered {status}: {result}")
+    row = next((r for r in result or [] if r.get("instanceId") == instance_id), None)
+    if row is None:
+        raise AssertionError(f"purge of {instance_id} answered without a row for it: {result}")
+    if not row.get("ok"):
+        raise AssertionError(f"purge of {instance_id} failed: {row.get('error') or row}")
+    return row
+
+
 def workflow_history_event_types(app_id, instance_id, base_url=None):
     """The `type` of every event in the instance's history, in stored order (Event history rows)."""
     return [e.get("type") for e in _workflow(app_id, instance_id, base_url).get("history") or []]

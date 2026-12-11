@@ -7,7 +7,8 @@ Documentation     Drift test for dapr-workflows-actors page 1: demo 1 runs `sens
 ...               another in the same sandbox. It then starts both apps and follows the page: three readings on
 ...               `node-a1`, the self-test `diag-001` from RUNNING to COMPLETED with its output, the sensor
 ...               answering with its state after Dapr deactivated it, the engineering sidecar's internal
-...               actor types and the Redis key counts of both apps, then the page's purge.
+...               actor types and the Redis key counts of both apps, then the purge from the workflow
+...               page, after which the app answers 404 and only the sensor's keys are left.
 ...
 ...               On the Dapr Dev Dashboard it checks what the page tells the learner to look at (spec section
 ...               B2, row 1): both apps Healthy on Applications; `HullSensor` on Actors with `node-a1`
@@ -214,10 +215,15 @@ Walk Through Thing And Process
     ${wf_keys}=    Capture Command Output    docker exec dapr_redis redis-cli --scan --pattern 'engineering||*||diag-001||*' | wc -l
     Should Be Equal    ${wf_keys}    14
 
-    # 7. Clean up, while the apps still run: purge diag-001, after which the app answers 404.
-    Run And Expect RC Zero    dapr workflow purge diag-001 -a engineering
-    ${gone}=    Capture Command Output    curl -s -o /dev/null -w '\%{http_code}' http://localhost:5301/diagnostics/diag-001
+    # 7. Remove the history with the workflow page's Purge via Dapr API button, which goes through
+    # the sidecar and so needs the apps up. The app then answers 404 and the 14 keys are gone.
+    Purge Workflow Via Dashboard    ${ENG_APP}    diag-001
+    ${gone}=    Capture Command Output    curl -s -o /dev/null -w '\%{http_code}\\n' http://localhost:5301/diagnostics/diag-001
     Should Be Equal    ${gone}    404
+    ${left}=    Capture Command Output    docker exec dapr_redis redis-cli --scan --pattern 'engineering||*||diag-001||*' | wc -l
+    Should Be Equal    ${left}    0
+    ${sensor_left}=    Capture Command Output    docker exec dapr_redis redis-cli --scan --pattern 'sensor-grid||*' | wc -l
+    Should Be Equal    ${sensor_left}    2
 
 # doc-sync coverage (the commands are run above through keywords that build them from the
 # language and the folder, or from dapr_workflows_actors.py):
@@ -225,6 +231,7 @@ Walk Through Thing And Process
 #   dapr scheduler delete-all actor/HullRepair   (both lines are ONE Run block: Run The Clean Start)
 #   docker exec dapr_redis redis-cli --scan --pattern 'sensor-grid||*' | wc -l
 #   docker exec dapr_redis redis-cli --scan --pattern 'engineering||*||diag-001||*' | wc -l
+#   curl -s -o /dev/null -w '%{http_code}\n' http://localhost:5301/diagnostics/diag-001
 #   cd /root/university-labs/workflows-actors
 #   cd dotnet/Demo1-ThingAndProcess
 #   cd python/demo1-thing-and-process
