@@ -171,8 +171,9 @@ Walk Through Thing And Process
     ${replays}=    Dashboard Workflow Field    diag-001    .replayCount
     Should Be Equal    ${replays}    3
 
-    # 5. Still there, and over: about 15 s after its last call Dapr deactivates node-a1 (Active
-    # goes to 0, the log says so). Nothing calls node-a1 until then.
+    # 5. The sensor comes back, the workflow stays finished: about 15 s after its last call
+    # Dapr deactivates node-a1 (Active goes to 0, the log says so). Nothing calls node-a1
+    # until then.
     Wait Until Actor Type Count    HullSensor    0    timeout=45s    app_id=${SENSOR_APP}
     Wait Until Log Contains    ${LOG}    ${DEACTIVATED}    15s
     # The type page still lists node-a1, with its state.

@@ -235,7 +235,7 @@ The three checks take about 3 seconds, so the first read may say `RUNNING`. Run 
 
 Back on the **Workflows** page, select `diag-001`. Its status is `COMPLETED`, and **Event history** lists 12 events: one `TaskScheduled` and one `TaskCompleted` per check, plus the start, the end and the `OrchestratorStarted` events. That is the history Dapr saved step by step. **Replays** shows `3`: after each check, Dapr ran the workflow code again from the top and used the saved results to get to the next step.
 
-## 5. Still there, and over
+## 5. The sensor comes back, the workflow stays finished
 
 Go back to the **Actors** page and wait without calling `node-a1`. About 15 seconds after its last call (maybe already while you ran the self-test), the **Active** count of `HullSensor` drops to **0**: Dapr deactivated the sensor and dropped it from the app's memory. Its actor page still shows its state.
 
