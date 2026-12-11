@@ -6,9 +6,7 @@ In this lab, you'll run the same hull repair as an actor with reminders and as a
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
-
-Then use the **Dapr CLI** window to clear the previous run's data, as in the first lab:
+If an application is still running from the previous lab, stop it with `Ctrl+C` in the **Dapr CLI** window and wait until the prompt is back. Then clear the previous lab's data from the same window:
 
 ```bash,run
 docker exec dapr_redis sh -c "redis-cli --scan --pattern 'sensor-grid||*' | xargs -r redis-cli DEL"
@@ -32,7 +30,12 @@ A drone is dispatched (about 1 second), it applies a patch (about 1 second), the
 
 ![The HullRepair actor moves from CURING to AWAITING_INSPECTION when the CureComplete reminder fires after 10 seconds, and on to COMPLETED, RESTORED or ESCALATED, on the inspection or when the InspectionTimeout reminder fires after 300 seconds. HullRepairWorkflow waits in code order: a 10 second timer, a wait for InspectionPassed with a 300 second timeout, and the restore activity.](https://www.diagrid.io/university-images/dapr-workflows-actors/4-waiting/waiting-v1.png)
 
-Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo4-Waiting`, `python/demo4-waiting`, `java/demo4-waiting` or `typescript/demo4-waiting`.
+Use the **Editor** tab and open the demo folder of your language:
+
+- .NET: `dotnet/Demo4-Waiting`
+- Python: `python/demo4-waiting`
+- Java: `java/demo4-waiting`
+- TypeScript: `typescript/demo4-waiting`
 
 <details>
    <summary><b>.NET</b></summary>

@@ -6,9 +6,7 @@ In this final lab, you'll let the `HullSensor` actor start its own repair workfl
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
-
-Then use the **Dapr CLI** window to clear the previous run's data, as in the first lab:
+If an application is still running from the previous lab, stop it with `Ctrl+C` in the **Dapr CLI** window and wait until the prompt is back. Then clear the previous lab's data from the same window:
 
 ```bash,run
 docker exec dapr_redis sh -c "redis-cli --scan --pattern 'sensor-grid||*' | xargs -r redis-cli DEL"
@@ -25,7 +23,12 @@ This demo puts the two tools in one design. The `HullSensor` actor takes every r
 
 ![On a hot reading, the HullSensor actor node-a2 in sensor-grid starts HullRepairWorkflow in engineering with service invocation. The workflow's last activity, RestoreSensorActivity, calls CompleteRepair on the actor and hands the sensor back.](https://www.diagrid.io/university-images/dapr-workflows-actors/5-better-together/loop-v1.png)
 
-Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo5-BetterTogether`, `python/demo5-better-together`, `java/demo5-better-together` or `typescript/demo5-better-together`.
+Use the **Editor** tab and open the demo folder of your language:
+
+- .NET: `dotnet/Demo5-BetterTogether`
+- Python: `python/demo5-better-together`
+- Java: `java/demo5-better-together`
+- TypeScript: `typescript/demo5-better-together`
 
 <details>
    <summary><b>.NET</b></summary>

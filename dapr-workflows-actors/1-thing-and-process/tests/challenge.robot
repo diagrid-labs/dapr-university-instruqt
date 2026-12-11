@@ -2,8 +2,9 @@
 Name              Ch1 Thing And Process
 Documentation     Drift test for dapr-workflows-actors page 1: demo 1 runs `sensor-grid`, whose `HullSensor`
 ...               actor keeps the last reading and a count per sensor, and `engineering`, whose
-...               `DiagnoseSensorWorkflow` runs three checks and ends. The suite seeds stray sensor state,
-...               runs the page's clean start, starts both apps and follows the page: three readings on
+...               `DiagnoseSensorWorkflow` runs three checks and ends. The page has no clean start, because
+...               nothing has run before it; the suite runs one anyway, since CI plays the pages one after
+...               another in the same sandbox. It then starts both apps and follows the page: three readings on
 ...               `node-a1`, the self-test `diag-001` from RUNNING to COMPLETED with its output, the sensor
 ...               answering with its state after Dapr deactivated it, the engineering sidecar's internal
 ...               actor types and the Redis key counts of both apps, then the page's purge.
@@ -12,8 +13,8 @@ Documentation     Drift test for dapr-workflows-actors page 1: demo 1 runs `sens
 ...               B2, row 1): both apps Healthy on Applications; `HullSensor` on Actors with `node-a1`
 ...               active, then 0 after the idle timeout, then 1 again; `lastReading` 42 and `readings` 3 on
 ...               the actor page; `diag-001` Completed on Workflows with 12 history events, the three
-...               activities in order and 3 replays; and engineering's internal actor types, which the
-...               Actors page hides unless Show internal is ticked.
+...               activities in order and 3 replays; and engineering's three internal actor types, which
+...               the Actors page hides unless Show internal is ticked.
 ...
 ...               Log lines are read from the `dapr run` output, which adds `== APP - <app> ==` and, in
 ...               .NET, Python and Java, a logger prefix, so only the message is matched.
@@ -53,6 +54,7 @@ ${DEACTIVATED}      sensor-grid HullSensor node-a1 deactivated
 ...                 typescript=sensor-grid||HullSensor||node-a1||readings
 ${WF_TYPE}          dapr.internal.default.engineering.workflow
 ${ACTIVITY_TYPE}    dapr.internal.default.engineering.activity
+${RETENTIONER_TYPE}    dapr.internal.default.engineering.retentioner
 
 *** Test Cases ***
 Ports Are Free Before The App Starts
@@ -96,8 +98,9 @@ Walk Through Thing And Process
     ${demo_dir}=    Set Variable    ${WA_BASE}/${DEMO1}[${lang}]
     Build Step For    ${lang}    ${demo_dir}
 
-    # Before you start: leftovers of another page or language, which the clean start removes
-    # (Run The Clean Start fails while any sensor-grid key is left).
+    # Not a page step: page 1 has no clean start, but in CI another page or language runs before it
+    # in the same sandbox, and the assertions below need an empty store (Run The Clean Start itself
+    # fails while any sensor-grid key is left).
     Seed A Stray Key    sensor-grid||HullSensor||node-a1||lastReading    99
     Seed A Stray Key    ${STRAY_READINGS}[${lang}]    5
     Seed A Stray Reminder
@@ -183,8 +186,9 @@ Walk Through Thing And Process
     Wait Until Keyword Succeeds    10s    1s    Count In File Should Be    ${LOG}    ${ACTIVATED}    2
     Assert Pretty JSON Output    curl -s http://localhost:5301/diagnostics/diag-001 | jq    ${DIAG_DONE}
 
-    # 6. Workflows run on actors: engineering's sidecar lists internal actor types. The list
-    # includes the workflow and activity types; it may list others (retentioner), in any order.
+    # 6. Workflows run on actors. Not a page step, which reads the three internal types off the
+    # Actors page: the sidecar's own list is checked here too, so drift shows up even if the
+    # Dashboard changes. The list includes the workflow and activity types, in any order.
     ${meta}=    Run And Expect RC Zero    curl -s http://localhost:3530/v1.0/metadata | jq .actorRuntime
     ${runtime}=    Evaluate    json.loads($meta.stdout)    modules=json
     Should Be Equal    ${runtime}[runtimeStatus]    RUNNING
@@ -194,11 +198,12 @@ Walk Through Thing And Process
     List Should Contain Value    ${listed}    ${WF_TYPE}
     List Should Contain Value    ${listed}    ${ACTIVITY_TYPE}
     List Should Not Contain Value    ${listed}    HullSensor
-    # 6. On the Actors page with Show internal: engineering's rows include both types, tagged
-    # internal (the page hides them without the checkbox); HullSensor is not internal.
+    # 6. On the Actors page with Show internal: engineering's three rows, each tagged internal
+    # (the page hides them without the checkbox); HullSensor is not internal.
     ${eng_rows}=    Dashboard Actor Rows    ${ENG_APP}
     Should Be Equal    ${eng_rows}[${WF_TYPE}]    ${True}
     Should Be Equal    ${eng_rows}[${ACTIVITY_TYPE}]    ${True}
+    Should Be Equal    ${eng_rows}[${RETENTIONER_TYPE}]    ${True}
     ${sensor_rows}=    Dashboard Actor Rows    ${SENSOR_APP}
     Should Be Equal    ${sensor_rows}    ${{ {'HullSensor': False} }}
     # 6. The key counts: the sensor's two values, one key per value, against the workflow's one key

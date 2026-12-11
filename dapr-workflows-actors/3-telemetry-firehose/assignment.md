@@ -6,9 +6,7 @@ In this lab, you'll send one hull sensor 100 readings as actor calls and as 100 
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
-
-Then use the **Dapr CLI** window to clear the previous run's data, as in the first lab:
+If an application is still running from the previous lab, stop it with `Ctrl+C` in the **Dapr CLI** window and wait until the prompt is back. Then clear the previous lab's data from the same window:
 
 ```bash,run
 docker exec dapr_redis sh -c "redis-cli --scan --pattern 'sensor-grid||*' | xargs -r redis-cli DEL"
@@ -24,7 +22,12 @@ dapr scheduler delete-all actor/HullRepair
 
 Both ways write one value per reading, and neither reads a value first, so the comparison is fair. The readings go one at a time, so this is about the cost of one update, not about concurrency.
 
-Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo3-TelemetryFirehose`, `python/demo3-telemetry-firehose`, `java/demo3-telemetry-firehose` or `typescript/demo3-telemetry-firehose`.
+Use the **Editor** tab and open the demo folder of your language:
+
+- .NET: `dotnet/Demo3-TelemetryFirehose`
+- Python: `python/demo3-telemetry-firehose`
+- Java: `java/demo3-telemetry-firehose`
+- TypeScript: `typescript/demo3-telemetry-firehose`
 
 <details>
    <summary><b>.NET</b></summary>

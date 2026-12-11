@@ -182,6 +182,20 @@ assignment prose. Read it before a page edit as well as before a new page.
    - A "Check that the application is running" section with an "If the application is not running"
      fallback that restarts it, when the page keeps the previous page's app
      (`dapr-secrets/2-component-and-parameters`).
+
+   **Never on page 1.** The learner arrives at a fresh sandbox: no application is running, and a
+   state store or scheduler the lab hasn't used yet is empty. A page 1 that tells them to stop
+   applications, or to clear "the previous run's data", describes a lab they haven't done.
+
+   **Full on the first page that has it, short after that.** The paragraph above explains, once,
+   why the terminals still hold what the last page left; the pages after it only need the action:
+   "If an application is still running from the previous lab, stop it with `Ctrl+C` in the **Dapr
+   CLI** window and wait until the prompt is back." Same for a clean-start block: the page that
+   introduces it says what it deletes and why, the later ones just say to run it
+   (`dapr-workflows-actors` pages 2 to 5). Never point back with "as in the first lab": a learner
+   who starts on page 3 has no first lab, and the reference breaks when page 1 changes. The older
+   2.0 labs still repeat the full paragraph on every page that has it; shortening them is a
+   separate pass, so follow this rule in a new lab and leave theirs alone until then.
 5. **Numbered sections** `## 1. Title`, `## 2. Title`, …
 6. **The run section** (the first section with Run blocks), in this order:
 

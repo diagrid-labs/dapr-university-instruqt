@@ -8,7 +8,7 @@ In this lab, you'll roll new firmware out to three hull sensors with an actor an
 
 The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
-Then use the **Dapr CLI** window to clear the previous run's data, as in the first lab:
+Every demo in this track uses the app IDs `sensor-grid` and `engineering`, and Dapr stores state per app ID, so each lab from here on starts by clearing the previous lab's data, with no app running. Use the **Dapr CLI** window to delete the `sensor-grid` keys from the Redis container that `dapr init` started, and the `HullRepair` reminders, which a later lab creates, from the Dapr Scheduler:
 
 ```bash,run
 docker exec dapr_redis sh -c "redis-cli --scan --pattern 'sensor-grid||*' | xargs -r redis-cli DEL"
@@ -28,7 +28,12 @@ The demo runs the same rollout two ways, and both call the same `InstallFirmware
 - **The actor way:** the `SensorHub` actor `hub-a` in `sensor-grid` calls `InstallFirmware` on one node after another. This is the old rollout tool.
 - **The workflow way:** `FirmwareRolloutWorkflow` in `engineering` calls the activity `InstallFirmwareActivity` once per node, and the activity calls `InstallFirmware` on the `HullSensor` actor.
 
-Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo2-CrashHalfway`, `python/demo2-crash-halfway`, `java/demo2-crash-halfway` or `typescript/demo2-crash-halfway`.
+Use the **Editor** tab and open the demo folder of your language:
+
+- .NET: `dotnet/Demo2-CrashHalfway`
+- Python: `python/demo2-crash-halfway`
+- Java: `java/demo2-crash-halfway`
+- TypeScript: `typescript/demo2-crash-halfway`
 
 <details>
    <summary><b>.NET</b></summary>
