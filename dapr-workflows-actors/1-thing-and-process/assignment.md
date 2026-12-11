@@ -295,7 +295,7 @@ docker exec dapr_redis redis-cli --scan --pattern 'engineering||*||diag-001||*' 
 
 The sensor has one key per value, its current state. The workflow has one key per history event, under the internal workflow actor with the ID `diag-001`: 12 events, plus `metadata` and `customStatus`.
 
-Neither tool lost here. The actor is right for the sensor, which exists and keeps a current value, and the workflow for the self-test, which runs its steps and ends.
+Here the two don't compete: the actor suits the sensor, which exists and keeps a current value, and the workflow suits the self-test, which runs its steps and ends.
 
 ## 7. Clean up
 
