@@ -92,13 +92,18 @@ Walk Through Life Support
     # 2. Run the demo.
     Start The Demo    ${demo_dir}    ${LOG}    LifeSupport    ${timeout}
 
-    # 3. Start deck 7; both counters rise without any further call.
+    # 3. The Actors page lists LifeSupport with 0 active before the start. Then start deck 7: both
+    # counters rise without any further call, and the Active count goes to 1 and stays there,
+    # because every air check counts as activity.
+    Wait Until Actor Type Count    LifeSupport    0    timeout=15s
     ${code}=    Capture Command Output
     ...    curl -s -o /dev/null -w '\%{http_code}\\n' -X POST http://localhost:5401/life-support/deck-7/start
     Should Be Equal    ${code}    202
+    Wait Until Actor Type Count    LifeSupport    1    timeout=15s
     Wait Until Keyword Succeeds    30s    2s    Scrubber Cycles Should Pass    1
     ${before}=    Deck Status
     Should Be True    $before['airChecks'] >= 2
+    Wait Until Actor Type Count    LifeSupport    1    timeout=15s
 
     # 4. The Dapr Dev Dashboard: both counters in State, and the timer and the reminder with their
     # periods. Then the sidecar and the Scheduler list the same.

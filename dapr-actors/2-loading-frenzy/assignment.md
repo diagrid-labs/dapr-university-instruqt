@@ -8,7 +8,7 @@ In this lab, you'll send 100 loads to one cargo hold at the same time, once thro
 
 The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If an application is running, for example `operations` from the previous lab, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
 
-Then clear the state of earlier labs, as in the first lab. Use the **Dapr CLI** window, with no app running:
+Every demo in this track uses the app ID `operations`, and Dapr stores state per app ID, so each lab from here on starts by clearing the previous lab's data, with no app running. Use the **Dapr CLI** window to delete the `operations` keys from the Redis container that `dapr init` started, and the `LifeSupport` reminders, which the last lab creates, from the Dapr Scheduler:
 
 ```bash,run
 docker exec dapr_redis sh -c "redis-cli --scan --pattern 'operations||*' | xargs -r redis-cli DEL"
