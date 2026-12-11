@@ -67,9 +67,10 @@ Then go back to the **Editor** tab. At the end of this lab you'll inspect this c
 
 ## 2. Save state
 
-You're going to make a `POST` request to the `v1.0/state/statestore` endpoint of the Dapr sidecar that is running on `localhost` and port `3500`.
-- The `/state` part of the endpoint indicates the State Management API will be used.
-- The `/statestore` part of the endpoint indicates the name of the state store component that will be used. The underlying state store component is the `dapr_redis` container that was initialized by `dapr init`. We'll have a look at the component file at the end of this lab.
+You'll send a `POST` request to the sidecar's `v1.0/state/statestore` endpoint on `localhost:3500`. The endpoint names two things:
+
+- `/state` is the State Management API.
+- `/statestore` is the name of the state store component, the `dapr_redis` container that `dapr init` started.
 
 Run the following command in the **curl** window:
 
@@ -77,10 +78,10 @@ Run the following command in the **curl** window:
 curl -X POST -H "Content-Type: application/json" -d '[{ "key": "name", "value": "Bruce Wayne"}]' http://localhost:3500/v1.0/state/statestore
 ```
 
-*There will be no return value for this command.*
+*This command returns nothing.*
 
 > [!NOTE]
-> Note that the State Management API is based on managing key/value objects. If you're looking for SQL based functionality look into [Dapr bindings](https://docs.dapr.io/developing-applications/building-blocks/bindings/bindings-overview/) in the Dapr docs.
+> The State Management API manages key/value data. For SQL, look at [Dapr bindings](https://docs.dapr.io/developing-applications/building-blocks/bindings/bindings-overview/) in the Dapr docs.
 
 ## 3. Get state
 
@@ -101,7 +102,7 @@ The output should be:
 Now look at how the state is stored. Open the **Dapr Dev Dashboard** tab and go to the **State** page. It lists the records in the state store: find the record with the key `name` and the app prefix `myapp`. Its value, `"Bruce Wayne"`, is shown in the list. Then go back to the **Editor** tab.
 
 > [!NOTE]
-> Note that the record belongs to the app `myapp`: Dapr stores the key with the `app-id` as prefix (`myapp||name`). This is the default behaviour in Dapr. Every application manages their data via the `app-id` prefix. If you want multiple applications to access the same data you can change this by configuring the state store component, see [Specifying a state prefix strategy](https://docs.dapr.io/developing-applications/building-blocks/state-management/howto-share-state/) in the Dapr Docs.
+> The record belongs to the app `myapp`: by default Dapr prefixes every key with the app ID (`myapp||name`), so each application's data stays its own. To let several applications share data, configure the state store component. See [Specifying a state prefix strategy](https://docs.dapr.io/developing-applications/building-blocks/state-management/howto-share-state/) in the Dapr Docs.
 
 ## 5. Delete state
 
@@ -127,7 +128,7 @@ The output should be:
 
 ## 8. Inspect the state store component file
 
-Dapr knows to use Redis as the default state store when `statestore` is used in the State Management API endpoint because Dapr reads a component file that contains this definition. When Dapr is initialized with the CLI, several default component files are placed in the `.dapr/components` folder in the user profile. The sidecar loaded them because the run template has no `resourcesPaths`.
+`statestore` in the endpoint resolves to Redis because a component file says so. `dapr init` places several default component files in `~/.dapr/components`, and the sidecar loaded them because the run template has no `resourcesPaths`.
 
 Open the **Dapr Dev Dashboard** tab and go to the **Components** page. It lists the components in `~/.dapr/components`. Select the `statestore` item to load its YAML file:
 
@@ -149,18 +150,18 @@ spec:
 ```
 
 > [!NOTE]
-> The value of `metadata.name` is `statestore`, this is the same name that is used in the cURL commands to identify this component.
+> `metadata.name` is `statestore`, the name the cURL commands used to pick this component.
 >
-> The value of `spec.type` is `state.redis`, and this indicates Redis is used as a state store.
+> `spec.type` is `state.redis`, so Redis is the state store.
 >
-> The `metadata` section is specific to each type of component and will have different fields.
+> The `metadata` section differs per component type.
 
 Then go back to the **Editor** tab.
 
 ---
 
-Now you know how the Dapr State Management HTTP API can be used to manage key/value data.
+You've used the State Management HTTP API to save, read and delete key/value data.
 
 ## What's next?
 
-Normally you would write an application that uses the Dapr API and not make cURL requests yourself. So in the next lab, "Use the Service Invocation API", you'll run applications that call each other through the Dapr API.
+Normally an application calls the Dapr API, rather than you calling it with cURL. In the next lab you'll run two applications that call each other through it.
