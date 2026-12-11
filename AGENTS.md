@@ -289,6 +289,126 @@ The era is fixed by `dapr-workflow-aspire`, whose demo payload carries `starDate
 | `durable-agents` | Mission | Full arc | Get the damage-control officer running durably, and prove it survives a crash. |
 | `dapr-bindings` | none | Motive sentences | — |
 
+## Writing the assignment prose
+
+The story rules above cover the voice. These cover the explaining: the sentences that
+introduce a command, name a value, or tell the learner what they just saw. They come from
+review passes over `durable-agents` (PRs #284 to #287) and `dapr-workflows-actors` (PR #289),
+where the same faults turned up in both tracks.
+
+**Who the page is written for.** Someone who skipped the prerequisite tracks, because the
+start screen says they help but aren't needed; who landed on this page without reading the
+one before it, because a 2.0 lab lets them; and who is reading in a 424 px column on a screen
+they're also working in. The page owes that reader every term it uses.
+
+### Every page stands on its own
+
+- **Define a term where the page first uses it, not where it becomes load-bearing.**
+  `dapr-workflows-actors` used "the actor's turn" in passing on page 2 and then rested the
+  lesson on it two sections later ("Each actor turn is atomic"), with no definition anywhere
+  in the track.
+- **Account for every value the page puts on screen.** A port, a column, a state key, a
+  status: if the learner can see it, the page says where it came from. Page 1 of
+  `dapr-workflows-actors` sent a `curl` to port 3530 having only ever named 5601 and 5301;
+  page 5 said the sensor gained "two new values" and then told the learner to look for a
+  third.
+- **No forward references.** Answer the question where it is raised. `dapr-workflows-actors`
+  page 4 deferred to "section 6" three times, once inside the paragraph carrying the section's
+  own lesson. A detail that genuinely belongs later goes in a `<details>` block at the place
+  that owes the answer.
+- **Use only words the page has earned.** Page 1 of `durable-agents` leaned on "register", "a
+  clean registration" and "the framework in their workflow name" before any of them had been
+  introduced, and before the reader had seen a run listed at all.
+
+### Say what a command does before asking for it
+
+- **Describe the command in the learner's terms, above the block**: what it makes happen, not
+  what it posts where. "Use the **curl** window to run the agent that generates the report",
+  then the `curl`.
+- **Explain the parts the lab chose for the learner** — the window, a pipe, a flag — and say
+  which part is the lesson. `durable-agents`: "The `jq` half is there for the window, not for
+  the lesson." `dapr-workflows-actors` sent every `dapr` command to the window labelled
+  **curl** on all five pages without once saying why (the **Dapr CLI** window is running the
+  apps).
+- **Quote output you actually captured.** Never hand-write a sample of what a tool prints.
+- **Branching outcomes are bullets, one per state the learner can really see, including the
+  expected one.** `dapr-workflows-actors` page 2 packed three crash-recovery branches into one
+  run-on sentence, read at the moment the learner is least sure what they are looking at.
+
+### Name things the way the product does
+
+- **Use the UI's own label.** The Diagrid Console calls them **Agent workflows**, not
+  "Executions".
+- **Use the concept, not the implementation, when the concept is the point.** "a local state
+  store", not "a local Redis"; "a workflow activity", not "a Dapr activity".
+- **Replace a metaphor with the action.** "That is the lesson, and it's arithmetic" became
+  "Count the `TOOL` lines across both runs".
+- **State a consequence plainly, without alarm, and attach the warning to the irreversible
+  thing.** "Changing your mind later costs you the runs you've made" became "You can change
+  your mind later. Here's what to know first." The real warning moved to the delete.
+
+### Cut what the page doesn't need
+
+- **Lead each paragraph with its point.** Page 1 of `dapr-workflows-actors` opened its
+  internal-actor paragraph with `retentioner`, which isn't the point, and reached the point in
+  the second sentence.
+- **One section, one job.** Section 6 of page 4 collected five unrelated asides and buried the
+  one that mattered under SDK trivia.
+- **Say a disclaimer once.** The same sentence about `durationMs` appeared three times on one
+  page.
+- **Don't retell a section the learner just read,** and never copy a block from another page
+  verbatim: `durable-agents` page 3 carried three `<details>` step graphs byte-identical to
+  page 2's.
+- **Don't state a measurement before the learner takes it.** Page 3 of
+  `dapr-workflows-actors` announced "the workflow way leaves 800 keys" before the count that
+  was the point of the lab.
+- **Where per-language or per-framework blocks would say the same thing in three
+  vocabularies, write one sentence that names the three names** instead of three blocks.
+- **`<details>` is for the reader who wants more, never for what the next step needs.** It is
+  what keeps the reading line short; a learner who skips every block must still be able to
+  finish the page.
+
+### Before you invent a shorter version, read the reference labs
+
+Repetition across pages is often real, and the reference labs have usually already solved it.
+The prescribed run-section `[!IMPORTANT]` sits on page 1 only in `dapr-101`, `dapr-secrets`,
+`dapr-pubsub`, `dapr-bindings`, `dapr-workflow-101` and `dapr-actors`; later pages carry a
+one-line anchored `cd` and nothing else. `dapr-workflows-actors` repeated it on all five
+pages. The fix was to follow the other six, not to write a shorter callout for this track.
+
+The per-language `<details>` boilerplate is the other side of the same rule: it reads
+repetitive to an author reading all four blocks, and a learner reads one. Leave it.
+
+### Terminal width is a constraint on what you can quote
+
+`layouts.hcl` gives the instructions 40% of the width; the two terminals share the bottom row
+of the remaining 60%, so each is about **62 columns at 1920 px, and under 50 on a laptop**. A
+CLI table of 185 characters wraps three times per row and is unreadable.
+
+- Measure before you quote CLI output. Where a table wraps, ask for JSON and project the
+  columns the page talks about: `diagrid workflow list -o json | jq -rRs 'fromjson? // [] | .[]
+  | .workflowId + "  " + .status'`.
+- `-Rs 'fromjson? // []'` is not decoration: an empty result is often a human sentence rather
+  than JSON, and plain `jq` exits non-zero on it.
+- Keep a command plain where its output *is* the lesson — an empty-result message, an error —
+  and say on the page that you did.
+- Avoid backslashes in a `jq` program. Robot Framework eats them, and doc-sync matches the
+  page's command text against the suite verbatim.
+
+### Length
+
+A page's "takes about N minutes" is a claim about the whole page, reading included. Count the
+prose before trusting it:
+
+````bash
+awk '/<details>/{d=1} /^```/{c=!c; next} (!d && !c){print} /<\/details>/{d=0}' \
+  <lab>/<page>/assignment.md | wc -w
+````
+
+Roughly 200 words a minute, then add the waiting the page asks for. Where the count and the
+claim disagree, raise it with the track owner rather than quietly editing either one: the
+minutes line, the `timelimit` and the Dapr University listing all have to move together.
+
 ## Track & challenge anatomy
 
 *(Legacy 1.0 tracks. For a 2.0 lab see above.)*
