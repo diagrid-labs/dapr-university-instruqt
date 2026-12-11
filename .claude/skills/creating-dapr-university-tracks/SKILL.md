@@ -156,8 +156,9 @@ page, or miss state a page it assumes was done. Write every page for both:
   the anchored `cd /root/university-labs/<folder>`, then relative paths.
 - **Apps and ports**: pages reuse the same ports. Each page ends with `## N. Stop the applications`
   (`Ctrl+C` in the **Dapr CLI** window), unless the next page reuses the app on purpose and its
-  "What's next?" says so (`dapr-secrets` page 1). A page that starts apps opens with
-  `## Before you start` (check the Dapr Dev Dashboard, stop what runs); a page that reuses the previous
+  "What's next?" says so (`dapr-secrets` page 1). A page after page 1 that starts apps opens with
+  `## Before you start` (check the Dapr Dev Dashboard, stop what runs), in full the first time and in
+  one sentence on the pages after it; a page that reuses the previous
   page's app opens with a "Check that the application is running" section with a restart fallback
   (`dapr-secrets` page 2).
 - **Containers**: a Run block that starts one removes it first (`docker rm -f <name> >/dev/null 2>&1
@@ -185,6 +186,8 @@ test tags and CI matrix legs. A language the image lacks is a module change.
 | The Run-button note missing on a page, or placed between a sentence and its block | Top of the first section with Run blocks, on every such page. |
 | `[!IMPORTANT]` for background information | Use `[!NOTE]` or `[!WARNING]`. |
 | A later page that starts apps with no `## Before you start`, or reuses an app with no "is it running" check | Pick one of the two openings. |
+| `## Before you start` on page 1 | There is nothing to stop and nothing to clear on a fresh sandbox. Pages after page 1 only. |
+| The same `## Before you start` paragraph, in full, on every page that has one | Full on the first page that has it, one sentence after that. Never "as in the first lab". |
 | Starting a service in `lab-setup.sh` that only one later page needs | Start it from that page's Run block (RabbitMQ on `dapr-pubsub` page 6). |
 | A container image the sandbox image doesn't pre-pull (pulled on the learner's clock or at boot) | Add it to `modules/dapr-sandbox/scripts/prewarm.sh`: a module change and an owner step. |
 | Pinning a module version that is not published in Instruqt | Publish first; the sync fails until then. |

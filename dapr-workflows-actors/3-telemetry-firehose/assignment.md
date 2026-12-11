@@ -6,9 +6,7 @@ In this lab, you'll send one hull sensor 100 readings as actor calls and as 100 
 
 ## Before you start
 
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
-
-Then use the **Dapr CLI** window to clear the previous run's data, as in the first lab:
+If an application is still running from the previous lab, stop it with `Ctrl+C` in the **Dapr CLI** window and wait until the prompt is back. Then clear the previous lab's data from the same window:
 
 ```bash,run
 docker exec dapr_redis sh -c "redis-cli --scan --pattern 'sensor-grid||*' | xargs -r redis-cli DEL"

@@ -4,21 +4,6 @@
 
 In this lab, you'll run a hull sensor as a Dapr actor and its self-test as a Dapr workflow, side by side, and see what each one keeps after it's done. This hands-on lab takes about 7 minutes to complete.
 
-## Before you start
-
-The terminals, and the applications running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab and look at the **Applications** page. If an application is running, use the **Dapr CLI** window to stop it by pressing `Ctrl+C`, and wait until the prompt is back.
-
-Every demo in this track uses the app IDs `sensor-grid` and `engineering`, and Dapr stores state per app ID, so each lab starts by clearing the previous run's data, with no app running.
-
-Use the **Dapr CLI** window to delete the `sensor-grid` keys from the Redis container that `dapr init` started, and the `HullRepair` reminders, which a later lab creates, from the Dapr Scheduler:
-
-```bash,run
-docker exec dapr_redis sh -c "redis-cli --scan --pattern 'sensor-grid||*' | xargs -r redis-cli DEL"
-dapr scheduler delete-all actor/HullRepair
-```
-
-Workflows get cleaned up at the end of each lab, while the apps still run.
-
 ## 1. A thing and a process
 
 Actors and workflows have a lot in common. Both keep state, both survive a restart, both have timers, and every instance has an ID. The difference that decides which one to use is short: **an actor is a thing, a workflow is a process.**

@@ -2,8 +2,9 @@
 Name              Ch1 Thing And Process
 Documentation     Drift test for dapr-workflows-actors page 1: demo 1 runs `sensor-grid`, whose `HullSensor`
 ...               actor keeps the last reading and a count per sensor, and `engineering`, whose
-...               `DiagnoseSensorWorkflow` runs three checks and ends. The suite seeds stray sensor state,
-...               runs the page's clean start, starts both apps and follows the page: three readings on
+...               `DiagnoseSensorWorkflow` runs three checks and ends. The page has no clean start, because
+...               nothing has run before it; the suite runs one anyway, since CI plays the pages one after
+...               another in the same sandbox. It then starts both apps and follows the page: three readings on
 ...               `node-a1`, the self-test `diag-001` from RUNNING to COMPLETED with its output, the sensor
 ...               answering with its state after Dapr deactivated it, the engineering sidecar's internal
 ...               actor types and the Redis key counts of both apps, then the page's purge.
@@ -96,8 +97,9 @@ Walk Through Thing And Process
     ${demo_dir}=    Set Variable    ${WA_BASE}/${DEMO1}[${lang}]
     Build Step For    ${lang}    ${demo_dir}
 
-    # Before you start: leftovers of another page or language, which the clean start removes
-    # (Run The Clean Start fails while any sensor-grid key is left).
+    # Not a page step: page 1 has no clean start, but in CI another page or language runs before it
+    # in the same sandbox, and the assertions below need an empty store (Run The Clean Start itself
+    # fails while any sensor-grid key is left).
     Seed A Stray Key    sensor-grid||HullSensor||node-a1||lastReading    99
     Seed A Stray Key    ${STRAY_READINGS}[${lang}]    5
     Seed A Stray Reminder
