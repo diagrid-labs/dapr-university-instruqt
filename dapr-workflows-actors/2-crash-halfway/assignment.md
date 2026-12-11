@@ -71,14 +71,11 @@ Open `workflow.ts` in the `engineering` folder. `firmwareRolloutWorkflow` yields
 > [!IMPORTANT]
 > When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
 
-Use the **Dapr CLI** window to go to the `workflows-actors` folder first. The terminal stays in whatever folder it was in when you move between labs, so this makes sure the commands below start from the right place:
+Use the **Dapr CLI** window to go to the `workflows-actors` folder first:
 
 ```bash,run
 cd /root/university-labs/workflows-actors
 ```
-
-> [!NOTE]
-> The `cd` in the block below matters: `dapr run -f .` reads `dapr.yaml`, whose `resourcesPaths` are relative to the demo folder.
 
 <details>
    <summary><b>.NET</b></summary>

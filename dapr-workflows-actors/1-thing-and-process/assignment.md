@@ -82,8 +82,8 @@ Use the **Dapr CLI** window to go to the `workflows-actors` folder first. The te
 cd /root/university-labs/workflows-actors
 ```
 
-> [!NOTE]
-> The `cd` in the block below matters: `dapr run -f .` reads `dapr.yaml`, whose `resourcesPaths` are relative to the demo folder.
+> [!IMPORTANT]
+> Run `dapr run -f .` from inside the demo folder of your language: `Demo1-ThingAndProcess` for .NET, `demo1-thing-and-process` for Python, Java and TypeScript. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
 
 <details>
    <summary><b>.NET</b></summary>
