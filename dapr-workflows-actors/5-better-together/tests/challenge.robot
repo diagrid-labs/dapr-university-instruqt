@@ -47,13 +47,11 @@ ${READ_95}          curl -s -X POST http://localhost:5601/sensors/node-a2/readin
 ${READ_96}          curl -s -X POST http://localhost:5601/sensors/node-a2/readings -H 'Content-Type: application/json' -d '{"hullTempC": 96.0}' | jq
 ${REPAIR_GET}       curl -s http://localhost:5301/repairs/repair-node-a2-1 | jq
 ${INSPECT}          curl -s -w ' \%{http_code}\\n' -X POST http://localhost:5301/repairs/repair-node-a2-1/inspection | jq
-${WF_LIST}          dapr workflow list -a engineering
 ${REPAIR_ID}        repair-node-a2-1
 # The page's expected output of the leftover check when no workflow of app engineering is left,
 # compared with `Should Contain` like the dapr-workflow-101 suites do. The CLI prints the line with
 # an emoji and two spaces (the page shows it the same way); a Robot variable can't hold the two
 # spaces as written, because two or more spaces separate cells.
-${WF_LIST_EMPTY}    No workflow found in namespace "default" for app ID "engineering"
 # The answers, as compact JSON (jq prints them formatted). .NET and TypeScript write 80, 95 and
 # 96, Python and Java 80.0, 95.0 and 96.0 (JSON numbers per language, as on page 1).
 ${SENSOR_NEW}       {"sensorId":"node-a2","lastReading":null,"readings":0,"mode":"active","repairs":0}
@@ -75,15 +73,10 @@ ${AFTER_41}         {"sensorId":"node-a2","lastReading":41.5,"readings":1,"mode"
 ...                 java={"sensorId":"node-a2","lastReading":96.0,"readings":4,"mode":"active","repairs":1}
 ...                 typescript={"sensorId":"node-a2","lastReading":96,"readings":4,"mode":"active","repairs":1}
 ${REPAIR_CURING}    {"repairId":"repair-node-a2-1","status":"RUNNING","customStatus":"CURING","output":null}
-# The page: "customStatus can still be null in the first moment".
-${REPAIR_FIRST}     {"repairId":"repair-node-a2-1","status":"RUNNING","customStatus":null,"output":null}
 ${REPAIR_AWAITING}    {"repairId":"repair-node-a2-1","status":"RUNNING","customStatus":"AWAITING_INSPECTION","output":null}
 ${REPAIR_STARTED}    {"repairId":"repair-node-a2-1"}
 ${REPAIR_DONE}      {"repairId":"repair-node-a2-1","status":"COMPLETED","customStatus":"AWAITING_INSPECTION","output":{"repairId":"repair-node-a2-1","sensorId":"node-a2","result":"RESTORED"}}
 ${ALREADY_EXISTS}    {"error":"REPAIR_ALREADY_EXISTS"}
-# The CUSTOM STATUS column of `dapr workflow list`: .NET, Java and TypeScript store the custom
-# status as a JSON string and the CLI prints it with its quotes ("CURING"); Python prints CURING.
-&{LIST_QUOTE}       dotnet="    python=${EMPTY}    java="    typescript="
 @{REPAIR_STEPS}     drone dispatched to node-a2    patch applied    sealant cured    inspection passed    node-a2 restored
 
 *** Test Cases ***
@@ -174,6 +167,12 @@ Block Output Should Be
     ${expected}=    Pretty Values    @{values}
     Should Be Equal    ${result.stdout.strip()}    ${expected}
 
+Custom Status Of
+    # The Custom status panel of a workflow page, which the page reads in sections 4 and 6.
+    [Arguments]    ${instance}    ${expected}
+    ${value}=    Workflow Custom Status    ${ENG_APP}    ${instance}
+    Should Be Equal    ${value}    ${expected}
+
 Repair Instances Should Be
     # The repair- rows of the Workflows page (`GET /api/workflows?appId=engineering`), as
     # {instanceId: status}. Other workflows of app engineering (another track's) are left out.
@@ -202,46 +201,20 @@ App Field Should Be
     Should Be Equal    ${value}    ${expected}
 
 Hot Reading Block Should Show
-    # Section 4's Run block: the hot reading's answer with the repairId, then the repair, RUNNING,
-    # with customStatus CURING (or null in the first moment, as the page says).
+    # Section 4's Run block: the hot reading's answer, with the repairId the sensor's own call
+    # started. The repair itself is read on the Workflows page, below.
     [Arguments]    ${lang}
-    ${result}=    Run And Expect RC Zero    ${READ_95}\n${REPAIR_GET}
-    ${curing}=    Pretty Values    ${AFTER_95}[${lang}]    ${REPAIR_CURING}
-    ${first}=    Pretty Values    ${AFTER_95}[${lang}]    ${REPAIR_FIRST}
-    ${out}=    Set Variable    ${result.stdout.strip()}
-    Should Be True    $out in ($curing, $first)    msg=Unexpected output:\n${out}
+    ${result}=    Run And Expect RC Zero    ${READ_95}
+    ${expected}=    Pretty Values    ${AFTER_95}[${lang}]
+    Should Be Equal    ${result.stdout.strip()}    ${expected}
 
 Second Hot Reading Block Should Show
-    # Section 5's Run block: the reading's answer (no repairId), then the `dapr workflow list`
-    # table, whose repair- rows are exactly one: HullRepairWorkflow repair-node-a2-1 RUNNING, with
-    # the custom status CURING or AWAITING_INSPECTION (the page: it depends on the time), in quotes
-    # except in Python.
+    # Section 5's Run block: the reading's answer, with no repairId, because the sensor is already
+    # in maintenance. That there is still exactly one repair is checked on the Workflows page.
     [Arguments]    ${lang}
-    ${result}=    Run And Expect RC Zero    ${READ_96}\n${WF_LIST}
-    ${out}=    Set Variable    ${result.stdout.strip()}
-    Log    ${out}
-    ${at}=    Evaluate    $out.find('\\nNAME ')
-    Should Be True    ${at} > 0    msg=No workflow list table in:\n${out}
-    ${head}=    Evaluate    $out[:${at}]
+    ${result}=    Run And Expect RC Zero    ${READ_96}
     ${expected}=    Pretty Values    ${AFTER_96}[${lang}]
-    Should Be Equal    ${head}    ${expected}
-    ${lines}=    Evaluate    $out[${at} + 1:].splitlines()
-    Should Match Regexp    ${lines}[0]    ^NAME +ID +STATUS +CUSTOM STATUS +AGE *$
-    ${rows}=    Evaluate    [l.split() for l in $lines[1:] if len(l.split()) > 1 and l.split()[1].startswith('repair-')]
-    Length Should Be    ${rows}    1    msg=Expected one repair in the list: ${lines}
-    Should Be Equal    ${rows}[0][0]    HullRepairWorkflow
-    Should Be Equal    ${rows}[0][1]    ${REPAIR_ID}
-    Should Be Equal    ${rows}[0][2]    RUNNING
-    ${q}=    Set Variable    ${LIST_QUOTE}[${lang}]
-    Should Be True    $rows[0][3] in ($q + 'CURING' + $q, $q + 'AWAITING_INSPECTION' + $q)    msg=Custom status: ${rows}[0]
-
-Repair Rows Of The List
-    # The `repair-` rows of a `dapr workflow list` table, as {instanceId: status}. Other rows
-    # (another track's workflows on this machine) are left out. A list without a table (the
-    # page's "No workflow found" line) has none.
-    [Arguments]    ${out}
-    ${rows}=    Evaluate    {l.split()[1]: l.split()[2] for l in $out.splitlines() if len(l.split()) > 2 and l.split()[1].startswith('repair-')}
-    RETURN    ${rows}
+    Should Be Equal    ${result.stdout.strip()}    ${expected}
 
 Seed An Unfinished Attempt
     # What an earlier attempt leaves when the learner moved on halfway: the demo ran, the hot
@@ -259,29 +232,21 @@ Seed An Unfinished Attempt
     Should Not Be Equal As Integers    ${keys}    0
 
 Follow The Leftover Repair Check
-    # Section 2's check, as the page has it: list the engineering workflows; terminate and purge
-    # every `repair-` workflow that is RUNNING (the purge retried: terminate is asynchronous); list
-    # again. The seeded repair-node-a2-1 must be in the first list, so the page's steps are what
-    # remove it. The second list has no RUNNING repair, and with nothing else of app engineering in
-    # the store (CI) it is exactly the page's expected line.
-    ${result}=    Run And Expect RC Zero    ${WF_LIST}
-    Log    ${result.stdout}
-    ${rows}=    Repair Rows Of The List    ${result.stdout}
-    Should Be Equal    ${rows}    ${{{'repair-node-a2-1': 'RUNNING'}}}    msg=First list:\n${result.stdout}
-    FOR    ${id}    ${status}    IN    &{rows}
-        IF    $status == 'RUNNING'
+    # Section 2's check, as the page has it: the Workflows page lists the engineering workflows.
+    # Every `repair-` run that is Running is terminated with the CLI (the Dashboard has no
+    # terminate) and then purged with the page's Purge via Dapr API, retried because terminate is
+    # asynchronous. The seeded repair-node-a2-1 must be in the first list, so the page's steps are
+    # what remove it, and the page lists no repair afterwards.
+    ${rows}=    Workflow Instances    ${ENG_APP}
+    ${repairs}=    Evaluate    {r['instanceId']: r['status'] for r in $rows if r['instanceId'].startswith('repair-')}
+    Should Be Equal    ${repairs}    ${{{'repair-node-a2-1': 'Running'}}}    msg=First list: ${rows}
+    FOR    ${id}    ${status}    IN    &{repairs}
+        IF    $status == 'Running'
             Run And Expect RC Zero    dapr workflow terminate ${id} -a engineering
-            Wait Until Keyword Succeeds    15s    1s    Run And Expect RC Zero    dapr workflow purge ${id} -a engineering
+            Wait Until Keyword Succeeds    15s    1s    Purge Workflow Via Dashboard    ${ENG_APP}    ${id}
         END
     END
-    ${result}=    Run And Expect RC Zero    ${WF_LIST}
-    Log    ${result.stdout}
-    ${rows}=    Repair Rows Of The List    ${result.stdout}
-    Should Be Empty    ${rows}    msg=Second list:\n${result.stdout}
-    ${out}=    Set Variable    ${result.stdout.strip()}
-    IF    not $out.startswith('NAME')
-        Should Contain    ${out}    ${WF_LIST_EMPTY}
-    END
+    Repair Instances Should Be
 
 Walk Through Better Together
     [Arguments]    ${lang}    ${timeout}=180s
@@ -317,20 +282,26 @@ Walk Through Better Together
     Wait Until Workflow Status    ${ENG_APP}    ${REPAIR_ID}    Running    timeout=10s
     Repair Instances Should Be    repair-node-a2-1=Running
     Wait Until Keyword Succeeds    10s    0.5s    Sensor Actor Page Should Show    maintenance    1
-    # The repair's customStatus is CURING once the workflow's first line has run.
+    # 4. The workflow page's Custom status is CURING once the workflow's first line has run. The
+    # app's own answer is checked behind it, though the page no longer reads it there.
+    Wait Until Keyword Succeeds    10s    0.5s    Custom Status Of    ${REPAIR_ID}    CURING
     Wait Until Keyword Succeeds    10s    0.5s    Assert Pretty JSON Output    ${REPAIR_GET}    ${REPAIR_CURING}
 
-    # 5. Another hot reading while the repair runs, one Run block: recorded, no repairId, and the
-    # list still has one repair.
+    # 5. Another hot reading while the repair runs: recorded, no repairId, and the Workflows page
+    # still lists one repair.
     Second Hot Reading Block Should Show    ${lang}
     Wait Until Log Contains    ${LOG}    sensor-grid HullSensor node-a2 reading 96.0 over limit, repair already under way    10s
     Repair Instances Should Be    repair-node-a2-1=Running
     Sensor Actor Page Should Show    maintenance    1
 
-    # 6. About 12 s after the hot reading the repair waits for the inspection. Read it and pass
-    # the inspection, one Run block.
+    # 6. About 12 s after the hot reading the workflow page shows Custom status AWAITING_INSPECTION
+    # with the timeout counting down in Waiting on. Then the page passes the inspection.
+    Wait Until Keyword Succeeds    25s    1s    Custom Status Of    ${REPAIR_ID}    AWAITING_INSPECTION
+    ${waiting}=    Workflow Waiting On    ${ENG_APP}    ${REPAIR_ID}
+    Should Not Be Empty    ${waiting}    msg=Nothing in Waiting on while the repair waits
+    Log    ${lang} Waiting on while awaiting the inspection: ${waiting}
     Wait Until Keyword Succeeds    25s    1s    App Field Should Be    ${ENG_URL}/repairs/${REPAIR_ID}    customStatus    AWAITING_INSPECTION
-    Block Output Should Be    ${REPAIR_GET}\n${INSPECT}    ${REPAIR_AWAITING}    ${REPAIR_STARTED}    202
+    Block Output Should Be    ${INSPECT}    ${REPAIR_STARTED}    202
     # 6. Read the repair and the sensor, one Run block, again until the status is COMPLETED (the
     # page: run it again if it says RUNNING): COMPLETED, RESTORED, and the sensor active again.
     Wait Until Keyword Succeeds    15s    1s    App Field Should Be    ${ENG_URL}/repairs/${REPAIR_ID}    status    COMPLETED
@@ -348,8 +319,9 @@ Walk Through Better Together
     Count In File Should Be    ${LOG}    over limit, repair repair-node-a2-    1
     Count In File Should Be    ${LOG}    drone dispatched to node-a2    1
 
-    # 8. Clean up, while the apps still run: the repair has finished, purge it.
-    Run And Expect RC Zero    dapr workflow purge repair-node-a2-1 -a engineering
+    # 8. Clean up, while the apps still run: the repair has finished, so the Workflows page purges
+    # it with Purge via Dapr API.
+    Purge Workflow Via Dashboard    ${ENG_APP}    ${REPAIR_ID}
     ${gone}=    Capture Command Output    curl -s -o /dev/null -w '\%{http_code}' ${ENG_URL}/repairs/${REPAIR_ID}
     Should Be Equal    ${gone}    404
 
@@ -403,9 +375,7 @@ Check The Timeout Path
 #   curl -s -X POST http://localhost:5601/sensors/node-a2/readings -H 'Content-Type: application/json' -d '{"hullTempC": 95.0}' | jq
 #   curl -s http://localhost:5301/repairs/repair-node-a2-1 | jq
 #   curl -s -X POST http://localhost:5601/sensors/node-a2/readings -H 'Content-Type: application/json' -d '{"hullTempC": 96.0}' | jq
-#   dapr workflow list -a engineering
 #   curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs/repair-node-a2-1/inspection | jq
-#   dapr workflow purge repair-node-a2-1 -a engineering
 #   cd /root/university-labs/workflows-actors
 #   cd dotnet/Demo5-BetterTogether
 #   cd python/demo5-better-together

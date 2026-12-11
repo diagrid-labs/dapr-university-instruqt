@@ -154,22 +154,14 @@ If an app fails because `tsx` or a package is not found, the sandbox is still in
 >
 > Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
 
-A repair you didn't finish, in the previous lab or in an earlier attempt at this one, carries on in this lab's `engineering` app and changes what you see. The **Dapr CLI** window is busy running the apps, so `dapr` commands go in the **curl** window. Check that no repair is left:
-
-```bash,run
-dapr workflow list -a engineering
-```
-
-```text,nocopy
-❌  No workflow found in namespace "default" for app ID "engineering"
-```
+A repair you didn't finish, in the previous lab or in an earlier attempt at this one, carries on in this lab's `engineering` app and changes what you see. Open the **Workflows** page of the **Dapr Dev Dashboard** and check that it lists no workflow for `engineering`.
 
 <details>
-   <summary><b>If the list shows a repair that is RUNNING</b></summary>
+   <summary><b>If the page lists a repair that is Running</b></summary>
 
-Use the **curl** window to terminate every `repair-` workflow whose status is `RUNNING`, with its ID in place of `<repairId>`: `dapr workflow terminate <repairId> -a engineering`. Then remove its history with `dapr workflow purge <repairId> -a engineering`. If the purge fails, wait a second and retry it.
+Terminate every `repair-` workflow that is **Running** in the **curl** window, with its ID in place of `<repairId>`: `dapr workflow terminate <repairId> -a engineering`. The Dashboard inspects and purges a run, it doesn't stop one.
 
-Run the list again: it shows no `repair-` workflow that is `RUNNING`.
+Then tick those rows on the **Workflows** page and click **Purge via Dapr API**. If a purge fails, wait a second and click it again. The page ends up listing no `repair-` workflow.
 
 </details>
 
@@ -211,11 +203,10 @@ Python and Java write `80.0`. A reading of 80.0 isn't over the limit, so nothing
 
 ## 4. A hot reading
 
-Open the **Workflows** page of the **Dapr Dev Dashboard** first, so you see the repair appear. Then use the **curl** window to send a hot reading and read the repair it starts:
+Open the **Workflows** page of the **Dapr Dev Dashboard** first, so you see the repair appear. Then use the **curl** window to send a hot reading:
 
 ```bash,run
 curl -s -X POST http://localhost:5601/sensors/node-a2/readings -H 'Content-Type: application/json' -d '{"hullTempC": 95.0}' | jq
-curl -s http://localhost:5301/repairs/repair-node-a2-1 | jq
 ```
 
 ```json,nocopy
@@ -227,28 +218,21 @@ curl -s http://localhost:5301/repairs/repair-node-a2-1 | jq
   "repairs": 1,
   "repairId": "repair-node-a2-1"
 }
-{
-  "repairId": "repair-node-a2-1",
-  "status": "RUNNING",
-  "customStatus": "CURING",
-  "output": null
-}
 ```
 
-Python and Java write `95.0`. You didn't start the repair: the sensor did. Its answer has a `repairId`, and the sensor is now in `maintenance` with `repairs` `1`. The repair's `customStatus` can still be `null` in the first moment.
+Python and Java write `95.0`. You didn't start the repair: the sensor did. Its answer has a `repairId`, and the sensor is now in `maintenance` with `repairs` `1`.
 
-`repair-node-a2-1` is on the **Workflows** page, **Running**. Now open the **Actors** page, select `HullSensor`, and then `node-a2`: its **State** shows `mode` `"maintenance"` and `repairs` `1`.
+`repair-node-a2-1` appears on the **Workflows** page, **Running**, and its **Custom status** reads `CURING` once the workflow's first line has run. Now open the **Actors** page, select `HullSensor`, and then `node-a2`: its **State** shows `mode` `"maintenance"` and `repairs` `1`.
 
 ## 5. Another hot reading
 
-The hull is still hot. Use the **curl** window to send another hot reading while the repair runs, and list the `engineering` workflows:
+The hull is still hot. Use the **curl** window to send another hot reading while the repair runs:
 
 ```bash,run
 curl -s -X POST http://localhost:5601/sensors/node-a2/readings -H 'Content-Type: application/json' -d '{"hullTempC": 96.0}' | jq
-dapr workflow list -a engineering
 ```
 
-```text,nocopy
+```json,nocopy
 {
   "sensorId": "node-a2",
   "lastReading": 96,
@@ -256,35 +240,26 @@ dapr workflow list -a engineering
   "mode": "maintenance",
   "repairs": 1
 }
-NAME                ID                STATUS   CUSTOM STATUS  AGE
-HullRepairWorkflow  repair-node-a2-1  RUNNING  "CURING"       4s
 ```
 
-Python and Java write `96.0`. The sensor recorded the reading, but its answer has no `repairId`, and there is still one repair. The custom status and the age depend on how long ago the hot reading was, and Python shows the custom status without quotes.
+Python and Java write `96.0`. The sensor recorded the reading, but its answer has no `repairId`. The **Workflows** page still lists one `repair-` row, `repair-node-a2-1`, **Running**: the second hot reading started no second repair.
 
 ## 6. The inspection
 
-About 12 seconds after the hot reading, the repair waits for Okafor's inspection. Use the **curl** window to read the repair and pass the inspection:
+About 12 seconds after the hot reading, the repair waits for Okafor's inspection: select `repair-node-a2-1` on the **Workflows** page and its **Custom status** reads `AWAITING_INSPECTION`, with the timeout counting down under **Waiting on**. Use the **curl** window to pass the inspection:
 
 ```bash,run
-curl -s http://localhost:5301/repairs/repair-node-a2-1 | jq
 curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs/repair-node-a2-1/inspection | jq
 ```
 
 ```json,nocopy
-{
-  "repairId": "repair-node-a2-1",
-  "status": "RUNNING",
-  "customStatus": "AWAITING_INSPECTION",
-  "output": null
-}
 {
   "repairId": "repair-node-a2-1"
 }
 202
 ```
 
-If the repair still said `CURING`, that's fine: as in the previous lab, the workflow keeps an inspection that arrives early.
+If the custom status still said `CURING`, that's fine: as in the previous lab, the workflow keeps an inspection that arrives early.
 
 Use the **curl** window to read the repair and the sensor. If the status is still `RUNNING`, wait a second and run it again:
 
@@ -328,13 +303,9 @@ If nobody inspects, the workflow's timeout ends the repair as `ESCALATED` after 
 
 ## 8. Clean up
 
-The repair has finished. Use the **curl** window to purge it while the apps still run:
+The repair has finished. Select `repair-node-a2-1` on the **Workflows** page and click **Purge via Dapr API**, while the apps still run.
 
-```bash,run
-dapr workflow purge repair-node-a2-1 -a engineering
-```
-
-If you left a repair waiting for its inspection, terminate it first with `dapr workflow terminate <repairId> -a engineering`. Otherwise the next `engineering` app you start picks it up again.
+If you left a repair waiting for its inspection, terminate it first with `dapr workflow terminate <repairId> -a engineering` in the **curl** window. Otherwise the next `engineering` app you start picks it up again.
 
 ## 9. Stop the applications
 

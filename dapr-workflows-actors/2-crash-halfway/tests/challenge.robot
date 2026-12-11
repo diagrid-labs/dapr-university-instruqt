@@ -186,6 +186,8 @@ Walk Through Crash Halfway
     Wait Until Workflow Status    ${ENG_APP}    rollout-001    COMPLETED    timeout=90s
     Wait Until Log Contains    ${RESUME_LOG}    ${INSTALLED_A2}    10s
     Wait Until Log Contains    ${RESUME_LOG}    ${INSTALLED_A3}    10s
+    # Not a page step since the page reads the rollout on the Workflows page: the app's own answer
+    # is checked here too, so drift in the endpoint still shows up.
     Assert Pretty JSON Output    curl -s http://localhost:5301/rollouts/rollout-001 | jq    ${ROLLOUT_DONE}
     Assert Pretty JSON Output    ${HUB_GET}    ${ALL_24}
 
@@ -195,6 +197,13 @@ Walk Through Crash Halfway
     ${instances}=    Workflow Instances    ${ENG_APP}
     ${rollout}=    Evaluate    [i for i in $instances if i['instanceId'] == 'rollout-001']
     Should Be Equal    ${rollout}    ${{ [{'instanceId': 'rollout-001', 'name': 'FirmwareRolloutWorkflow', 'status': 'Completed'}] }}
+    # The Output panel, which the page now reads instead of the app's endpoint: the version and
+    # the three sensors, whatever the language's JSON shape around them.
+    ${output}=    Dashboard Workflow Field    rollout-001    .output
+    Should Contain    ${output}    2.4
+    Should Contain    ${output}    node-a1
+    Should Contain    ${output}    node-a2
+    Should Contain    ${output}    node-a3
     ${history}=    Dashboard History    rollout-001
     ${types_after}=    Evaluate    [e['type'] for e in $history]
     Log    ${lang} history after the restart: ${types_after}
@@ -215,8 +224,9 @@ Walk Through Crash Halfway
         Should Be Equal    ${firmware}    2.4
     END
 
-    # 6. Clean up, while the apps still run: purge rollout-001, after which the app answers 404.
-    Run And Expect RC Zero    dapr workflow purge rollout-001 -a engineering
+    # 6. Clean up, while the apps still run: the Workflows page's Purge via Dapr API, after which
+    # the app answers 404.
+    Purge Workflow Via Dashboard    ${ENG_APP}    rollout-001
     ${gone}=    Capture Command Output    curl -s -o /dev/null -w '\%{http_code}' http://localhost:5301/rollouts/rollout-001
     Should Be Equal    ${gone}    404
 
