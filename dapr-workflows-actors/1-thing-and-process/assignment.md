@@ -265,34 +265,15 @@ It still answers `COMPLETED` with the same output, but nothing runs any more. Th
 
 ## 6. Workflows run on actors
 
-Every app has its own Dapr sidecar, and the sidecar has its own HTTP port, set as `daprHTTPPort` in `dapr.yaml`. For `engineering` that's port 3530, next to the 5301 of the app itself. Use the **curl** window to ask that sidecar which actor types it hosts:
+`engineering` hosts no actor code, and yet it runs actors. Open the **Actors** page of the **Dapr Dev Dashboard** and tick **Show internal**, the checkbox that also shows the actor types Dapr runs for itself. Three rows appear under `engineering`, each tagged `internal`:
 
-```bash,run
-curl -s http://localhost:3530/v1.0/metadata | jq .actorRuntime
-```
+- `dapr.internal.default.engineering.workflow`: one actor per workflow instance, with the run ID as its actor ID. `diag-001` ran as an actor of this type.
+- `dapr.internal.default.engineering.activity`: one actor per activity call, so one for each of the three checks.
+- `dapr.internal.default.engineering.retentioner`: applies a retention policy to old workflow history.
 
-```json,nocopy
-{
-  "runtimeStatus": "RUNNING",
-  "activeActors": [
-    {
-      "type": "dapr.internal.default.engineering.retentioner"
-    },
-    {
-      "type": "dapr.internal.default.engineering.workflow"
-    },
-    {
-      "type": "dapr.internal.default.engineering.activity"
-    }
-  ],
-  "hostReady": true,
-  "placement": "placement: connected"
-}
-```
+`HullSensor`, under `sensor-grid`, carries no such tag: that one is your code. Untick **Show internal** and the three rows disappear again.
 
-`engineering` has no actor code, yet the list includes the actor types `dapr.internal.default.engineering.workflow` and `dapr.internal.default.engineering.activity`, in any order. Dapr runs each workflow instance as an internal actor with the run ID as its actor ID, and each activity call as an actor of the activity type. That's why both apps load a state store component with `actorStateStore: "true"`. The third type, `retentioner`, applies a retention policy to old workflow history.
-
-On the **Actors** page of the **Dapr Dev Dashboard**, tick **Show internal** to see these rows under `engineering`, tagged `internal`.
+A workflow is durable because Dapr keeps it in actors, which is why both apps load a state store component with `actorStateStore: "true"`.
 
 Now count the keys both apps wrote in Redis. Use the **curl** window:
 
