@@ -12,9 +12,9 @@ resource "lab" "main" {
 
     You'll probably need around 35 minutes to complete the 5 labs.
 
-    The sandbox is available for 45 minutes in total, and you can extend that time by 10 minutes. If you are inactive for 10 minutes, the sandbox times out. After a timeout, you need to restart the track.
+    This track compares the two building blocks rather than teaching them from scratch. New to Dapr workflows or actors? The [Dapr Workflow 101](https://www.diagrid.io/university/dapr-workflow) and [Dapr Actors](https://www.diagrid.io/university/dapr-actors) tracks cover each one in depth. They help, but you don't need them.
 
-    New to Dapr workflows or actors? Complete the Dapr Workflow 101 and Dapr Actors tracks first. They help, but you don't need them.
+    The sandbox is available for 45 minutes in total, and you can extend that time by 10 minutes. If you are inactive for 10 minutes, the sandbox times out. After a timeout, you need to restart the track.
 
     *Ship's log, starship Meridian, stardate 47652.3.* Hours into the Tessaly Drift, a micrometeorite field, the hull sensors in section A disagree with each other. Captain Ilsa Varn won't take the ship any deeper until engineering can trust the hull readings.
 

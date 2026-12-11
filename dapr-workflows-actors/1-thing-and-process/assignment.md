@@ -4,6 +4,8 @@
 
 In this lab, you'll run a hull sensor as a Dapr actor and its self-test as a Dapr workflow, side by side, and see what each one keeps after it's done. This hands-on lab takes about 7 minutes to complete.
 
+This track compares the two building blocks rather than teaching them from scratch. The [Dapr Workflow 101](https://www.diagrid.io/university/dapr-workflow) and [Dapr Actors](https://www.diagrid.io/university/dapr-actors) tracks cover each one in depth. They help here, but you don't need them.
+
 ## 1. A thing and a process
 
 Actors and workflows have a lot in common. Both keep state, both survive a restart, both have timers, and every instance has an ID. The difference that decides which one to use is short: **an actor is a thing, a workflow is a process.**
@@ -20,12 +22,10 @@ Now open the demo code. Use the **Editor** tab and open the demo folder of your 
 - Java: `java/demo1-thing-and-process`
 - TypeScript: `typescript/demo1-thing-and-process`
 
-The folder holds two apps, and one `dapr.yaml` starts both:
+The folder holds two apps, which don't call each other in this lab, and one `dapr.yaml` starts both:
 
 - `sensor-grid` hosts the `HullSensor` actor, with two pieces of state: `lastReading`, the latest hull temperature, and `readings`, how many it has had. Its endpoints `POST /sensors/{sensorId}/readings` and `GET /sensors/{sensorId}` listen on port 5601.
 - `engineering` hosts `DiagnoseSensorWorkflow`, the self-test: `CheckPowerActivity`, `CheckSignalActivity` and `CheckCalibrationActivity`, about a second each, one after the other. Its endpoints `POST /diagnostics` and `GET /diagnostics/{runId}` listen on port 5301.
-
-In this lab the two apps don't call each other. The **Dapr Actors** and **Dapr Workflow 101** tracks teach each building block in depth.
 
 <details>
    <summary><b>.NET</b></summary>
