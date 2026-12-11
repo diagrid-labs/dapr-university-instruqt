@@ -20,8 +20,11 @@ the next page at any time, and the Robot Framework drift suites test each page i
 scratch, so each page must start from a working solution.
 
 Rules owned elsewhere, not repeated here: pins, required checks and `lab-validate` in `AGENTS.md`
-("Instruqt 2.0 labs"); the owner's Instruqt UI steps in `docs/instruqt-2-runbook.md`; schema facts
-in `docs/instruqt-2-spike-checklist.md`; the module in `modules/dapr-sandbox/README.md`.
+("Instruqt 2.0 labs"); **how to write the explaining prose** — standalone terms, forward
+references, naming, what to cut, terminal width — in `AGENTS.md` ("Writing the assignment
+prose"), which every page edit should be read against; the owner's Instruqt UI steps in
+`docs/instruqt-2-runbook.md`; schema facts in `docs/instruqt-2-spike-checklist.md`; the module in
+`modules/dapr-sandbox/README.md`.
 
 Editing one of the older tracks (the agent and AI tracks, `catalyst-101`)? Those are legacy 1.0 tracks: follow `legacy-1.0.md` in this folder.
 
@@ -190,6 +193,12 @@ test tags and CI matrix legs. A language the image lacks is a module change.
 | A new lab missing from `lab-validate.yml` | Add it to the format, referenced-files (`check_lab_paths.py`), validate and shellcheck loops. |
 | Inventing a Holopin badge link | Badges are made outside the repo. Leave every badge element out until the user supplies one. |
 | Copying `dapr-pubsub`'s 6 pages / 45 minutes | Default is 3 to 5 pages and 30 minutes. Ask first. |
+| A term used on one page and never defined there (the learner may have skipped the prerequisite track, or this page's predecessor) | Define it where the page first uses it. `AGENTS.md` → Writing the assignment prose. |
+| A port, column, state key or status on screen that the page never accounts for | Name where it came from, in the sentence before the learner sees it. |
+| "Section N explains this later" | Answer it where it is raised, or put the detail in a `<details>` block there. |
+| A Run block with no sentence above it saying what it does, in the learner's terms | Say what it makes happen before asking for it. |
+| A shorter version of prescribed boilerplate, written for one track | Check what the reference labs do with it first; follow them, or change all of them in one PR. |
+| A CLI table quoted as expected output | Each terminal is ~62 columns at 1920 px. Measure, and project with `-o json \| jq` where it wraps. |
 | Volatile values copied from this skill | Copy versions, SHAs and links from the newest lab, not from here. |
 
 ## Checklist
@@ -205,6 +214,9 @@ test tags and CI matrix legs. A language the image lacks is a module change.
 - [ ] 3 to 5 page folders, each with `assignment.md` and `tests/challenge.robot`; minutes add up
 - [ ] Every page follows the page anatomy; the final page closes with recap, badge/feedback, next
       steps and `<instruqt-completion>`
+- [ ] Every page read against `AGENTS.md` → Writing the assignment prose: terms defined where
+      first used, every value on screen accounted for, no forward references, each command
+      introduced, nothing quoted that the terminal can't fit
 - [ ] Every page survives carried-over or missing state: anchored `cd`, the right opening, a
       "Stop the applications" section (or a stated hand-over), restart-safe container blocks
 - [ ] Every command `bash,run` and covered by its suite; every output block `,nocopy`

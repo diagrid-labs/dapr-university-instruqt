@@ -157,6 +157,9 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
 
 ## Page anatomy
 
+How to write the sentences, as opposed to where they go, is in `AGENTS.md` → Writing the
+assignment prose. Read it before a page edit as well as before a new page.
+
 ### Every page
 
 1. **H1** with the page title, identical to `pages.hcl`.
@@ -169,6 +172,8 @@ Copy `dapr-pubsub/scripts/lab-setup.sh` and keep its header comment. The contrac
    the opening paragraph of the first numbered section, below `## Before you start`.
    See `AGENTS.md` → The Meridian story → Story arcs.
 3. **Intro**: "In this lab, you'll <what>. This hands-on lab takes about <N> minutes to complete."
+   The minutes are a claim about the whole page, reading included; `AGENTS.md` → Writing the
+   assignment prose → Length says how to check it.
 4. **Opening for pages after page 1**, one of:
    - `## Before you start` when the page starts its own apps: "The terminals, and the applications
      running in them, stay as they are when you move between labs. Open the **Dapr Dev Dashboard** tab
