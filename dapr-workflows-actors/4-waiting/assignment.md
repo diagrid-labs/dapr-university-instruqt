@@ -19,7 +19,7 @@ dapr scheduler delete-all actor/HullRepair
 
 A drone is dispatched (about 1 second), it applies a patch (about 1 second), the sealant cures for **10 seconds**, and the repair waits for Okafor's inspection. Then the sensor is restored, with the result `RESTORED`, or `ESCALATED` if nobody inspects within 300 seconds.
 
-- **The actor way** is the old repair system: a `HullRepair` actor in `sensor-grid`, one per repair. It's a state machine you write yourself: a `stage` in its state, moved on by two reminders:
+- **The actor way** is the old repair system: a `HullRepair` actor in `sensor-grid`, one per repair. An actor handles one call at a time, start to finish — that's a **turn** — and this repair is a state machine you write yourself: a `stage` in its state, moved on by two reminders:
 
   | Step | Moves the stage to |
   |---|---|
@@ -73,8 +73,8 @@ Use the **Dapr CLI** window to go to the `workflows-actors` folder first. The te
 cd /root/university-labs/workflows-actors
 ```
 
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder of your language: `Demo4-Waiting` for .NET, `demo4-waiting` for Python, Java and TypeScript. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
+> [!NOTE]
+> The `cd` in the block below matters: `dapr run -f .` reads `dapr.yaml`, whose `resourcesPaths` are relative to the demo folder.
 
 <details>
    <summary><b>.NET</b></summary>
@@ -207,7 +207,10 @@ curl -s http://localhost:5601/actor-repairs/repair-001 | jq
 }
 ```
 
-The actor page now shows `stage` `"AWAITING_INSPECTION"` and the reminder `InspectionTimeout`, due `5m`. In .NET, the **Period** column shows `@every 24h0m0s`; section 6 explains why. If you take more than 5 minutes before the next step, `InspectionTimeout` ends the repair as `ESCALATED` first, and the inspection answers `409` with `NOT_AWAITING_INSPECTION`; section 6 explains the timeout. That's all the actor can tell you: a stage you saved and a reminder name, and what comes next you work out from the code.
+The actor page now shows `stage` `"AWAITING_INSPECTION"` and the reminder `InspectionTimeout`, due `5m`. That's all the actor can tell you: a stage you saved and a reminder name. What comes next you work out from the code.
+
+> [!NOTE]
+> Take the next step within 5 minutes. After that, `InspectionTimeout` has ended the repair as `ESCALATED`, and the inspection answers `409` with `NOT_AWAITING_INSPECTION`. In .NET, the reminder's **Period** column shows `@every 24h0m0s` rather than a one-off; section 6 says why.
 
 Now Okafor's inspection comes in. Use the **curl** window to pass it and read the repair:
 
@@ -303,7 +306,7 @@ curl -s http://localhost:5301/repairs/repair-002 | jq
 
 The workflow tells you its state and its deadline: the custom status says it's waiting for the inspection, and **Waiting on** counts down to the timeout. The custom status is one line in the workflow code, and **Waiting on** needs no code at all: the Dashboard reads it from the workflow's history.
 
-Use the **curl** window to pass the inspection. If more than 5 minutes have passed since the cure, the timeout has already ended the repair as `ESCALATED`, and the inspection answers `409` with `NOT_AWAITING_INSPECTION`; section 6 explains the timeout.
+Use the **curl** window to pass the inspection. If more than 5 minutes have passed since the cure, the timeout has already ended the repair as `ESCALATED` and the inspection answers `409` with `NOT_AWAITING_INSPECTION`. The repair still finished, so read on and carry on with the next section.
 
 ```bash,run
 curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs/repair-002/inspection | jq
@@ -382,19 +385,24 @@ The actor answered `409` to the same early call, because a hand-written state ma
 
 ## 6. Who keeps track
 
-Both versions survive a restart, because reminders and durable timers live in the Dapr Scheduler. In the actor, you keep track of the stages, the guards and two reminders; in the workflow, Dapr does, and the code reads in the order things happen.
+Both versions survive a restart, because reminders and durable timers live in the Dapr Scheduler. What differs is who keeps track of the process: in the actor, you do, with the stages, the guards and two reminders; in the workflow, Dapr does, and the code reads in the order things happen.
 
-If nobody inspects: after 300 seconds, the actor's `InspectionTimeout` reminder and the workflow's timeout both end the repair as `ESCALATED`, and the restore step still runs, so the sensor is handed back either way. You don't have to wait for it here.
+If nobody inspects, both end the repair as `ESCALATED` after 300 seconds, and the restore step still runs, so the sensor is handed back either way. You don't have to wait for it here.
 
-One-shot reminders: each reminder here fires once. In Dapr 1.19.2, a reminder with a period of zero fires non-stop in every SDK, so don't use that. Python, Java and TypeScript register the reminder with a due time and no period, and Dapr removes it after it fires. .NET (`Dapr.Actors.Next`) requires a period, so it registers a long period, `@every 24h0m0s`, plus a TTL (time to live) just after the due time, which removes the reminder after its first firing.
+The choice isn't reminders against workflows in general. Actor reminders are right for an actor's own scheduled work, such as a sensor that recalibrates itself every hour: one entity and one schedule, with no process to follow step by step. The mirror-image mistake is a workflow standing in for a thing — one that never ends, holds a sensor's state and takes "method calls" as events. It works, but every one of those calls is a history write. Something that exists and gets called over and over is an actor.
 
-The opposite mistake is a workflow used as an entity: an eternal workflow (continue-as-new) that holds a sensor's state and takes "method calls" as external events. It works, but every call is a history write, and there's no entity-style state read. A sensor that exists and gets called over and over is an actor.
+<details>
+   <summary><b>Why .NET shows a 24-hour period on a one-shot reminder</b></summary>
 
-Actor reminders are still the right tool for an actor's own scheduled work, such as a sensor that recalibrates itself every hour: one entity and one schedule, with no process to follow step by step.
+Each reminder in this lab fires once. Python, Java and TypeScript register it with a due time and no period, and Dapr removes it after it fires. .NET (`Dapr.Actors.Next`) requires a period, so it registers a long one, `@every 24h0m0s`, plus a TTL (time to live) just after the due time, which removes the reminder after its first firing.
+
+Don't reach for a period of zero to get the same effect: in Dapr 1.19.2 a reminder with a zero period fires non-stop, in every SDK.
+
+</details>
 
 ## 7. Clean up
 
-Both workflow repairs have finished. Use the **curl** window to purge them while the apps still run:
+Both workflow repairs have finished. The **Dapr CLI** window is busy running the apps, so use the **curl** window to purge them while the apps still run:
 
 ```bash,run
 dapr workflow purge repair-002 -a engineering

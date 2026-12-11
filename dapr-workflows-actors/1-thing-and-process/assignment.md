@@ -82,8 +82,8 @@ Use the **Dapr CLI** window to go to the `workflows-actors` folder first. The te
 cd /root/university-labs/workflows-actors
 ```
 
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder of your language: `Demo1-ThingAndProcess` for .NET, `demo1-thing-and-process` for Python, Java and TypeScript. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
+> [!NOTE]
+> The `cd` in the block below matters: `dapr run -f .` reads `dapr.yaml`, whose `resourcesPaths` are relative to the demo folder.
 
 <details>
    <summary><b>.NET</b></summary>
@@ -271,7 +271,7 @@ It still answers `COMPLETED` with the same output, but nothing runs any more. Th
 
 ## 6. Workflows run on actors
 
-Use the **curl** window to ask the `engineering` sidecar which actor types it hosts:
+Every app has its own Dapr sidecar, and the sidecar has its own HTTP port, set as `daprHTTPPort` in `dapr.yaml`. For `engineering` that's port 3530, next to the 5301 of the app itself. Use the **curl** window to ask that sidecar which actor types it hosts:
 
 ```bash,run
 curl -s http://localhost:3530/v1.0/metadata | jq .actorRuntime
@@ -296,7 +296,9 @@ curl -s http://localhost:3530/v1.0/metadata | jq .actorRuntime
 }
 ```
 
-`retentioner` is the internal actor that applies a retention policy to old workflow history. `engineering` has no actor code, yet the list includes the actor types `dapr.internal.default.engineering.workflow` and `dapr.internal.default.engineering.activity`, in any order. Dapr runs each workflow instance as an internal actor with the run ID as its actor ID, and each activity call as an actor of the activity type. On the **Actors** page of the **Dapr Dev Dashboard**, tick **Show internal** to see these rows under `engineering`, tagged `internal`. That's why both apps load a state store component with `actorStateStore: "true"`.
+`engineering` has no actor code, yet the list includes the actor types `dapr.internal.default.engineering.workflow` and `dapr.internal.default.engineering.activity`, in any order. Dapr runs each workflow instance as an internal actor with the run ID as its actor ID, and each activity call as an actor of the activity type. That's why both apps load a state store component with `actorStateStore: "true"`. The third type, `retentioner`, applies a retention policy to old workflow history.
+
+On the **Actors** page of the **Dapr Dev Dashboard**, tick **Show internal** to see these rows under `engineering`, tagged `internal`.
 
 Now count the keys both apps wrote in Redis. Use the **curl** window:
 
@@ -322,7 +324,7 @@ Neither tool lost here. The actor is right for the sensor, which exists and keep
 
 ## 7. Clean up
 
-The workflow history stays in Redis after the apps stop. The `dapr workflow` commands talk to the running sidecar, so clean up before you stop the apps. Use the **curl** window to purge `diag-001`, which has finished:
+The workflow history stays in Redis after the apps stop. The `dapr workflow` commands talk to the running sidecar, so clean up before you stop the apps. The **Dapr CLI** window is busy running them, so every `dapr` command from here on goes in the **curl** window. Purge `diag-001`, which has finished:
 
 ```bash,run
 dapr workflow purge diag-001 -a engineering

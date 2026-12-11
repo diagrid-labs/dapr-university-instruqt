@@ -17,9 +17,9 @@ dapr scheduler delete-all actor/HullRepair
 
 ## 1. The sensor calls for help
 
-This demo puts the two tools in one design. The `HullSensor` actor takes every reading and notices when one needs action. `HullRepairWorkflow` runs the repair. The sensor's state gets two new values: `mode`, which is `active` or `maintenance`, and `repairs`, a count.
+This demo puts the two tools in one design. The `HullSensor` actor takes every reading and notices when one needs action. `HullRepairWorkflow` runs the repair. The sensor's state gets three new values: `mode`, which is `active` or `maintenance`, `repairs`, a count, and `lastRepairResult`, which the workflow sets when it hands the sensor back.
 
-- **A hot reading starts a repair.** When a reading is over 80.0 and the sensor is `active`, the actor calls `engineering`'s `POST /repairs` with service invocation, through its own sidecar, with the repair ID `repair-<sensorId>-<repairs + 1>`. Then, in the same turn, it sets `mode` to `maintenance` and adds one to `repairs`.
+- **A hot reading starts a repair.** When a reading is over 80.0 and the sensor is `active`, the actor calls `engineering`'s `POST /repairs` with service invocation, through its own sidecar, with the repair ID `repair-<sensorId>-<repairs + 1>`. Then, in the same actor turn — one call, handled start to finish — it sets `mode` to `maintenance` and adds one to `repairs`.
 - **A second hot reading starts nothing.** The sensor is in `maintenance`, so it records the reading and starts no second repair.
 - **The workflow hands the sensor back.** `HullRepairWorkflow` is the repair workflow from the previous lab. Its last activity, `RestoreSensorActivity`, calls `CompleteRepair` on the `HullSensor` actor in `sensor-grid`, which sets `mode` back to `active`.
 
@@ -66,8 +66,8 @@ Use the **Dapr CLI** window to go to the `workflows-actors` folder first. The te
 cd /root/university-labs/workflows-actors
 ```
 
-> [!IMPORTANT]
-> Run `dapr run -f .` from inside the demo folder of your language: `Demo5-BetterTogether` for .NET, `demo5-better-together` for Python, Java and TypeScript. The `resourcesPaths` in `dapr.yaml` are relative to that folder.
+> [!NOTE]
+> The `cd` in the block below matters: `dapr run -f .` reads `dapr.yaml`, whose `resourcesPaths` are relative to the demo folder.
 
 <details>
    <summary><b>.NET</b></summary>
@@ -154,7 +154,7 @@ If an app fails because `tsx` or a package is not found, the sandbox is still in
 >
 > Open the **Dapr Dev Dashboard** tab and check the application health on the **Applications** page: `sensor-grid` and `engineering` are ready when the **Health** column shows a green dot for both. You can also inspect the output of the **Dapr CLI** window.
 
-A repair you didn't finish, in the previous lab or in an earlier attempt at this one, carries on in this lab's `engineering` app and changes what you see. Use the **curl** window to check that none is left:
+A repair you didn't finish, in the previous lab or in an earlier attempt at this one, carries on in this lab's `engineering` app and changes what you see. The **Dapr CLI** window is busy running the apps, so `dapr` commands go in the **curl** window. Check that no repair is left:
 
 ```bash,run
 dapr workflow list -a engineering
