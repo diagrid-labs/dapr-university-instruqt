@@ -178,6 +178,13 @@ Reminder Due Should Be
     ${due}=    Actor Reminder Due Times    HullRepair    repair-001    app_id=${SENSOR_APP}
     Should Be Equal    ${due}[${name}]    ${expected}
 
+Custom Status Should Be
+    # The Custom status panel of the workflow page, which the page reads during the cure and after
+    # it, in place of the app's own endpoint.
+    [Arguments]    ${instance}    ${expected}
+    ${value}=    Workflow Custom Status    ${ENG_APP}    ${instance}
+    Should Be Equal    ${value}    ${expected}
+
 Waiting On Should Be One Timer
     # Waiting on of a workflow page (derived from the history as the page does it): exactly one
     # open timer with a fireAt, whose offset from its own TimerCreated is in range. Python also
@@ -256,11 +263,16 @@ Walk Through Waiting
     Run And Expect RC Zero    dapr workflow terminate repair-002 -a engineering
     Wait Until Keyword Succeeds    15s    1s    Run And Expect RC Zero    dapr workflow purge repair-002 -a engineering
     Block Output Should Be    ${WF_START}    ${WF_STARTED}    202
-    # 4. Read it during the cure: RUNNING, CURING (the page says it can be null in the first moment).
+    # 4. During the cure the workflow page shows Running with Custom status CURING (the page says
+    # it can be empty in the first moment). The app's own answer is checked too, though the page no
+    # longer reads it, so drift in the endpoint still shows up.
+    Wait Until Keyword Succeeds    10s    0.5s    Custom Status Should Be    repair-002    CURING
     Wait Until Keyword Succeeds    10s    0.5s    Assert Pretty JSON Output    ${WF_GET}    ${WF_CURING}
     # 4. Waiting on during the cure: one timer that fires about 10 s after it was created.
     Wait Until Keyword Succeeds    10s    0.5s    Waiting On Should Be One Timer    repair-002    8    12
-    # 4. About 10 s later: AWAITING_INSPECTION, and Waiting on is one countdown of about 5 minutes.
+    # 4. About 10 s later: Custom status AWAITING_INSPECTION, and Waiting on is one countdown of
+    # about 5 minutes. Again with the app's answer behind it, which the page doesn't read.
+    Wait Until Keyword Succeeds    20s    1s    Custom Status Should Be    repair-002    AWAITING_INSPECTION
     Wait Until Keyword Succeeds    20s    1s    Assert Pretty JSON Output    ${WF_GET}    ${WF_AWAITING}
     ${items}=    Wait Until Keyword Succeeds    10s    0.5s    Waiting On Should Be One Timer    repair-002    290    310
     Log    ${lang} Waiting on while awaiting the inspection: ${items}
@@ -284,7 +296,12 @@ Walk Through Waiting
     # arrives right after the start, during the cure (no waiting for CURING). Both answer 202.
     Block Output Should Be    ${EARLY_START}\n${EARLY_INSPECT}
     ...    ${EARLY_STARTED}    202    ${EARLY_STARTED}    202
-    # 5. About 12 s later it is COMPLETED, RESTORED, with no further call.
+    # 5. About 12 s later the workflow page has it Completed, with RESTORED in Output and the
+    # Custom status still AWAITING_INSPECTION. The app's answer says the same, unread by the page.
+    Wait Until Workflow Status    ${ENG_APP}    repair-003    Completed    timeout=30s
+    Custom Status Should Be    repair-003    AWAITING_INSPECTION
+    ${early_output}=    Dashboard Workflow Field    repair-003    .output
+    Should Contain    ${early_output}    RESTORED
     Wait Until Keyword Succeeds    25s    1s    App Field Should Be    ${ENG_URL}/repairs/repair-003    status    COMPLETED
     Assert Pretty JSON Output    ${EARLY_GET}    ${EARLY_DONE}
     # 5. In its Event history, EventRaised InspectionPassed comes before the cure timer fired.
@@ -298,9 +315,10 @@ Walk Through Waiting
     ${passed}=    Evaluate    $content.index('engineering repair-003 inspection passed')
     Should Be True    ${cured} < ${passed}
 
-    # 7. Clean up, while the apps still run: both workflow repairs have finished, purge them.
-    Run And Expect RC Zero    dapr workflow purge repair-002 -a engineering
-    Run And Expect RC Zero    dapr workflow purge repair-003 -a engineering
+    # 7. Clean up, while the apps still run: both repairs have finished, so the Workflows page
+    # purges them together with Purge via Dapr API.
+    Purge Workflow Via Dashboard    ${ENG_APP}    repair-002
+    Purge Workflow Via Dashboard    ${ENG_APP}    repair-003
     ${gone}=    Capture Command Output    curl -s -o /dev/null -w '\%{http_code}' ${ENG_URL}/repairs/repair-002
     Should Be Equal    ${gone}    404
 
@@ -344,14 +362,10 @@ Check The Timeout Path
 #   curl -s http://localhost:5601/actor-repairs/repair-001 | jq
 #   curl -s -w ' %{http_code}\n' -X POST http://localhost:5601/actor-repairs/repair-001/inspection | jq
 #   curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs -H 'Content-Type: application/json' -d '{"repairId": "repair-002", "sensorId": "node-a2"}' | jq
-#   curl -s http://localhost:5301/repairs/repair-002 | jq
 #   curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs/repair-002/inspection | jq
 #   curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs -H 'Content-Type: application/json' -d '{"repairId": "repair-003", "sensorId": "node-a2"}' | jq
 #   curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs/repair-003/inspection | jq   (these two are ONE Run block)
-#   curl -s http://localhost:5301/repairs/repair-003 | jq
 #   dapr workflow terminate repair-002 -a engineering
-#   dapr workflow purge repair-002 -a engineering
-#   dapr workflow purge repair-003 -a engineering
 #   cd /root/university-labs/workflows-actors
 #   cd dotnet/Demo4-Waiting
 #   cd python/demo4-waiting

@@ -184,6 +184,7 @@ class Dashboard:
         self.sensor = SENSOR_NEXT
         self.workflows = {"diag-001": WF_DIAG, "repair-002": WF_REPAIR_DOTNET}
         self.requests = []
+        self.purges = []
 
     def route(self, method, path, query, body):
         self.requests.append((method, path, query))
@@ -198,6 +199,19 @@ class Dashboard:
         if method == "POST" and path == "/api/actors/sensor-grid/HullSensor/node-a1/invoke":
             self.invocations.append(json.loads(body))
             return 200, {"status": 200, "body": "{\"lastReading\":42}"}
+        if method == "POST" and path == "/api/workflows/purge":
+            payload = json.loads(body)
+            self.purges.append(payload)
+            rows = []
+            for ref in payload["ids"]:
+                known = ref["instanceId"] in self.workflows
+                if known:
+                    del self.workflows[ref["instanceId"]]
+                rows.append({"instanceId": ref["instanceId"],
+                             "mechanism": "force" if payload["force"] else "api",
+                             "ok": known,
+                             **({} if known else {"error": "workflow not found"})})
+            return 200, rows
         if method == "GET" and path == "/api/workflows":
             if query.get("appId") != ["engineering"]:
                 return 400, {"error": "appId required"}
@@ -387,6 +401,25 @@ def test_state_value_for_app_sensor_grid(dashboard):
 
 
 # --- workflow keywords ---
+
+def test_purge_workflow_via_dashboard_sends_the_browser_body(dashboard):
+    # The page tells the learner to click Purge via Dapr API on the workflow page.
+    row = dd.purge_workflow_via_dashboard("engineering", "diag-001", base_url=dashboard.url)
+    assert row["ok"] is True
+    assert dashboard.purges == [
+        {"ids": [{"appId": "engineering", "instanceId": "diag-001"}], "force": False}]
+
+
+def test_purge_workflow_via_dashboard_can_force_delete(dashboard):
+    # Force delete is the same endpoint with force=true: it bypasses the sidecar.
+    dd.purge_workflow_via_dashboard("engineering", "repair-002", force=True, base_url=dashboard.url)
+    assert dashboard.purges[-1]["force"] is True
+
+
+def test_purge_workflow_via_dashboard_fails_when_the_run_is_unknown(dashboard):
+    with pytest.raises(AssertionError, match="purge of nope-001 failed"):
+        dd.purge_workflow_via_dashboard("engineering", "nope-001", base_url=dashboard.url)
+
 
 def test_workflow_instances_follow_the_next_token(dashboard):
     rows = dd.workflow_instances("engineering", base_url=dashboard.url)

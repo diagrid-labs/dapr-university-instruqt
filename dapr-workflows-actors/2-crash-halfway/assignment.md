@@ -73,9 +73,6 @@ Open `workflow.ts` in the `engineering` folder. `firmwareRolloutWorkflow` yields
 
 ## 2. Run the demo
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Dapr CLI** window to go to the `workflows-actors` folder first:
 
 ```bash,run
@@ -279,28 +276,11 @@ sensor-grid HullSensor node-a3 firmware 2.4 installed
 
 Your output also has the `== APP - sensor-grid ==` prefix, a logger prefix and some `activated` lines around these two.
 
-If you were late, fewer nodes are left after the restart, and the rest of the lab works the same way. Use the **curl** window to read the rollout. If the status is still `RUNNING`, wait a few seconds and run it again:
+If you were late, fewer nodes are left after the restart, and the rest of the lab works the same way.
 
-```bash,run
-curl -s http://localhost:5301/rollouts/rollout-001 | jq
-```
+Open the **Workflows** page of the **Dapr Dev Dashboard**. `rollout-001` is **Running** for a few seconds more and then turns **Completed**, without you sending anything: the workflow finished the job on its own.
 
-```json,nocopy
-{
-  "rolloutId": "rollout-001",
-  "status": "COMPLETED",
-  "output": {
-    "version": "2.4",
-    "sensors": [
-      "node-a1",
-      "node-a2",
-      "node-a3"
-    ]
-  }
-}
-```
-
-If no `installed` line appeared after the restart and the status was `COMPLETED` straight away, the rollout had already finished when you pressed `Ctrl+C`, and there was nothing left to resume. To try again, purge it with `dapr workflow purge rollout-001 -a engineering` in the **curl** window, stop the apps with `Ctrl+C` in the **Dapr CLI** window, run the clean start block from **Before you start**, start the apps with `dapr run -f .`, and repeat this step.
+If no `installed` line appeared after the restart and `rollout-001` was **Completed** the moment you looked, the rollout had already finished when you pressed `Ctrl+C`, and there was nothing left to resume. To try again, purge it with `dapr workflow purge rollout-001 -a engineering` in the **curl** window, stop the apps with `Ctrl+C` in the **Dapr CLI** window, run the clean start block from **Before you start**, start the apps with `dapr run -f .`, and repeat this step.
 
 Use the **curl** window to read the nodes once more:
 
@@ -310,7 +290,7 @@ curl -s http://localhost:5601/hubs/hub-a | jq
 
 All three nodes now show `"firmware": "2.4"`. The workflow finished its own rollout, and with it the one the actor rollout left half done.
 
-Open the **Workflows** page of the **Dapr Dev Dashboard** and select `rollout-001`. It's `COMPLETED`, and after the restart its **Event history** carries on with `InstallFirmwareActivity` for `node-a2` and `node-a3` and ends with `ExecutionCompleted`. On the **Actors** page, select `HullSensor`: it now lists all three nodes, and each node's **State** shows `firmware` `"2.4"`.
+Select `rollout-001` on the **Workflows** page. Its **Output** lists the version `2.4` and all three sensors, and after the restart its **Event history** carries on with `InstallFirmwareActivity` for `node-a2` and `node-a3` and ends with `ExecutionCompleted`. On the **Actors** page, select `HullSensor`: it now lists all three nodes, and each node's **State** shows `firmware` `"2.4"`.
 
 ![After the crash and the restart, the actor rollout of SensorHub hub-a leaves node-a1 on 2.4 and node-a2 and node-a3 on 2.3, and nothing resumes. The workflow rollout rollout-001 resumes and ends COMPLETED, with all three nodes on 2.4.](https://www.diagrid.io/university-images/dapr-workflows-actors/2-crash-halfway/crash-v1.png)
 
@@ -324,11 +304,7 @@ To get the same result with actors, you'd write it yourself: a stored progress m
 
 ## 5. Clean up
 
-The **Dapr CLI** window is busy running the apps, so `dapr` commands go in the **curl** window. Purge `rollout-001`, which has finished, while the apps still run:
-
-```bash,run
-dapr workflow purge rollout-001 -a engineering
-```
+`rollout-001` has finished, so the **Workflows** page can remove its history: select it and click **Purge via Dapr API**. The purge goes through the app's sidecar, so do it while the apps still run.
 
 ## 6. Stop the applications
 

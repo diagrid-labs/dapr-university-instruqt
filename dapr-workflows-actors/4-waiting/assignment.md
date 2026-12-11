@@ -67,9 +67,6 @@ Open `actors.ts` in the `sensor-grid` folder and `workflow.ts` in the `engineeri
 
 ## 2. Run the demo
 
-> [!IMPORTANT]
-> When you use the *Run* button on a command, select the matching terminal from the dropdown that appears.
-
 Use the **Dapr CLI** window to go to the `workflows-actors` folder first:
 
 ```bash,run
@@ -270,39 +267,9 @@ Then run the start block again.
 
 </details>
 
-Use the **curl** window to read the repair:
+Select `repair-002` on the **Workflows** page. It's **Running**, and **Custom status** reads `CURING`, though it can be empty in the first moment, before the workflow's first line has run. **Waiting on** shows a timer that fires within 10 seconds, the cure.
 
-```bash,run
-curl -s http://localhost:5301/repairs/repair-002 | jq
-```
-
-```json,nocopy
-{
-  "repairId": "repair-002",
-  "status": "RUNNING",
-  "customStatus": "CURING",
-  "output": null
-}
-```
-
-`customStatus` can still be `null` in the first moment, before the workflow's first line has run.
-
-Select `repair-002` on the **Workflows** page. While the sealant cures, **Waiting on** shows a timer that fires within 10 seconds. After the cure, it shows a countdown of about 5 minutes: the inspection timeout. (Python also lists the open event wait.) If you got there after the cure, you see only the countdown, and the cure timer is in the **Event history** as `TimerCreated` and `TimerFired`.
-
-Use the **curl** window to read the repair again:
-
-```bash,run
-curl -s http://localhost:5301/repairs/repair-002 | jq
-```
-
-```json,nocopy
-{
-  "repairId": "repair-002",
-  "status": "RUNNING",
-  "customStatus": "AWAITING_INSPECTION",
-  "output": null
-}
-```
+After the cure, without you sending anything, **Custom status** turns `AWAITING_INSPECTION` and **Waiting on** becomes a countdown of about 5 minutes: the inspection timeout. (Python also lists the open event wait.) If you got there after the cure, you see only the countdown, and the cure timer is in the **Event history** as `TimerCreated` and `TimerFired`.
 
 The workflow tells you its state and its deadline: the custom status says it's waiting for the inspection, and **Waiting on** counts down to the timeout. The custom status is one line in the workflow code, and **Waiting on** needs no code at all: the Dashboard reads it from the workflow's history.
 
@@ -360,26 +327,9 @@ curl -s -w ' %{http_code}\n' -X POST http://localhost:5301/repairs/repair-003/in
 202
 ```
 
-Both calls answer `202`. About 12 seconds after the start, use the **curl** window to read the repair:
+Both calls answer `202`. About 12 seconds after the start, select `repair-003` on the **Workflows** page. It's **Completed**, its **Output** says `RESTORED`, and its **Custom status** still reads `AWAITING_INSPECTION`: the workflow finished without setting another one.
 
-```bash,run
-curl -s http://localhost:5301/repairs/repair-003 | jq
-```
-
-```json,nocopy
-{
-  "repairId": "repair-003",
-  "status": "COMPLETED",
-  "customStatus": "AWAITING_INSPECTION",
-  "output": {
-    "repairId": "repair-003",
-    "sensorId": "node-a2",
-    "result": "RESTORED"
-  }
-}
-```
-
-Dapr keeps an event that arrives before the workflow waits for it, and the wait returns at once when the workflow gets there. On the **Workflows** page, `repair-003`'s **Event history** shows the `EventRaised` row before the cure timer's `TimerFired`, with **Oldest first** selected.
+Dapr keeps an event that arrives before the workflow waits for it, and the wait returns at once when the workflow gets there. In `repair-003`'s **Event history**, the `EventRaised` row comes before the cure timer's `TimerFired`, with **Oldest first** selected.
 
 The actor answered `409` to the same early call, because a hand-written state machine only knows the events its current stage expects. To keep an early inspection, you'd store it in the actor's state and check it in `CureComplete`: more state machine to maintain.
 
@@ -402,14 +352,9 @@ Don't reach for a period of zero to get the same effect: in Dapr 1.19.2 a remind
 
 ## 7. Clean up
 
-Both workflow repairs have finished. The **Dapr CLI** window is busy running the apps, so use the **curl** window to purge them while the apps still run:
+Both workflow repairs have finished. On the **Workflows** page, tick `repair-002` and `repair-003` and click **Purge via Dapr API** to remove both at once, while the apps still run.
 
-```bash,run
-dapr workflow purge repair-002 -a engineering
-dapr workflow purge repair-003 -a engineering
-```
-
-If you left a repair waiting for its inspection, terminate it first with `dapr workflow terminate <repairId> -a engineering`. Otherwise the next `engineering` app you start picks it up again.
+If you left a repair waiting for its inspection, terminate it first with `dapr workflow terminate <repairId> -a engineering` in the **curl** window: the Dashboard purges a run that has finished, it doesn't stop one that is still going. Otherwise the next `engineering` app you start picks it up again.
 
 ## 8. Stop the applications
 

@@ -235,7 +235,7 @@ The three checks take about 3 seconds, so the first read may say `RUNNING`. Run 
 
 Back on the **Workflows** page, select `diag-001`. Its status is `COMPLETED`, and **Event history** lists 12 events: one `TaskScheduled` and one `TaskCompleted` per check, plus the start, the end and the `OrchestratorStarted` events. That is the history Dapr saved step by step. **Replays** shows `3`: after each check, Dapr ran the workflow code again from the top and used the saved results to get to the next step.
 
-## 5. Still there, and over
+## 5. The sensor comes back, the workflow stays finished
 
 Go back to the **Actors** page and wait without calling `node-a1`. About 15 seconds after its last call (maybe already while you ran the self-test), the **Active** count of `HullSensor` drops to **0**: Dapr deactivated the sensor and dropped it from the app's memory. Its actor page still shows its state.
 
@@ -295,15 +295,26 @@ docker exec dapr_redis redis-cli --scan --pattern 'engineering||*||diag-001||*' 
 
 The sensor has one key per value, its current state. The workflow has one key per history event, under the internal workflow actor with the ID `diag-001`: 12 events, plus `metadata` and `customStatus`.
 
-Neither tool lost here. The actor is right for the sensor, which exists and keeps a current value, and the workflow for the self-test, which runs its steps and ends.
+Here the two don't compete: the actor suits the sensor, which exists and keeps a current value, and the workflow suits the self-test, which runs its steps and ends.
 
-## 7. Clean up
+## 7. Remove the workflow history
 
-The workflow history stays in Redis after the apps stop. The `dapr workflow` commands talk to the running sidecar, so clean up before you stop the apps. The **Dapr CLI** window is busy running them, so every `dapr` command from here on goes in the **curl** window. Purge `diag-001`, which has finished:
+The 14 keys of section 6 stay in Redis after the apps stop. Removing them is called *purging*, and the Dapr Dev Dashboard can do it: go to the **Workflows** page and select `diag-001`, then click **Purge via Dapr API**. The button works only on a run that has finished, and it asks the app's sidecar to do the purge, so this comes before you stop the apps.
+
+> [!NOTE]
+> The **Force delete…** button next to it removes the same records from the state store directly, without going through Dapr. That one is for a run whose app is gone, or whose sidecar can no longer purge it.
+
+`diag-001` disappears from the **Workflows** page, and the app can't find it either. Use the **curl** window:
 
 ```bash,run
-dapr workflow purge diag-001 -a engineering
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:5301/diagnostics/diag-001
 ```
+
+```text,nocopy
+404
+```
+
+The history is gone, and the 14 keys with it. `node-a1` still has its two: a purge removes a workflow's history, nothing else.
 
 ## 8. Stop the applications
 
