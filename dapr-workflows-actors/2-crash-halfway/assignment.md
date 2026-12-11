@@ -28,7 +28,12 @@ The demo runs the same rollout two ways, and both call the same `InstallFirmware
 - **The actor way:** the `SensorHub` actor `hub-a` in `sensor-grid` calls `InstallFirmware` on one node after another. This is the old rollout tool.
 - **The workflow way:** `FirmwareRolloutWorkflow` in `engineering` calls the activity `InstallFirmwareActivity` once per node, and the activity calls `InstallFirmware` on the `HullSensor` actor.
 
-Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo2-CrashHalfway`, `python/demo2-crash-halfway`, `java/demo2-crash-halfway` or `typescript/demo2-crash-halfway`.
+Use the **Editor** tab and open the demo folder of your language:
+
+- .NET: `dotnet/Demo2-CrashHalfway`
+- Python: `python/demo2-crash-halfway`
+- Java: `java/demo2-crash-halfway`
+- TypeScript: `typescript/demo2-crash-halfway`
 
 <details>
    <summary><b>.NET</b></summary>

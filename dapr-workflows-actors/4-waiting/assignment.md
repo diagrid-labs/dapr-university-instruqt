@@ -30,7 +30,12 @@ A drone is dispatched (about 1 second), it applies a patch (about 1 second), the
 
 ![The HullRepair actor moves from CURING to AWAITING_INSPECTION when the CureComplete reminder fires after 10 seconds, and on to COMPLETED, RESTORED or ESCALATED, on the inspection or when the InspectionTimeout reminder fires after 300 seconds. HullRepairWorkflow waits in code order: a 10 second timer, a wait for InspectionPassed with a 300 second timeout, and the restore activity.](https://www.diagrid.io/university-images/dapr-workflows-actors/4-waiting/waiting-v1.png)
 
-Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo4-Waiting`, `python/demo4-waiting`, `java/demo4-waiting` or `typescript/demo4-waiting`.
+Use the **Editor** tab and open the demo folder of your language:
+
+- .NET: `dotnet/Demo4-Waiting`
+- Python: `python/demo4-waiting`
+- Java: `java/demo4-waiting`
+- TypeScript: `typescript/demo4-waiting`
 
 <details>
    <summary><b>.NET</b></summary>

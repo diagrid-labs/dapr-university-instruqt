@@ -22,7 +22,12 @@ dapr scheduler delete-all actor/HullRepair
 
 Both ways write one value per reading, and neither reads a value first, so the comparison is fair. The readings go one at a time, so this is about the cost of one update, not about concurrency.
 
-Use the **Editor** tab and open the demo folder of your language: `dotnet/Demo3-TelemetryFirehose`, `python/demo3-telemetry-firehose`, `java/demo3-telemetry-firehose` or `typescript/demo3-telemetry-firehose`.
+Use the **Editor** tab and open the demo folder of your language:
+
+- .NET: `dotnet/Demo3-TelemetryFirehose`
+- Python: `python/demo3-telemetry-firehose`
+- Java: `java/demo3-telemetry-firehose`
+- TypeScript: `typescript/demo3-telemetry-firehose`
 
 <details>
    <summary><b>.NET</b></summary>
