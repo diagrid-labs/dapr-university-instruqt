@@ -14,7 +14,7 @@ env:
   # Bump together with the local CLI; release assets: https://github.com/instruqt/cli/releases
   # Releases from 2471 on drop the legacy `instruqt-linux.zip`, so the download below asks for
   # `instruqt-linux-amd64.zip`, matching the x86_64 GitHub-hosted runner.
-  INSTRUQT_CLI_VERSION: 2471-93cfe52
+  INSTRUQT_CLI_VERSION: 2475-ded916b
 
 jobs:
   lab-validate:
