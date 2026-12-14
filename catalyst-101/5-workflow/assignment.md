@@ -208,7 +208,7 @@ You now know how to use Diagrid to run Dapr workflow applications, and how to us
 
 Congratulations! 🎉 You've completed the Dapr University 'Running Dapr Applications with Diagrid' learning track! Please take a moment to rate this training and provide feedback in the next step so we can keep improving this training 🚀.
 
-All code samples shown in this Dapr University track are available in the [Diagrid Quickstarts](https://github.com/diagridio/catalyst-quickstarts/) GitHub repository.
+All code samples shown in this Dapr University track are available in the [Diagrid Quickstarts](https://github.com/diagrid-labs/diagrid-quickstarts/) GitHub repository.
 
 Collect the Dapr University badge for this track by following [this link to the Holopin platform](https://holopin.io/collect/cmggddbde003vlg04ubjknxvm). You'll need a GitHub account to claim the badge.
 
