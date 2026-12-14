@@ -23,7 +23,7 @@ to a 2.0 lab:
 
 | Track | Languages | Source-code model | Notable conventions | Use it when |
 |---|---|---|---|---|
-| `catalyst-101` | .NET/Java/Python | Clones `diagridio/catalyst-quickstarts` and `dapr/quickstarts` | 5 challenges. `<details>` per-language blocks, per-challenge `images/` folders, no challenge `README.md` files, no check/solve and no drift tests | You need the `<details>` or diagram conventions. |
+| `catalyst-101` | .NET/Java/Python | Clones `diagrid-labs/diagrid-quickstarts` and `dapr/quickstarts` | 5 challenges. `<details>` per-language blocks, per-challenge `images/` folders, no challenge `README.md` files, no check/solve and no drift tests | You need the `<details>` or diagram conventions. |
 | `ai-agents-maf` | .NET only | Clones `diagrid-labs/university-labs` (formerly `ai-agent-tracks-instruqt`) | Requires an OpenAI key (set by learner in ch1, validated by `check.sh`), `scripts/setup.sh`, Editor+Terminal tabs. No drift tests | A track that needs a learner-supplied API key. |
 
 ## Sizing
