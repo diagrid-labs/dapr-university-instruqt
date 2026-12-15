@@ -8,6 +8,8 @@
 *** Settings ***
 Resource     dapr.resource
 Library      ../libraries/dev_dashboard.py
+Library      ../libraries/sidecar_logs.py
+Library      ../libraries/ports.py
 Variables    ../variables/dapr_workflows_actors.py
 
 *** Variables ***
@@ -34,10 +36,12 @@ The Demo Ports Should Be Free
 
 Wait For The Ports To Be Free
     # The previous apps can take a moment to release the ports after SIGINT. Without this, a
-    # readiness probe could be answered by the previous app, or the next sidecar fails to bind.
-    FOR    ${port}    IN    @{DEMO_PORTS}
-        Wait Until Keyword Succeeds    30s    1s    Port Should Be Free    ${port}
-    END
+    # readiness probe could be answered by the previous app, or the next sidecar fails to start.
+    # Nothing answering is not enough: a sidecar stops answering when its graceful shutdown
+    # starts, but its daprd process stays in `dapr list` a little longer, and `dapr run` refuses
+    # any port a listed instance claims ("Port 50330 is not available"). So this waits for what
+    # the Dapr CLI checks: no instance in `dapr list` on these ports, and every port bindable.
+    Wait Until Keyword Succeeds    60s    1s    Ports Should Be Free For Dapr    @{DEMO_PORTS}
 
 Run The Clean Start
     # The page's clean start: ONE Run block with the two commands, here as one shell script with
@@ -96,9 +100,12 @@ Start The Demo
     # sensor-grid sidecar lists ${actor_type}, and the engineering sidecar lists the internal
     # workflow actor type, which it registers once the app's workflow runtime has connected.
     # If they don't get ready, the tail of the `dapr run` output is logged as a warning before the
-    # test fails: the log file stays on the runner, so it is the only trace in CI of why an app
-    # didn't come up.
+    # test fails, and so is the tail of each sidecar's own log. `dapr run -f` writes the sidecars'
+    # output only to `<app>/.dapr/logs/*_daprd_*.log`, so without it the warning shows just an app
+    # retrying a closed port, never why its sidecar didn't start. The workflow uploads those files
+    # with the Robot results as well.
     [Arguments]    ${demo_dir}    ${log}    ${timeout}=180s    ${actor_type}=HullSensor
+    ${started}=    Evaluate    time.time() - 1    modules=time
     Start Background Process    ${DAPR_RUN}    ${log}    app    cwd=${demo_dir}
     TRY
         Wait Until App Responds    ${SENSOR_URL}/    ${timeout}
@@ -111,6 +118,8 @@ Start The Demo
         ${output}=    Get File    ${log}    encoding_errors=replace
         ${tail}=    Evaluate    "\\n".join($output.splitlines()[-60:])
         Log    The demo didn't get ready. Last lines of ${log}:\n${tail}    WARN
+        ${sidecars}=    Sidecar Log Tails    ${demo_dir}    ${started}
+        Log    The sidecars' own logs for this start:\n${sidecars}    WARN
         Fail    ${error}
     END
 
