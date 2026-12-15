@@ -179,9 +179,10 @@ that follow (README.md config, `_setup/`, `tabs.md`) describe the other, still-1
 - **`durable-agents` creates and deletes a real Diagrid project per leg**, named
   `ci-durable-agents-<run id>-<framework>`, in an organisation shared with colleagues. The
   teardown deletes that one name and nothing else. Never add a delete by pattern or prefix to
-  `test-durable-agents.yml` or `tools/track-tester/ci/setup-durable-agents.sh`; a sweeper for
-  projects leaked by a dead runner is a separate, scheduled job and is the only place a wildcard
-  belongs.
+  `test-durable-agents.yml` or `tools/track-tester/ci/setup-durable-agents.sh`. Projects leaked
+  by a dead runner are removed by `sweep-durable-agents-projects.yml`, a separate scheduled
+  workflow and the only place a pattern delete belongs. Both read the name pattern from
+  `tools/track-tester/ci/durable-agents-project-pattern.txt`.
 
 ### The Meridian story
 
@@ -520,6 +521,10 @@ tools/track-tester/
                          project per leg with page 1's `--wait --use`, and exports its name as
                          DURABLE_AGENTS_CI_PROJECT. `setup-durable-agents.sh teardown` deletes that
                          one project, by its exact name, never by pattern)
+    durable-agents-project-pattern.txt  the ci-durable-agents-* name pattern, read by both
+                         setup-durable-agents.sh (teardown) and the sweeper
+    sweep_durable_agents_projects.py  the scheduled sweeper for leaked ci-durable-agents-* projects
+                         (sweep-durable-agents-projects.yml); tests in ci/tests/
     read_pin.py, validate-lab.sh, check_lab_paths.py   2.0 lab helpers; tests in ci/tests/
                          (test_read_pin, test_validate_lab, test_check_lab_paths, test_sandbox_setup,
                          test_pubsub_lab_setup, test_pubsub_pins, test_dapr101_pages,
@@ -748,7 +753,8 @@ set -a; . "$envfile"; set +a      # TRACKS_SRC_DIR, DURABLE_AGENTS_CI_PROJECT, .
   ../../durable-agents/1-durable-agents/tests/challenge.robot)
 bash tools/track-tester/ci/setup-durable-agents.sh teardown    # deletes that one project
 rm -f "$envfile"
-# Or, if a run died and left one behind, delete it by its exact name -- never by pattern:
+# Or, if a run died and left one behind, let sweep-durable-agents-projects.yml remove it (daily),
+# or delete it by its exact name -- never by pattern:
 #   diagrid project list | grep ci-durable-agents-   # read, then delete one at a time
 #   diagrid project delete ci-durable-agents-<n>-<framework> --yes --wait
 
@@ -785,8 +791,9 @@ Homebrew-vs-`/usr/local/bin` Dapr shadowing, per-language runtime notes), and li
 
 ## CI workflows
 
-Twelve workflows in `.github/workflows/`: the ten track workflows below run the suites, plus
-`lab-validate.yml` and `image-links.yml`, which run on every PR (see "Instruqt 2.0 labs"). Each triggers on a
+Thirteen workflows in `.github/workflows/`: the ten track workflows below run the suites, plus
+`lab-validate.yml` and `image-links.yml`, which run on every PR (see "Instruqt 2.0 labs"), and
+`sweep-durable-agents-projects.yml` (see the end of this section). Each triggers on a
 **daily schedule**, on **`workflow_dispatch`**, and on **pull requests** touching the track,
 the harness (`tools/track-tester/**`), or the workflow file. On a failed schedule or manual run
 (never a PR run), a `report` job opens or updates a single **`drift-report`** GitHub issue that
@@ -880,6 +887,16 @@ Details worth knowing when editing CI:
   is tested. `diagrid agent delete damage-control --wait --yes` — page 2's framework-switch
   command, which no suite can run — is exercised as the last action of a leg, after page 4.
   There is no `dapr init` and no runtime guard: the lab runs no local Dapr.
+- **`sweep-durable-agents-projects.yml`** removes `ci-durable-agents-*` projects that a dead
+  runner left in the shared org, daily at 07:45 UTC, half an hour before the durable-agents
+  workflow. The rules are in `tools/track-tester/ci/sweep_durable_agents_projects.py` and its
+  tests: the name matches `ci/durable-agents-project-pattern.txt`, the GitHub run in the name has
+  finished (a run GitHub has no record of counts as finished, any other error from GitHub means
+  keep), the project is at least two hours old, and no more than ten qualify, or it deletes
+  nothing and fails. It deletes one project per `diagrid project delete` call. A manual run is a
+  dry run unless `dry_run` is unticked, and a PR that changes the sweeper runs it as a dry run
+  against the real org. It opens no `drift-report` issue; a failed run is GitHub's own failure
+  notification.
 - Each per-language leg runs **every** challenge even if an earlier one fails (the `if !`
   guard is exempt from `set -e`), writes a `failed-<leg>.txt` summary, merges per-challenge
   results with `rebot`, and uploads a `robot-<lang>` artifact.

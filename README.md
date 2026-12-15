@@ -58,6 +58,8 @@ Ten workflows in [`.github/workflows/`](.github/workflows/) run the suites autom
 | [`test-dapr-agents.yml`](.github/workflows/test-dapr-agents.yml) | `dapr-agents` | 07:45 Mondays | one `python` job (doc-sync + the challenges; needs the `OPENAI_API_KEY` repo secret, skipped with a notice when it is absent) |
 | [`test-durable-agents.yml`](.github/workflows/test-durable-agents.yml) | `durable-agents` | 08:15 daily | crewai, langgraph, strands — a leg per **framework**, not per language, each running the four pages in order against a Diagrid project it creates and deletes for itself (doc-sync + per-framework matrix; needs the `DIAGRID_API_KEY` and `OPENAI_API_KEY` repo secrets, skipped with a notice when either is absent) |
 
+One more workflow is not a drift test. [`sweep-durable-agents-projects.yml`](.github/workflows/sweep-durable-agents-projects.yml) runs at 07:45 UTC daily and deletes `ci-durable-agents-*` Diagrid projects that a dead runner left behind, so the durable-agents workflow never meets a full org. It deletes a project only when the GitHub run in its name has finished and the project is at least two hours old, and it deletes nothing if more than ten qualify. A manual run is a dry run unless you untick `dry_run`, and a pull request that changes the sweeper runs it as a dry run.
+
 ## Contributing
 
 Working on the tracks or the test harness? See [`AGENTS.md`](AGENTS.md) for a detailed guide to the repository — track and challenge anatomy, assignment annotations, and an in-depth reference for the `track-tester` drift-testing harness (shared keywords, variable resolution, doc-sync, and the CI workflows).
