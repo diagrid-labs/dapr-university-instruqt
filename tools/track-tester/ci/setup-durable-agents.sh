@@ -26,8 +26,10 @@ TRACKS_SRC_DIR="${TRACKS_SRC_DIR:-$HOME/university-labs}"
 # The project name, and the only shape the teardown will delete. `ci-durable-agents-` is
 # deliberately unmistakable in a shared org about who owns a project and what it is for (track
 # design spec section 8.2). GITHUB_RUN_ID keeps two runs apart; the framework keeps the three
-# legs of one run apart, which page 3 needs for more than tidiness (see below).
-PROJECT_RE='^ci-durable-agents-[0-9]+-(crewai|langgraph|strands)$'
+# legs of one run apart, which page 3 needs for more than tidiness (see below). The pattern lives in
+# its own file because the scheduled sweeper reads the same one: the shape this teardown deletes
+# and the shape the sweeper deletes cannot drift apart.
+PROJECT_RE="$(cat "$REPO_ROOT/tools/track-tester/ci/durable-agents-project-pattern.txt")"
 
 # Outside CI there is no GITHUB_RUN_ID, so the shell's PID stands in -- still numeric, so a local
 # run's project is torn down by the same guard. A re-run of a failed workflow reuses the run ID: if
@@ -48,8 +50,9 @@ project_name() { # project_name <framework>
 # The guard below is belt and braces: it refuses an empty name (the usual way a teardown turns
 # into "delete everything" is an unset variable) and one that does not have the shape this script
 # creates. If a project is ever leaked by a runner dying between create and teardown, it is
-# removed by hand or by the separate scheduled sweeper the spec describes (section 8.2 rule 4) --
-# that sweeper is the ONLY place a wildcard is allowed, and it is deliberately not in this file.
+# removed by hand or by the scheduled sweeper, .github/workflows/sweep-durable-agents-projects.yml
+# (track design spec section 8.2 rule 4) -- that sweeper is the ONLY place a pattern delete is
+# allowed, and it is deliberately not in this file.
 teardown_project() {
   local name="${DURABLE_AGENTS_CI_PROJECT:-}"
   if [ -z "$name" ]; then

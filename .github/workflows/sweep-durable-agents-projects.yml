@@ -1,0 +1,100 @@
+name: Sweep leaked durable-agents projects
+
+# test-durable-agents.yml creates one Diagrid project per framework leg,
+# `ci-durable-agents-<run id>-<framework>`, and its teardown deletes that one name. The teardown
+# cannot run when the runner itself dies (a killed VM, a hard timeout), and then the project stays
+# in Diagrid's internal org. THE ORG IS SHARED WITH COLLEAGUES and has a project cap: enough leaked
+# projects and every durable-agents run fails before a page runs, and colleagues cannot create
+# projects either.
+#
+# This workflow is the ONLY place a pattern delete is allowed. The rules live in
+# tools/track-tester/ci/sweep_durable_agents_projects.py and its tests; in short, a project is
+# deleted only when its name matches tools/track-tester/ci/durable-agents-project-pattern.txt (the
+# same file the teardown reads), the GitHub run in its name has finished, it is at least two hours
+# old, and no more than ten qualify. A run GitHub cannot be asked about is kept.
+#
+# Not a required check, so the pull_request trigger can use a path filter. Not a drift test
+# either, so a failure opens no drift-report issue: GitHub's own failed-run notification is the
+# alert.
+
+on:
+  schedule:
+    - cron: '45 7 * * *'  # Daily 07:45 UTC, half an hour before test-durable-agents (08:15), so that run starts with any leak already gone
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Report what would be deleted, and delete nothing'
+        type: boolean
+        default: true
+  # A pull request that changes the sweeper runs it against the real org as a DRY RUN, always. It
+  # is the only way to see it work before it is on main: workflow_dispatch can only start a
+  # workflow that is already there.
+  pull_request:
+    paths:
+      - .github/workflows/sweep-durable-agents-projects.yml
+      - tools/track-tester/ci/sweep_durable_agents_projects.py
+      - tools/track-tester/ci/durable-agents-project-pattern.txt
+
+# Two deleting sweeps at once would each try to delete the same project, so the scheduled and
+# manual runs share one group. GitHub keeps only ONE pending run per group and cancels an older
+# pending run when a newer one queues, so pull request dry runs get a group of their own per
+# branch: a push to a PR can then never cancel a queued scheduled sweep.
+concurrency:
+  group: sweep-durable-agents-projects-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+
+permissions:
+  contents: read
+  actions: read  # gh api .../actions/runs/<id>: has the run in a project's name finished?
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check the DIAGRID_API_KEY secret
+        id: key
+        env:
+          DIAGRID_API_KEY: ${{ secrets.DIAGRID_API_KEY }}
+        run: |
+          if [ -n "$DIAGRID_API_KEY" ]; then
+            echo "have_key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "have_key=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::DIAGRID_API_KEY is not available to this run (a fork's pull request, or the secret is not set), so nothing was swept."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.have_key == 'true'
+
+      # The CLI at the sandbox image's pin, installed the way setup-durable-agents.sh installs it,
+      # so the sweeper reads `project list` output in the same shape the test legs see.
+      - name: Install the Diagrid CLI and log in
+        if: steps.key.outputs.have_key == 'true'
+        env:
+          DIAGRID_API_KEY: ${{ secrets.DIAGRID_API_KEY }}
+        run: |
+          set -euo pipefail
+          version="$(python3 tools/track-tester/ci/read_pin.py modules/dapr-sandbox/versions.hcl diagrid_cli_version)"
+          tmp="$(mktemp -d)"
+          (cd "$tmp" && curl -fsSL -o- https://downloads.diagrid.io/cli/install.sh | RELEASE_VERSION="v$version" bash)
+          sudo mv "$tmp/diagrid" /usr/local/bin/diagrid
+          sudo chmod 0755 /usr/local/bin/diagrid
+          rm -rf "$tmp"
+          installed="$(diagrid version | awk '/^Version:/ {print $2}')"
+          if [ "$installed" != "$version" ]; then
+            echo "::error::the Diagrid CLI installed is '$installed', but the sandbox image pins $version."
+            exit 1
+          fi
+          diagrid login --api-key "$DIAGRID_API_KEY" >/dev/null
+
+      # Deletes only on the schedule, or on a manual run with dry_run unticked. A pull request run
+      # is always a dry run.
+      - name: Sweep
+        if: steps.key.outputs.have_key == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        run: |
+          args=(--repo "$GITHUB_REPOSITORY")
+          [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+          python3 tools/track-tester/ci/sweep_durable_agents_projects.py "${args[@]}"
