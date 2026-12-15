@@ -355,7 +355,8 @@ jobs:
           echo "::error::${{ matrix.lang }} leg exceeded its time budget"
       # `dapr run -f` writes each sidecar's output only to <app>/.dapr/logs/<app id>_daprd_*.log,
       # never to the console the suites capture. When a sidecar doesn't start, that file holds the
-      # reason, so it goes in the artifact as results/sidecar-logs/<language>/<demo>/<app>/....
+      # reason, so it goes in the artifact as results/sidecar-logs/<language>/<demo>/<app>/<file>,
+      # without the `.dapr/logs` part: upload-artifact leaves out hidden folders.
       - name: Collect the sidecar logs
         if: always()
         shell: bash
@@ -365,8 +366,9 @@ jobs:
           [ -d "$src" ] || exit 0
           cd "$src"
           find . -path '*/.dapr/logs/*_daprd_*.log' -print0 | while IFS= read -r -d '' f; do
-            mkdir -p "$dest/$(dirname "$f")"
-            cp "$f" "$dest/$f"
+            app_dir="$(dirname "$(dirname "$(dirname "$f")")")"
+            mkdir -p "$dest/$app_dir"
+            cp "$f" "$dest/$app_dir/"
           done
       - uses: actions/upload-artifact@v4
         if: always()

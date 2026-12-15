@@ -502,6 +502,11 @@ tools/track-tester/
     sidecar_logs.py      tails each Dapr sidecar's own log (`<app>/.dapr/logs/*_daprd_*.log`, which
                          `dapr run -f` never prints) for a demo that didn't get ready; used by
                          dapr-workflows-actors, whose workflow also uploads those files
+    ports.py             checks demo ports the way `dapr run` does before it starts a sidecar: no
+                         instance in `dapr list` claims them and each one binds. A curl probe is
+                         not enough: a sidecar in graceful shutdown stops answering while
+                         `dapr list` still shows it (dapr-workflows-actors' `Wait For The Ports
+                         To Be Free`)
     tests/               pytest unit tests for the libraries
   docsync/
     check_doc_sync.py    the doc-sync presence checker (a standalone Python script)
