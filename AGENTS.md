@@ -754,7 +754,9 @@ set -a; . "$envfile"; set +a      # TRACKS_SRC_DIR, DURABLE_AGENTS_CI_PROJECT, .
 bash tools/track-tester/ci/setup-durable-agents.sh teardown    # deletes that one project
 rm -f "$envfile"
 # Or, if a run died and left one behind, let sweep-durable-agents-projects.yml remove it (daily),
-# or delete it by its exact name -- never by pattern:
+# or delete it by its exact name -- never by pattern. A local run's project is named after the
+# shell's PID, which GitHub has no run for, so the sweeper also deletes it once it is two hours
+# old: run the teardown when you finish, and don't keep a local project overnight.
 #   diagrid project list | grep ci-durable-agents-   # read, then delete one at a time
 #   diagrid project delete ci-durable-agents-<n>-<framework> --yes --wait
 

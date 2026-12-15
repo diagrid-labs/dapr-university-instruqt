@@ -35,10 +35,12 @@ on:
       - tools/track-tester/ci/sweep_durable_agents_projects.py
       - tools/track-tester/ci/durable-agents-project-pattern.txt
 
-# Two sweeps at once would each try to delete the same project. Queue, never cancel: a cancelled
-# sweep can stop between two deletes, which is harmless, but there is nothing to gain from it.
+# Two deleting sweeps at once would each try to delete the same project, so the scheduled and
+# manual runs share one group. GitHub keeps only ONE pending run per group and cancels an older
+# pending run when a newer one queues, so pull request dry runs get a group of their own per
+# branch: a push to a PR can then never cancel a queued scheduled sweep.
 concurrency:
-  group: sweep-durable-agents-projects
+  group: sweep-durable-agents-projects-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
 
 permissions:
   contents: read
@@ -78,7 +80,11 @@ jobs:
           sudo mv "$tmp/diagrid" /usr/local/bin/diagrid
           sudo chmod 0755 /usr/local/bin/diagrid
           rm -rf "$tmp"
-          diagrid version
+          installed="$(diagrid version | awk '/^Version:/ {print $2}')"
+          if [ "$installed" != "$version" ]; then
+            echo "::error::the Diagrid CLI installed is '$installed', but the sandbox image pins $version."
+            exit 1
+          fi
           diagrid login --api-key "$DIAGRID_API_KEY" >/dev/null
 
       # Deletes only on the schedule, or on a manual run with dry_run unticked. A pull request run

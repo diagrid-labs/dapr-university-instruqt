@@ -27,7 +27,7 @@ import re
 import subprocess
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Literal
@@ -206,7 +206,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"::error::could not list projects, so nothing was deleted: {e}")
         return 1
 
-    decisions = decide(projects, lambda run_id: run_status_from_github(run_id, args.repo, runner=_runner), _now(), pattern)
+    def run_status(run_id: str) -> RunStatus:
+        return run_status_from_github(run_id, args.repo, runner=_runner)
+
+    decisions = decide(projects, run_status, _now(), pattern)
     try:
         check_cap(decisions)
     except SweepRefused as e:
@@ -216,8 +219,13 @@ def main(argv: list[str] | None = None) -> int:
 
     failed = []
     if not args.dry_run:
-        for d in decisions:
+        for i, d in enumerate(decisions):
             if not d.delete:
+                continue
+            # Each delete waits for the one before it, so minutes can pass between the first status
+            # read and this one. Ask again, so a run that was re-run in the meantime keeps its project.
+            if run_status(run_id_of(d.project.name)) != "finished":
+                decisions[i] = replace(d, delete=False, reason="run no longer finished")
                 continue
             if delete_project(d.project.name, pattern, runner=_runner):
                 print(f"::warning::deleted leaked project {d.project.name} (run {run_id_of(d.project.name)})")

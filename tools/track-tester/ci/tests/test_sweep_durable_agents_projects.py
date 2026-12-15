@@ -318,3 +318,21 @@ def test_main_fails_when_a_project_has_no_created_at(cli):
     fake = cli(FakeCLI(json.dumps({"items": [{"metadata": {"name": "ci-durable-agents-1-crewai"}}]})))
     assert sweep.main(["--repo", REPO]) == 1
     assert fake.deletes == []
+
+
+class RunStartsAgain(FakeCLI):
+    """Run 1 reads `completed` the first time it is asked about, and `in_progress` after that."""
+
+    def __call__(self, args, **kw):
+        if args[:2] == ["gh", "api"] and args[2].endswith("/1"):
+            self.calls.append(args)
+            first = sum(1 for a in self.calls if a[:2] == ["gh", "api"] and a[2].endswith("/1")) == 1
+            return done(args, stdout="completed\n" if first else "in_progress\n")
+        return super().__call__(args, **kw)
+
+
+def test_main_rechecks_the_run_right_before_deleting(cli, capsys):
+    fake = cli(RunStartsAgain(listing(("ci-durable-agents-1-crewai", timedelta(hours=5)))))
+    assert sweep.main(["--repo", REPO]) == 0
+    assert fake.deletes == []
+    assert "kept: run no longer finished" in capsys.readouterr().out
