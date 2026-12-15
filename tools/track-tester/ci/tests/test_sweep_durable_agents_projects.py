@@ -126,3 +126,195 @@ def test_cap_refuses_eleven_deletions():
 
 def test_cap_ignores_kept_projects():
     sweep.check_cap(decisions(10, n_keep=5))
+
+
+# --- the CLI adapters ----------------------------------------------------------------------
+
+import subprocess  # noqa: E402
+
+REPO = "diagrid-labs/dapr-university-instruqt"
+
+
+def done(args, rc=0, stdout="", stderr=""):
+    return subprocess.CompletedProcess(args, rc, stdout, stderr)
+
+
+def gh_returns(rc=0, stdout="", stderr=""):
+    return lambda args, **kw: done(args, rc, stdout, stderr)
+
+
+def test_run_status_completed_is_finished():
+    assert sweep.run_status_from_github("1", REPO, runner=gh_returns(stdout="completed\n")) == "finished"
+
+
+def test_run_status_in_progress_is_running():
+    assert sweep.run_status_from_github("1", REPO, runner=gh_returns(stdout="in_progress\n")) == "running"
+
+
+def test_run_status_queued_is_running():
+    assert sweep.run_status_from_github("1", REPO, runner=gh_returns(stdout="queued\n")) == "running"
+
+
+def test_run_status_404_is_finished():
+    runner = gh_returns(rc=1, stderr="gh: Not Found (HTTP 404)")
+    assert sweep.run_status_from_github("1", REPO, runner=runner) == "finished"
+
+
+def test_run_status_error_is_unknown():
+    runner = gh_returns(rc=1, stderr="gh: Bad Gateway (HTTP 502)")
+    assert sweep.run_status_from_github("1", REPO, runner=runner) == "unknown"
+
+
+def test_run_status_asks_this_repo_for_that_run():
+    seen = []
+    sweep.run_status_from_github("48033652610", REPO, runner=lambda a, **kw: seen.append(a) or done(a, stdout="completed"))
+    assert seen == [["gh", "api", f"repos/{REPO}/actions/runs/48033652610", "--jq", ".status"]]
+
+
+def test_delete_refuses_a_name_outside_the_pattern():
+    seen = []
+    with pytest.raises(ValueError):
+        sweep.delete_project("meridian-repair", PATTERN, runner=lambda a, **kw: seen.append(a) or done(a))
+    assert seen == []
+
+
+def test_delete_passes_exactly_one_name():
+    seen = []
+    assert sweep.delete_project("ci-durable-agents-1-crewai", PATTERN, runner=lambda a, **kw: seen.append(a) or done(a)) is True
+    assert seen == [["diagrid", "project", "delete", "ci-durable-agents-1-crewai", "--yes", "--wait"]]
+
+
+def test_delete_reports_a_failed_delete():
+    assert sweep.delete_project("ci-durable-agents-1-crewai", PATTERN, runner=gh_returns(rc=1)) is False
+
+
+def test_list_projects_raises_on_failure():
+    with pytest.raises(RuntimeError):
+        sweep.list_projects(runner=gh_returns(rc=1, stderr="not logged in"))
+
+
+# --- main ----------------------------------------------------------------------------------
+
+
+def listing(*name_age_pairs):
+    items = [
+        {"metadata": {"name": n, "createdAt": (NOW - age).strftime("%Y-%m-%d %H:%M:%S")}}
+        for n, age in name_age_pairs
+    ]
+    return json.dumps({"items": items})
+
+
+class FakeCLI:
+    """Stands in for both `diagrid` and `gh`, and records every call."""
+
+    def __init__(self, list_json="", list_rc=0, run_statuses=None, delete_rc=0):
+        self.list_json, self.list_rc = list_json, list_rc
+        self.run_statuses = run_statuses or {}
+        self.delete_rc = delete_rc
+        self.calls = []
+
+    def __call__(self, args, **kw):
+        self.calls.append(args)
+        if args[:3] == ["diagrid", "project", "list"]:
+            return done(args, self.list_rc, self.list_json, "" if self.list_rc == 0 else "boom")
+        if args[:3] == ["diagrid", "project", "delete"]:
+            return done(args, self.delete_rc)
+        if args[:2] == ["gh", "api"]:
+            run_id = args[2].rsplit("/", 1)[1]
+            return done(args, stdout=self.run_statuses.get(run_id, "completed") + "\n")
+        raise AssertionError(f"unexpected command {args}")
+
+    @property
+    def deletes(self):
+        return [a[3] for a in self.calls if a[:3] == ["diagrid", "project", "delete"]]
+
+
+@pytest.fixture
+def cli(monkeypatch, tmp_path):
+    def install(fake):
+        monkeypatch.setattr(sweep, "_runner", fake)
+        monkeypatch.setattr(sweep, "_now", lambda: NOW)
+        monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+        return fake
+
+    return install
+
+
+def test_main_dry_run_deletes_nothing(cli, capsys):
+    fake = cli(FakeCLI(listing(("ci-durable-agents-1-crewai", timedelta(hours=5)))))
+    assert sweep.main(["--repo", REPO, "--dry-run"]) == 0
+    assert fake.deletes == []
+    assert "would delete" in capsys.readouterr().out
+
+
+def test_main_deletes_and_warns(cli, capsys):
+    fake = cli(FakeCLI(
+        listing(("ci-durable-agents-1-crewai", timedelta(hours=5)), ("ci-durable-agents-2-strands", timedelta(hours=5))),
+        run_statuses={"2": "in_progress"},
+    ))
+    assert sweep.main(["--repo", REPO]) == 0
+    assert fake.deletes == ["ci-durable-agents-1-crewai"]
+    assert "::warning::deleted leaked project ci-durable-agents-1-crewai (run 1)" in capsys.readouterr().out
+
+
+def test_main_leaves_other_projects_alone(cli):
+    fake = cli(FakeCLI(listing(("meridian-repair", timedelta(days=9)), ("ci-durable-agents-1-crewai", timedelta(hours=5)))))
+    assert sweep.main(["--repo", REPO]) == 0
+    assert fake.deletes == ["ci-durable-agents-1-crewai"]
+
+
+def test_main_fails_when_list_fails(cli):
+    fake = cli(FakeCLI(list_rc=1))
+    assert sweep.main(["--repo", REPO]) == 1
+    assert fake.deletes == []
+
+
+def test_main_fails_when_list_is_not_json(cli):
+    fake = cli(FakeCLI("Error: something went wrong"))
+    assert sweep.main(["--repo", REPO]) == 1
+    assert fake.deletes == []
+
+
+def test_main_fails_when_a_delete_fails(cli):
+    fake = cli(FakeCLI(
+        listing(("ci-durable-agents-1-crewai", timedelta(hours=5)), ("ci-durable-agents-2-crewai", timedelta(hours=5))),
+        delete_rc=1,
+    ))
+    assert sweep.main(["--repo", REPO]) == 1
+    assert fake.deletes == ["ci-durable-agents-1-crewai", "ci-durable-agents-2-crewai"]
+
+
+def test_main_refuses_over_cap(cli):
+    fake = cli(FakeCLI(listing(*[(f"ci-durable-agents-{i}-crewai", timedelta(hours=5)) for i in range(11)])))
+    assert sweep.main(["--repo", REPO]) == 1
+    assert fake.deletes == []
+
+
+def test_main_with_nothing_to_sweep(cli, capsys):
+    cli(FakeCLI(listing(("meridian-repair", timedelta(days=1)))))
+    assert sweep.main(["--repo", REPO]) == 0
+    assert "No ci-durable-agents-* projects found." in capsys.readouterr().out
+
+
+def test_summary_written_to_step_summary_file(cli, monkeypatch, tmp_path):
+    cli(FakeCLI(listing(("ci-durable-agents-1-crewai", timedelta(minutes=30)))))
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    assert sweep.main(["--repo", REPO]) == 0
+    text = summary.read_text()
+    assert "| ci-durable-agents-1-crewai |" in text
+    assert "kept: younger than 2h" in text
+
+
+def test_summary_shows_a_failed_delete_as_failed(cli, capsys):
+    cli(FakeCLI(listing(("ci-durable-agents-1-crewai", timedelta(hours=5))), delete_rc=1))
+    assert sweep.main(["--repo", REPO]) == 1
+    out = capsys.readouterr().out
+    assert "| delete failed |" in out
+    assert "| deleted |" not in out
+
+
+def test_main_fails_when_a_project_has_no_created_at(cli):
+    fake = cli(FakeCLI(json.dumps({"items": [{"metadata": {"name": "ci-durable-agents-1-crewai"}}]})))
+    assert sweep.main(["--repo", REPO]) == 1
+    assert fake.deletes == []

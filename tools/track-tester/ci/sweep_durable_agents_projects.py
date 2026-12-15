@@ -20,8 +20,12 @@ A project is deleted only when all of these hold:
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import re
+import subprocess
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -118,3 +122,112 @@ def check_cap(decisions: list[Decision]) -> None:
     n = sum(d.delete for d in decisions)
     if n > CAP:
         raise SweepRefused(f"{n} projects qualify for deletion, more than the cap of {CAP}: deleting none")
+
+
+# --- the CLIs ------------------------------------------------------------------------------
+#
+# Every function that runs a command takes `runner` (subprocess.run's signature), so the tests can
+# stand in for `diagrid` and `gh` without either being installed. main() passes `_runner`.
+
+
+def _run(runner, args: list[str]) -> subprocess.CompletedProcess:
+    return runner(args, capture_output=True, text=True)
+
+
+def run_status_from_github(run_id: str, repo: str, runner=subprocess.run) -> RunStatus:
+    """`finished` for a completed run, or for one GitHub has never heard of (HTTP 404); `running`
+    for any other status; `unknown` when GitHub could not be asked, which means keep."""
+    result = _run(runner, ["gh", "api", f"repos/{repo}/actions/runs/{run_id}", "--jq", ".status"])
+    if result.returncode != 0:
+        return "finished" if "HTTP 404" in result.stderr else "unknown"
+    return "finished" if result.stdout.strip() == "completed" else "running"
+
+
+def list_projects(runner=subprocess.run) -> str:
+    result = _run(runner, ["diagrid", "project", "list", "-o", "json"])
+    if result.returncode != 0:
+        raise RuntimeError(f"diagrid project list failed: {result.stderr.strip()}")
+    return result.stdout
+
+
+def delete_project(name: str, pattern: re.Pattern, runner=subprocess.run) -> bool:
+    """Delete exactly one project, by its exact name, and only one whose name matches."""
+    if not pattern.fullmatch(name):
+        raise ValueError(f"refusing to delete {name!r}: it does not match {pattern.pattern}")
+    return _run(runner, ["diagrid", "project", "delete", name, "--yes", "--wait"]).returncode == 0
+
+
+# --- reporting -----------------------------------------------------------------------------
+
+
+def render_summary(decisions: list[Decision], dry_run: bool, failed: frozenset[str] = frozenset()) -> str:
+    title = "## Leaked ci-durable-agents-* projects" + (" (dry run)" if dry_run else "")
+    if not decisions:
+        return f"{title}\n\nNo ci-durable-agents-* projects found.\n"
+    rows = [title, "", "| Project | Age | Run | Action |", "| --- | --- | --- | --- |"]
+    for d in decisions:
+        if not d.delete:
+            action = f"kept: {d.reason}"
+        elif dry_run:
+            action = "would delete"
+        else:
+            action = "delete failed" if d.project.name in failed else "deleted"
+        rows.append(f"| {d.project.name} | {format_age(d.age)} | {d.run_status} | {action} |")
+    return "\n".join(rows) + "\n"
+
+
+def _write_summary(text: str) -> None:
+    print(text)
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a") as f:
+            f.write(text)
+
+
+# --- entry point ---------------------------------------------------------------------------
+
+_runner = subprocess.run
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--repo", required=True, help="owner/name of the repo whose runs named the projects")
+    parser.add_argument("--dry-run", action="store_true", help="report what would be deleted, delete nothing")
+    args = parser.parse_args(argv)
+
+    pattern = load_pattern()
+    try:
+        projects = parse_projects(list_projects(runner=_runner))
+    except (RuntimeError, ValueError, KeyError) as e:
+        print(f"::error::could not list projects, so nothing was deleted: {e}")
+        return 1
+
+    decisions = decide(projects, lambda run_id: run_status_from_github(run_id, args.repo, runner=_runner), _now(), pattern)
+    try:
+        check_cap(decisions)
+    except SweepRefused as e:
+        _write_summary(render_summary(decisions, dry_run=True))
+        print(f"::error::{e}")
+        return 1
+
+    failed = []
+    if not args.dry_run:
+        for d in decisions:
+            if not d.delete:
+                continue
+            if delete_project(d.project.name, pattern, runner=_runner):
+                print(f"::warning::deleted leaked project {d.project.name} (run {run_id_of(d.project.name)})")
+            else:
+                failed.append(d.project.name)
+                print(f"::error::could not delete {d.project.name}")
+
+    _write_summary(render_summary(decisions, args.dry_run, frozenset(failed)))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
