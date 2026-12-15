@@ -353,6 +353,21 @@ jobs:
           f=tools/track-tester/results/failed-${{ matrix.lang }}.txt
           [ -s "$f" ] || echo "${{ matrix.lang }}: timed-out: the leg exceeded its time budget" > "$f"
           echo "::error::${{ matrix.lang }} leg exceeded its time budget"
+      # `dapr run -f` writes each sidecar's output only to <app>/.dapr/logs/<app id>_daprd_*.log,
+      # never to the console the suites capture. When a sidecar doesn't start, that file holds the
+      # reason, so it goes in the artifact as results/sidecar-logs/<language>/<demo>/<app>/....
+      - name: Collect the sidecar logs
+        if: always()
+        shell: bash
+        run: |
+          src="$TRACKS_SRC_DIR/workflows-actors"
+          dest="$GITHUB_WORKSPACE/tools/track-tester/results/sidecar-logs"
+          [ -d "$src" ] || exit 0
+          cd "$src"
+          find . -path '*/.dapr/logs/*_daprd_*.log' -print0 | while IFS= read -r -d '' f; do
+            mkdir -p "$dest/$(dirname "$f")"
+            cp "$f" "$dest/$f"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -438,7 +453,7 @@ jobs:
               details,
               ``,
               `- Run: ${runUrl}`,
-              `- For a per-language index, download the \`robot-<lang>\` artifact and open \`report.html\` (every challenge listed; failures in red) or \`log.html\`.`,
+              `- For a per-language index, download the \`robot-<lang>\` artifact and open \`report.html\` (every challenge listed; failures in red) or \`log.html\`. When a demo didn't get ready, \`sidecar-logs/\` in the same artifact has each Dapr sidecar's own log.`,
               ``,
               `Download and open the report(s) for the failing leg(s):`,
               '```bash',

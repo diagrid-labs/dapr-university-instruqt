@@ -8,6 +8,7 @@
 *** Settings ***
 Resource     dapr.resource
 Library      ../libraries/dev_dashboard.py
+Library      ../libraries/sidecar_logs.py
 Variables    ../variables/dapr_workflows_actors.py
 
 *** Variables ***
@@ -96,9 +97,12 @@ Start The Demo
     # sensor-grid sidecar lists ${actor_type}, and the engineering sidecar lists the internal
     # workflow actor type, which it registers once the app's workflow runtime has connected.
     # If they don't get ready, the tail of the `dapr run` output is logged as a warning before the
-    # test fails: the log file stays on the runner, so it is the only trace in CI of why an app
-    # didn't come up.
+    # test fails, and so is the tail of each sidecar's own log. `dapr run -f` writes the sidecars'
+    # output only to `<app>/.dapr/logs/*_daprd_*.log`, so without it the warning shows just an app
+    # retrying a closed port, never why its sidecar didn't start. The workflow uploads those files
+    # with the Robot results as well.
     [Arguments]    ${demo_dir}    ${log}    ${timeout}=180s    ${actor_type}=HullSensor
+    ${started}=    Evaluate    time.time() - 1    modules=time
     Start Background Process    ${DAPR_RUN}    ${log}    app    cwd=${demo_dir}
     TRY
         Wait Until App Responds    ${SENSOR_URL}/    ${timeout}
@@ -111,6 +115,8 @@ Start The Demo
         ${output}=    Get File    ${log}    encoding_errors=replace
         ${tail}=    Evaluate    "\\n".join($output.splitlines()[-60:])
         Log    The demo didn't get ready. Last lines of ${log}:\n${tail}    WARN
+        ${sidecars}=    Sidecar Log Tails    ${demo_dir}    ${started}
+        Log    The sidecars' own logs for this start:\n${sidecars}    WARN
         Fail    ${error}
     END
 

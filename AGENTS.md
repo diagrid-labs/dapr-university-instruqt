@@ -499,6 +499,9 @@ tools/track-tester/
     dev_dashboard.py     reads the Dapr Dev Dashboard API (actor counts, IDs, state, reminders, timers,
                          Invoke, State records, and workflow instances, status, custom status,
                          history and Waiting on) for the dapr-actors and dapr-workflows-actors suites
+    sidecar_logs.py      tails each Dapr sidecar's own log (`<app>/.dapr/logs/*_daprd_*.log`, which
+                         `dapr run -f` never prints) for a demo that didn't get ready; used by
+                         dapr-workflows-actors, whose workflow also uploads those files
     tests/               pytest unit tests for the libraries
   docsync/
     check_doc_sync.py    the doc-sync presence checker (a standalone Python script)
